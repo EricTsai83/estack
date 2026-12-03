@@ -15,7 +15,7 @@ else
   for d in "$repo"/skills/*/; do names+=("$(basename "$d")"); done
 fi
 
-for name in "${names[@]}"; do
+for name in ${names[@]+"${names[@]}"}; do
   src="$repo/skills/$name"
   [ -f "$src/SKILL.md" ] || { echo "skip: $name (no SKILL.md)"; continue; }
   for t in "${targets[@]}"; do
