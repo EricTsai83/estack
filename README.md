@@ -36,8 +36,6 @@ skills/
     scripts/              # 選用：skill 會呼叫的腳本
 ```
 
-撰寫慣例寫在 [AGENTS.md](AGENTS.md)。
-
 ## License
 
 [MIT](LICENSE)
