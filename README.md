@@ -9,16 +9,19 @@
 | Skill | 怎麼叫 | 做什麼 |
 |---|---|---|
 
-## 安裝
+## 使用
+
+每個專案各自挑要用的 skill，複製到該專案的 `.agents/skills/` 底下：
 
 ```bash
 git clone https://github.com/EricTsai83/estack
 cd estack
-./install.sh            # 用 symlink 裝到 ~/.claude/skills 和 ~/.codex/skills
+./install.sh                              # 列出所有可用的 skill
+./install.sh ~/path/to/project a b        # 把 a、b 複製到 project/.agents/skills/
 ```
 
-`install.sh` 用的是 symlink，所以在 repo 裡改 skill 之後不用重裝，馬上生效。
-只想裝某幾個：`./install.sh file-pr babysit-pr`。
+複製進去之後就是那個專案自己的檔案，可以跟著專案一起 commit、各自修改。
+estack 裡的版本更新後，想同步就再跑一次同樣的指令（會覆蓋該專案裡同名的 skill）。
 
 ## 結構
 
