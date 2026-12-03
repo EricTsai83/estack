@@ -11,17 +11,20 @@
 
 ## 使用
 
-每個專案各自挑要用的 skill，複製到該專案的 `.agents/skills/` 底下：
+用 [`npx skills`](https://github.com/vercel-labs/skills) 在任何專案裡挑要用的 skill，不用先 clone 這個 repo：
 
 ```bash
-git clone https://github.com/EricTsai83/estack
-cd estack
-./install.sh                              # 列出所有可用的 skill
-./install.sh ~/path/to/project a b        # 把 a、b 複製到 project/.agents/skills/
+cd ~/path/to/your-project
+
+npx skills add EricTsai83/estack --list                # 列出 estack 有哪些 skill
+npx skills add EricTsai83/estack --skill a,b --copy    # 只裝 a、b，複製進這個專案
+npx skills update                                      # estack 更新後同步
+npx skills remove a                                    # 移除
 ```
 
-複製進去之後就是那個專案自己的檔案，可以跟著專案一起 commit、各自修改。
-estack 裡的版本更新後，想同步就再跑一次同樣的指令（會覆蓋該專案裡同名的 skill）。
+- 預設裝在專案裡（`.claude/skills/`、`.agents/skills/` 等，依 agent 而定），用 `-a` 指定 agent，例如 `-a claude-code,codex`。
+- `--copy` 讓每個專案各有一份獨立的檔案，可以跟著專案 commit、各自修改。
+- 會產生 `skills-lock.json` 記錄來源；換電腦或給別人用時跑 `npx skills install` 就能裝回來。
 
 ## 結構
 

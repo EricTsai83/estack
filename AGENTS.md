@@ -22,4 +22,4 @@
 ## 新增或修改 skill 之後
 
 1. 更新 README 的 Skills 表格。
-2. 跑 `./install.sh <某個測試專案> <name>` 確認能裝上。
+2. push 之後，在某個測試專案跑 `npx skills add EricTsai83/estack --list`，確認看得到這個 skill。
