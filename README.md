@@ -3,8 +3,6 @@
 The agent skills I use every day. They work in Claude Code, Codex, and other
 agents that support skills.
 
-Inspired by [t3dotgg/tstack](https://github.com/t3dotgg/tstack).
-
 ## Skills
 
 | Skill | Say | What it does |
