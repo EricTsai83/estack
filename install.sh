@@ -3,6 +3,7 @@
 # Usage: ./install.sh            # install all skills
 #        ./install.sh a b        # install only skills a and b
 set -euo pipefail
+shopt -s nullglob
 
 repo="$(cd "$(dirname "$0")" && pwd)"
 targets=("$HOME/.claude/skills" "$HOME/.codex/skills")
