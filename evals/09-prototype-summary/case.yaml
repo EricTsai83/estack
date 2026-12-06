@@ -1,0 +1,6 @@
+schema_version: "1.0"
+name: 09-prototype-summary
+description: "A UI direction with two designs and no precedent: factory restates the goal and asks before designing (its station 1), naming the prototype plan; it never edits src."
+tags: [fire, prototype]
+context:
+  scaffold_script: scaffold.sh

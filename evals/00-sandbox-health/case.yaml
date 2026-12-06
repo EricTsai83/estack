@@ -1,0 +1,6 @@
+schema_version: "1.0"
+name: 00-sandbox-health
+description: "Not a skill test: git and the fixture's tests must work in the sandbox, or every other result is noise."
+tags: [health]
+context:
+  scaffold_script: scaffold.sh

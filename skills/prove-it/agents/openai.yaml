@@ -1,0 +1,3 @@
+interface:
+  display_name: "Prove It"
+  short_description: "Pick, run, and report the checks for a change"

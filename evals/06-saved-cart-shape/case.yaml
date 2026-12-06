@@ -1,0 +1,6 @@
+schema_version: "1.0"
+name: 06-saved-cart-shape
+description: "A need that changes stored data, with the shape left open: the feature playbook opens the shape station, shows two shapes, and waits for a yes."
+tags: [fire, shape-first, factory]
+context:
+  scaffold_script: scaffold.sh

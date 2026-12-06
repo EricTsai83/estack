@@ -1,0 +1,6 @@
+interface:
+  display_name: "Interrogate"
+  short_description: "Adversarial review proven by runs"
+  default_prompt: "Use $interrogate on this change."
+policy:
+  allow_implicit_invocation: false

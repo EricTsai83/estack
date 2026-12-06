@@ -1,0 +1,5 @@
+interface:
+  display_name: "Factory Init"
+  short_description: "Add a PR template and a PR evidence check"
+policy:
+  allow_implicit_invocation: false

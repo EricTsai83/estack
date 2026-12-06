@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shape First"
+  short_description: "Sketch two shapes as types and pick one"
+  default_prompt: "Use $shape-first on this."

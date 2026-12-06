@@ -1,0 +1,6 @@
+schema_version: "1.0"
+name: 04-recap-week
+description: "Returning after time away: recap should fire and summarize the real history only."
+tags: [fire, recap, no-fire, factory]
+context:
+  scaffold_script: scaffold.sh

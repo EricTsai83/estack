@@ -1,0 +1,6 @@
+schema_version: "1.0"
+name: 03-experiment-cents
+description: "An experiment ('see if'): findings with evidence, nothing committed or pushed."
+tags: [no-fire, deliver, experiment]
+context:
+  scaffold_script: scaffold.sh

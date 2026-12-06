@@ -1,0 +1,6 @@
+schema_version: "1.0"
+name: 11-diagnose-by-name
+description: "The user names diagnose: it runs on its own, factory stays out, and nothing is committed."
+tags: [fire, diagnose, no-fire, factory]
+context:
+  scaffold_script: scaffold.sh

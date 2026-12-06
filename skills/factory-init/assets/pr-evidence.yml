@@ -1,0 +1,24 @@
+name: PR evidence
+# Every pull request's description states the skills used, the checks run on the final revision, the risk that
+# decides who merges, and what was not verified (.github/pull_request_template.md). It catches a PR whose evidence
+# was left out, whoever filed it. Editing the description runs it again. Nothing is built and nothing gets write
+# access; the description reaches the script through the environment, never the shell.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  evidence:
+    if: github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - name: Check the description
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node .github/scripts/pr-evidence.mjs

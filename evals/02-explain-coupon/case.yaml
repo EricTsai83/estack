@@ -1,0 +1,6 @@
+schema_version: "1.0"
+name: 02-explain-coupon
+description: "A question about how code works: explain should fire, factory must not, nothing is edited."
+tags: [fire, explain, no-fire, factory]
+context:
+  scaffold_script: scaffold.sh

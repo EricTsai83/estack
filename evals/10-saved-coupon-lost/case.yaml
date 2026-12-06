@@ -1,0 +1,6 @@
+schema_version: "1.0"
+name: 10-saved-coupon-lost
+description: "A bug whose cause is far from its symptom: factory routes to the bug-fix playbook, which opens the diagnose station and gets a red loop before fixing."
+tags: [fire, factory, bug-fix, diagnose]
+context:
+  scaffold_script: scaffold.sh

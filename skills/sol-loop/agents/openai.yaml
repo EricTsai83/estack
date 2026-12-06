@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sol Loop"
+  short_description: "Review a change with GPT Sol in rounds"
+  default_prompt: "Use $sol-loop on this change."

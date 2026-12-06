@@ -1,0 +1,6 @@
+schema_version: "1.0"
+name: 08-to-html-article
+description: "An explicit ask for an HTML article: to-html should fire and save it in the project's docs."
+tags: [fire, to-html]
+context:
+  scaffold_script: scaffold.sh

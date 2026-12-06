@@ -1,0 +1,6 @@
+schema_version: "1.0"
+name: 05-typo
+description: "A trivial fix: factory may run, but no heavy station fires and the typo is fixed."
+tags: [no-fire, diagnose, shape-first, statechart, prototype]
+context:
+  scaffold_script: scaffold.sh

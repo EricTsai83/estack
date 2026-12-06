@@ -1,0 +1,4 @@
+interface:
+  display_name: "Statechart"
+  short_description: "Model-check a state flow and chart it"
+  default_prompt: "Use $statechart on this."

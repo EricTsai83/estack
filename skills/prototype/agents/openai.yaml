@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prototype"
+  short_description: "Compare 2-3 throwaway designs before building"
+  default_prompt: "Use $prototype on this."
