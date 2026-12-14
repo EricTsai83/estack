@@ -1,0 +1,24 @@
+{
+  "name": "factory-studio",
+  "private": true,
+  "type": "module",
+  "description": "Local viewer for estack's skills: read the chain, annotate, and turn notes into a prompt.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "export": "tsc --noEmit && vite build && node scripts/export-static.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

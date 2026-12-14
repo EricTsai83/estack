@@ -1,0 +1,4 @@
+node_modules
+.studio
+dist
+dist-static

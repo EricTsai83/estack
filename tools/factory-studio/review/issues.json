@@ -1,0 +1,91 @@
+[
+  {
+    "id": 1,
+    "sev": "high",
+    "status": "draft",
+    "title": "ship 會卡在 factory 的確認關卡",
+    "body": "使用者不在時，factory 會停下來等「目標確認」和「選 prototype」的 yes，ship 就整個停住。修改稿：ship 事先授權這兩種決定，factory 照授權走並在報告列出。還沒決定：替使用者選的設計是否要算高風險、不自動 merge（選項 B）。",
+    "anchors": [
+      { "doc": "factory", "quote": "send the restatement and wait for the user's yes before designing" },
+      { "doc": "ship", "quote": "Deciding for the user where factory would stop for a yes on the goal or a design" }
+    ]
+  },
+  {
+    "id": 2,
+    "sev": "high",
+    "status": "draft",
+    "title": "prove-it 的「自動 Deliver」語意不清",
+    "body": "原本 prove-it 跑完會自己往 Deliver 走，跟 factory、ship 各自的 Deliver 重複。修改稿：prove-it 只回報，交回呼叫它的 skill；沒人呼叫時才把變更導回 factory 的 Deliver。",
+    "anchors": [
+      { "doc": "prove-it", "quote": "You report; you never deliver." }
+    ]
+  },
+  {
+    "id": 3,
+    "sev": "mid",
+    "status": "open",
+    "title": "Feature 的確認門檻太寬",
+    "body": "「使用者看得到的改變」幾乎涵蓋所有 Feature，等於每次都要停下來等 yes。可以收窄成：目標有兩種以上合理解讀，或要超過一個 PR。",
+    "anchors": [
+      { "doc": "factory", "quote": "send the restatement and wait for the user's yes before designing" }
+    ]
+  },
+  {
+    "id": 4,
+    "sev": "mid",
+    "status": "open",
+    "title": "council 沒有輪數上限",
+    "body": "「直到所有 delegate 都滿意」可能無限來回。加上輪數上限（例如 3 輪），到上限就把分歧列給使用者。",
+    "anchors": [
+      { "doc": "council", "quote": "Continue this process until all delegates are satisfied" }
+    ]
+  },
+  {
+    "id": 5,
+    "sev": "low",
+    "status": "open",
+    "title": "外來 skill 的 description 不符合 write-skill",
+    "body": "council 等外來 skill 的 description 只寫觸發詞，沒寫做什麼、什麼時候用。",
+    "anchors": [
+      { "doc": "council", "quote": "Trigger this if the user says 'council'." }
+    ]
+  },
+  {
+    "id": 6,
+    "sev": "mid",
+    "status": "open",
+    "title": "eval 沒覆蓋 Deliver/PR、refactor、prototype、statechart",
+    "body": "目前的 eval 集中在 bug fix 和 explain。交接最多的出口鏈（prove-it → file-pr → babysit-pr）和 Refactor playbook 都沒有 case。",
+    "anchors": []
+  },
+  {
+    "id": 7,
+    "sev": "low",
+    "status": "open",
+    "title": "factory 的報告沒有長度預算",
+    "body": "Report 要求每一步都說明決定和理由，加上 prove-it 報告，常常很長。給一個長度預算，或規定先講結論。",
+    "anchors": [
+      { "doc": "factory", "quote": "Follow the playbook's Reply. Name the playbook you ran." }
+    ]
+  },
+  {
+    "id": 8,
+    "sev": "low",
+    "status": "open",
+    "title": "沒有回覆語言規則；recap 的字數 grader 不會算中文",
+    "body": "skill 沒說用什麼語言回覆。recap 的 250 字 grader 用空白切字，中文整段只算一個字。",
+    "anchors": []
+  },
+  {
+    "id": 9,
+    "sev": "mid",
+    "status": "open",
+    "title": "五個 skill 寫死 T3 的工具名稱",
+    "body": "babysit-pr、ship 用 watch_pull_request；sol-loop、council、interrogate 用 delegate_task 和 orchestrator_capabilities。既然決定不管 ADE，要改成描述能力（「等 PR 有變化時被叫醒」），工具不存在時要有退路。ship 特別依賴被叫醒，需要決定沒有這能力時怎麼辦。",
+    "anchors": [
+      { "doc": "babysit-pr", "quote": "watches a PR, with watch_pull_request" },
+      { "doc": "ship", "quote": "watch_pull_request watch is armed on this PR" },
+      { "doc": "sol-loop", "quote": "In T3, call orchestrator_capabilities" }
+    ]
+  }
+]
