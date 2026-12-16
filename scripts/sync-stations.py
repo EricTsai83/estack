@@ -37,7 +37,7 @@ SPECS = {
         "short": "Find a bug's root cause from a red loop",
         "replace": [
             (
-                "Run the same loop: it is now green. The rest of the proof is the factory's Prove step.",
+                "Run the same loop as part of the factory's Prove step: it is now green.",
                 "Run the same loop: it is now green. Then call the Skill tool with `prove-it` for the "
                 "rest of the change; if it is not installed, run the project's checks for the touched "
                 "area and report what ran.",

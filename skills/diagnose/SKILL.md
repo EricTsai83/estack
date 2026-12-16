@@ -41,7 +41,7 @@ Done when the evidence shows the mechanism, not just a correlated line.
 
 Make the smallest change the evidence justifies. Revert anything a refuted hypothesis motivated, including logging.
 
-## 4. Prove
+## 4. Close the loop
 
 Run the same loop: it is now green. Then call the Skill tool with `prove-it` for the rest of the change; if it is not installed, run the project's checks for the touched area and report what ran.
 

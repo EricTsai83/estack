@@ -84,7 +84,8 @@ def grade(job):
     reply = next((g["evidence"] for g in graders if g.get("evidence")), None)
     error = None
     if reply is None:
-        error = "the result holds no saved reply"
+        error = ("the run hit --max-cost-usd, so its reply was not saved"
+                 if run["skippedPaidGraders"] else "the result holds no saved reply")
     else:
         prompt = PROMPT.format(request=case["promptMarkdown"], reply=reply,
                                criteria="\n\n".join(f"id: {n}\n{c}" for n, c in llm.items()))

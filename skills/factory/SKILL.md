@@ -42,7 +42,7 @@ Something is broken, failing, flaky, or slow. The fix ships only with evidence f
    - The fix changes a data shape, an API, stored data or settings, or which module owns what: read `stations/shape-first.md` before the fix.
    - The bug lives in a flow with about four or more states, or events that can race: read `stations/statechart/statechart.md`.
 4. **Fix** with the smallest change the evidence justifies (Build below). Revert what a refuted hypothesis motivated.
-5. **Prove.** The red loop is now green. Keep a regression test as `stations/diagnose.md` step 4 says. Then Prove below.
+5. **Prove** (below), then close the loop as `stations/diagnose.md` step 4 says. The loop turning green is the first check `prove-it` runs, not a replacement for it: it shows this bug is gone, not what else the fix changed.
 6. **Deliver** (below).
 
 **Reply:** what was broken, the root cause, the fix, the loop's red output before and green output after (verbatim), the `prove-it` report, and how it was delivered.
@@ -77,7 +77,7 @@ The same behavior in a better structure. No behavior changes; a change that turn
 1. **Pin the behavior** before moving anything: a characterization test, a snapshot, or an equivalence harness that captures what the code does now, and passes. A type check or lint is not a pin.
 2. **Name the target shape.** When module boundaries, data shapes, or ownership move, read `stations/shape-first.md`. The new structure must delete branches, duplicates, or invalid states, not add indirection.
 3. **Move in small steps**, each one keeping the pin green. Delete the old path in the same change; no compatibility layer for code you own.
-4. **Prove.** The pin is green on the final revision, then Prove below.
+4. **Prove** (below). The pin staying green on the final revision is one of the checks `prove-it` runs.
 5. **Deliver** (below).
 
 **Reply:** the structure that changed, the pin you held it against and its result, what was deleted, the `prove-it` report, and how it was delivered.
@@ -102,7 +102,7 @@ Every playbook builds the same way. Make the smallest change that meets the goal
 
 ## 3. Prove
 
-Call the Skill tool with `prove-it` before saying the change is done. If it is not installed: run the smallest checks that show the changed behavior works, on the final revision, and report what ran, what was left out and why, and what remains unverified.
+After the last edit, your next call is the Skill tool with `prove-it`, before you run the tests: it picks the checks, so running them first does the work twice and makes the change look finished. If it is not installed: run the smallest checks that show the changed behavior works, on the final revision, and report what ran, what was left out and why, and what remains unverified.
 
 Before delivering, review your own diff once against the goal and cut what the goal does not need. Reviews by other models cost time and tokens, so they run only when the user names one: "review loop" (`review-loop`), "council" (`council`), "interrogate" (`interrogate`).
 
