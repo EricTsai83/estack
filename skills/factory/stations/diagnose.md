@@ -34,8 +34,8 @@ Done when the evidence shows the mechanism, not just a correlated line.
 
 Make the smallest change the evidence justifies. Revert anything a refuted hypothesis motivated, including logging.
 
-## 4. Prove
+## 4. Close the loop
 
-Run the same loop: it is now green. The rest of the proof is the factory's Prove step.
+Run the same loop as part of the factory's Prove step: it is now green.
 
 Keep a regression test when it captures a realistic regression at the lowest layer that shows it. A purely visual bug gets before-and-after screenshots instead of a new UI test. Extend an existing test before adding a new one.
