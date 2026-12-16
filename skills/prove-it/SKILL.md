@@ -47,6 +47,8 @@ Use this shape:
 
 Stop when the selected checks pass, unless a new edit, a failure, or a concrete doubt calls for more.
 
-## 5. Deliver
+## 5. Hand back
 
-When the proof passed for a change the user asked to make to the repository, `factory` is not already running, and the user did not choose to work outside it (by naming a skill such as `diagnose`), call the Skill tool with `factory` and continue at its Deliver step.
+You report; you never deliver. Return the report to the skill that called you: `factory` continues at its Deliver step, `ship` at its next step.
+
+When no skill called you (you ran on your own before saying done) and the user asked for a change to the repository, the change skipped the route. Call the Skill tool with `factory` and continue at its Deliver step, so every change leaves the same way. Skip this when the user chose to work outside `factory` (by naming a skill such as `diagnose`) or asked to keep it local.

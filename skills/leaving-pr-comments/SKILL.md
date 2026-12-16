@@ -1,6 +1,6 @@
 ---
 name: leaving-pr-comments
-description: Use whenever leaving comments on GitHub.
+description: Label a GitHub comment as agent-written and check it for secrets before posting it for the user. Use whenever leaving comments on GitHub.
 ---
 
 # Leaving PR Comments

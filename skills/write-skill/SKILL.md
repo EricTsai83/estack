@@ -34,7 +34,7 @@ A user installs the skill and it works. It never requires editing AGENTS.md, CLA
 - **Discover the project.** Read the conventions that exist (AGENTS.md, CLAUDE.md, CONTRIBUTING, CI workflows, package scripts, PR template) instead of assuming them.
 - **Defer to the project.** The project's written rules outrank the skill. When one conflicts with a step, skip the step and say so in one line.
 - **Call other skills by name.** Write "call the Skill tool with `prove-it`" and give a one-line fallback for when it is not installed. Never link into another skill's folder: each skill is installed on its own.
-- **Target T3 Code.** Use its tools for its jobs: `delegate_task` for subagents and other providers' models, `watch_pull_request` for waiting on a PR. Leave out branches for other harnesses. When a needed tool is missing, say so and hand back instead of improvising. Resolve models with `orchestrator_capabilities` at run time; never hardcode a model ID.
+- **Target T3 Code.** Use its tools for its jobs: `delegate_task` for subagents and other providers' models, `watch_pull_request` for waiting on a PR. Leave out branches for other harnesses. When a needed tool is missing, say so and hand back instead of improvising. Name the provider a step needs, never a model: use the model the user's instructions name for it, or else its latest flagship, and resolve it with `orchestrator_capabilities` at run time.
 - **Leave out what T3 Code already tells the agent.** Its system prompt covers linking PRs, not polling, and when to use `delegate_task`. A skill that repeats it pays tokens to say nothing.
 
 ## 4. Write the body

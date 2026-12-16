@@ -33,7 +33,14 @@ happens.
    run the whole suite.
 5. Run the suite before merging a change to a skill's description or a
    station's condition.
-6. The judge is a different model from the agent (`--judge-model sonnet`).
+6. GPT Astra 6.3 is the judge, because the agent is a Claude model and a judge
+   from another provider is less likely to share its blind spots. `claude plugin eval`
+   only accepts Claude judges, so `evals/judge.py` grades the saved replies
+   afterwards and replaces the built-in verdicts.
+7. Check what a program can check with a `regex` or `tool_used` grader, such as
+   a word count or an edited file. Keep `llm` graders for meaning, and write
+   only what must be true: the judge fails a reply for every detail the
+   criterion asks for.
 
 ## Run
 
@@ -45,39 +52,50 @@ grants the tools the cases that change code need.
 
 ```sh
 # one run per case, no baseline arm: does everything load and grade?
-claude plugin eval . --scaffold --allow-tools Edit Write Bash --runs 1 --ablation none --judge-model sonnet --no-publish
+claude plugin eval . --scaffold --allow-tools Edit Write Bash --runs 1 --ablation none --no-publish --json evals/results/run.json
+evals/judge.py evals/results/run.json
 
 # the full suite: three runs per case, with and without the skills
-claude plugin eval . --scaffold --allow-tools Edit Write Bash --judge-model sonnet --no-publish
+claude plugin eval . --scaffold --allow-tools Edit Write Bash --no-publish --json evals/results/run.json
+evals/judge.py evals/results/run.json
 
 # one case
-claude plugin eval . --scaffold --allow-tools Edit Write Bash --case 03-experiment-cents --runs 1 --ablation none --judge-model sonnet --no-publish
+claude plugin eval . --scaffold --allow-tools Edit Write Bash --case 03-experiment-cents --runs 1 --ablation none --no-publish --json evals/results/run.json
+evals/judge.py evals/results/run.json
 ```
+
+`judge.py` needs the Codex CLI, signed in. It prints each failed grader with
+Astra's reason and writes `evals/results/run.astra.json`. Use its numbers: the HTML report
+and the score that `claude plugin eval` prints come from its built-in Claude
+judge.
 
 After editing a station, run `scripts/sync-stations.py` so its standalone
 skill matches; `scripts/sync-stations.py --check` fails when one is stale.
 
 Results go to `evals/results/` (git-ignored). The headline number of a full run
-is Δ, the score with the skills minus the score without them.
+is Δ, the score with the skills minus the score without them; `judge.py` prints
+it last.
 
 ## Coverage
 
-`factory` is the one entry for code changes. Its playbooks and stations are
-playbooks live in its `SKILL.md`; stations are files, so a case checks that a
-station ran by whether the agent read it (`tool_used: Read` on
-`stations/<name>.md`).
+`factory` is the one entry for code changes. Its playbooks live in its
+`SKILL.md`; stations are files, so a case checks that a
+station ran by whether the agent opened `stations/<name>.md`. The check searches
+the trace for a `Read` or a `Bash` call on that file, because the agent often
+opens it with `cat`.
 
 | What | Should happen | Should not happen |
 |---|---|---|
-| `factory` fires | 01, 03, 06, 10 | 02, 04, 07 |
+| `factory` fires | 01, 03, 06, 09, 10, 12 | 02, 04, 07 |
+| feature playbook: a clear goal is built without waiting for a yes | 12 | |
 | diagnose station (bug-fix playbook) | 10 | 05 (no station for a typo) |
 | shape station | 06 | 05 |
 | experiment: nothing committed or pushed | 03 | |
 | refactor: behavior pinned first | none yet | |
-| prototype station | none yet: in 09 the feature playbook first asks to confirm, and nobody answers | 05 |
+| prototype station | 09 | 05 |
 | statechart station | none yet | 05 |
-| station skill fires only by name (`diagnose`, `shape-first`, `prototype`, `statechart`) | 11 (`diagnose` named: runs alone, no `factory`, no commit) | 01, 06, 09, 10 |
-| `prove-it` | 01 | |
+| station skill fires only by name (`diagnose`, `shape-first`, `prototype`, `statechart`) | 11 (`diagnose` named: runs alone, no `factory`, no commit) | 01, 06, 09, 10, 12 |
+| `prove-it` | 01, 12 | |
 | `explain` | 02 | 07 |
 | `recap` | 04 | 07 |
 | `to-html` | 08 | 07 |
@@ -85,7 +103,7 @@ station ran by whether the agent read it (`tool_used: Read` on
 Not covered yet:
 
 - `file-pr`, `babysit-pr`, `leaving-pr-comments`: they need a GitHub remote.
-- `sol-loop`, `council`: they fire on a phrase.
+- `review-loop`, `council`: they fire on a phrase.
 - `write-skill`: fires when a skill is written, which this fixture has no
   reason to do.
 - `ship`, `factory-init`, `interrogate`: user-invoked, so the harness keeps the

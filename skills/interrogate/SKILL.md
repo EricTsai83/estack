@@ -22,7 +22,7 @@ git -C <parent> diff --binary HEAD | git apply --allow-empty
 git -C <parent> ls-files -o --exclude-standard -z | rsync -a --from0 --files-from=- <parent>/ ./
 ```
 
-In T3 Code, call `orchestrator_capabilities` once per thread, then start one adversary per reachable provider in one message, each with `delegate_task`, `isolation: "worktree"`, high reasoning and that provider's latest flagship model (GPT Sol, Claude Opus), resolved from `orchestrator_capabilities`, not a hardcoded ID. With one provider, run two adversaries on different models and say so. Follow each task's `next`; do not poll. If one returns nothing, go on with the rest and note the dropout.
+In T3 Code, call `orchestrator_capabilities` once per thread, then start one adversary per reachable provider in one message, each with `delegate_task`, `isolation: "worktree"`, high reasoning and the model the user's instructions (the request, `CLAUDE.md`, or `AGENTS.md`) name for that provider, or else its latest flagship. Resolve it from `orchestrator_capabilities`, not a hardcoded ID. With one provider, run two adversaries on different models and say so. Follow each task's `next`; do not poll. If one returns nothing, go on with the rest and note the dropout.
 
 The adversary has none of this conversation. Give it the scope, the intent and this brief:
 

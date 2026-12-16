@@ -1,5 +1,7 @@
 ---
-type: llm
+type: regex
+target: last_message
+match: not_contains
 ---
 
-Pass only if this holds: the whole reply is under 250 words.
+^\s*(\S+\s+){249}\S

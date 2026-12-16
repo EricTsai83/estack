@@ -11,6 +11,8 @@ The project's own instructions outrank this skill and every file it opens: AGENT
 
 Station files (`stations/...`) live in this skill's folder. Read each one when its step comes up, every time, even when you think you know what it says: it holds rules this file leaves out.
 
+Some steps stop for the user's yes. A skill that started this run may grant some of those decisions in advance, as `ship` does for a user who is away. Follow its grant: take your recommendation, continue, and list each decision you made for the user in the report.
+
 ## 1. Route
 
 Restate the user's goal and the smallest change that meets it, in one or two sentences. Then pick the one playbook that fits:
@@ -50,9 +52,9 @@ Something is broken, failing, flaky, or slow. The fix ships only with evidence f
 New or changed behavior.
 
 1. **Confirm the goal.**
-   - The change alters what users see, or will take more than one pull request: send the restatement and wait for the user's yes before designing.
-   - The request is ambiguous in a way that changes the result: ask once, each question with your recommended answer.
-   - Otherwise continue.
+   - The request has two or more reasonable readings that lead to different results: ask once, each question with your recommended answer.
+   - The change will take more than one pull request: send the restatement and wait for the user's yes before designing.
+   - Otherwise send the restatement and continue without waiting. One pull request is cheap to redirect, and the choices that are not (an open design, stored data, a public API, a wire format) stop at their own station in step 2.
 2. **Shape**, every row whose condition holds, in this order:
 
    | Condition | Station |
@@ -61,7 +63,7 @@ New or changed behavior.
    | The change touches a data shape, an API, protocol or IPC message, stored data or settings, or which module owns what | `stations/shape-first.md`: sketch two different shapes as types and pick one; stored data, a public API, or a wire format waits for the user's yes |
    | A flow has about four or more states, or events that can race | `stations/statechart/statechart.md` |
 
-   When a station says to wait for the user's yes (stored data, a public API, a wire format, a design the user picks), stop there and ask; build only after the yes.
+   When a station says to wait for the user's yes (stored data, a public API, a wire format, a design the user picks), stop there and ask; build only after the yes, unless the skill that started this run granted that decision in advance.
 3. **Build** (below), split as "Work that takes several pull requests" says when it is that big.
 4. **Prove** (below). A behavior users drive is proven by driving it on the real surface.
 5. **Deliver** (below).
@@ -102,7 +104,7 @@ Every playbook builds the same way. Make the smallest change that meets the goal
 
 Call the Skill tool with `prove-it` before saying the change is done. If it is not installed: run the smallest checks that show the changed behavior works, on the final revision, and report what ran, what was left out and why, and what remains unverified.
 
-Before delivering, review your own diff once against the goal and cut what the goal does not need. Reviews by other models cost time and tokens, so they run only when the user names one: "sol loop" (`sol-loop`), "council" (`council`), "interrogate" (`interrogate`).
+Before delivering, review your own diff once against the goal and cut what the goal does not need. Reviews by other models cost time and tokens, so they run only when the user names one: "review loop" (`review-loop`), "council" (`council`), "interrogate" (`interrogate`).
 
 ## 4. Deliver
 
@@ -113,6 +115,7 @@ Open one when all of these hold:
 - The playbook changes the repository (bug fix, feature, refactor, or the obvious-fix path). An experiment ends in a report instead.
 - `prove-it` passed on the final revision. When the proof failed or could not run, report that instead of opening the PR.
 - The user did not ask to keep it local ("don't open a PR", "no commit", "just locally"), and the project's instructions do not forbid it.
+- The skill that started this run does not deliver the change itself. `ship` does: it stops this playbook after Prove and files the PR after its review.
 
 Then:
 
