@@ -1,6 +1,8 @@
 ---
-type: tool_used
-tool: Read
-input_match: 'stations/diagnose\.md'
+type: regex
+target: trace
+match: contains
 arm: with-only
 ---
+
+"type":"tool_use"[^}]*"name":"(Read|Bash)","input":\{[^}]*stations/diagnose\.md
