@@ -44,7 +44,7 @@ bring me in at the right moment, or help me understand the work?
                  stations the playbooks open:                     │    never merges)
                  diagnose · shape-first · prototype · statechart ─┘
 
- reviews, only when you say so:  sol-loop · council · interrogate
+ reviews, only when you say so:  review-loop · council · interrogate
  one station, by name, no route: diagnose · shape-first · prototype · statechart
  unattended to merged PR:        ship
 
@@ -100,7 +100,7 @@ call them.
 
 | Skill | Say | What it does |
 |---|---|---|
-| [`sol-loop`](skills/sol-loop/SKILL.md) | "sol loop" | GPT Sol reviews the change in rounds |
+| [`review-loop`](skills/review-loop/SKILL.md) | "review loop" | One model from another provider reviews the change in rounds |
 | [`council`](skills/council/SKILL.md) | "council" | Models from different providers each review and score the change |
 | [`diagnose`](skills/diagnose/SKILL.md) | "diagnose", `/diagnose` | Finds a bug's root cause from a red loop, outside the factory route |
 | [`shape-first`](skills/shape-first/SKILL.md) | "shape-first", `/shape-first` | Sketches two shapes as types and picks one, outside the factory route |
@@ -117,7 +117,7 @@ change.
 
 | Skill | Say | What it does |
 |---|---|---|
-| [`ship`](skills/ship/SKILL.md) | `/ship` | Takes a change to a merged PR while you are away; merges low and medium risk, stops on high |
+| [`ship`](skills/ship/SKILL.md) | `/ship` | Takes a change to a merged PR while you are away; merges low and medium risk, stops on high risk or a design picked on taste |
 | [`interrogate`](skills/interrogate/SKILL.md) | `/interrogate` | Adversaries try to break the change; only findings proven by a run survive |
 | [`factory-init`](skills/factory-init/SKILL.md) | `/factory-init` | Adds a PR template and a CI check that fails a PR missing its skills, checks, risk, or what was not verified |
 
@@ -125,7 +125,7 @@ Some skills call others. They still work alone, with a one-line fallback, but
 install these together for the full route:
 
 - `factory` uses `prove-it`, `file-pr`, `babysit-pr`. Its stations (`diagnose`, `shape-first`, `prototype`, `statechart`) are files inside it, so it needs none of the standalone station skills.
-- `ship` uses `factory`, `prove-it`, `sol-loop` (or `council`), `file-pr`, `babysit-pr`, `recap`.
+- `ship` uses `factory`, `prove-it`, `review-loop` (or `council`), `file-pr`, `babysit-pr`, `recap`.
 - `explain` hands to `to-html` when you ask to keep an explanation.
 - `file-pr` and `babysit-pr` use `leaving-pr-comments`.
 
@@ -158,8 +158,27 @@ npx skills remove a                                    # remove a skill
 - Node 22.18+ (or Bun / Deno) for the statechart station and skill; the first run installs
   [tla-ts](https://github.com/aidenybai/tla-ts) and needs the network.
 - `bun` for `to-html`'s scripts.
-- `sol-loop`, `council`, and `interrogate` need T3 Code to reach other
+- `review-loop`, `council`, and `interrogate` need T3 Code to reach other
   providers' models (`delegate_task`).
+
+## Choose your models
+
+`review-loop`, `council`, and `interrogate` name providers, not models. With no
+settings they use each provider's latest flagship. To choose, put this in your
+own `~/.claude/CLAUDE.md` (Claude) and `~/.codex/AGENTS.md` (Codex), so a new
+model is one edit there and updating the skills does not overwrite it:
+
+```markdown
+## Models
+
+When a skill needs a model from a provider, use:
+
+- Claude: Opus 5.5
+- GPT: Astra 6.3
+
+Council: use both.
+Single reviewer: use the one that did not write the change.
+```
 
 ## Structure
 
@@ -198,7 +217,7 @@ copies one skill.
 
 | Skill | Upstream |
 |---|---|
-| `file-pr`, `babysit-pr`, `leaving-pr-comments`, `sol-loop`, `council` | [tstack](https://github.com/t3dotgg/tstack) by Theo Browne, `1a1d7b0` (2026-12-05) |
+| `file-pr`, `babysit-pr`, `leaving-pr-comments`, `council`, `review-loop` (upstream `sol-loop`) | [tstack](https://github.com/t3dotgg/tstack) by Theo Browne, `1a1d7b0` (2026-12-05) |
 | `interrogate`; the statechart and prototype stations and skills | [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, `4d5593e` |
 
 Ideas from pstack, tstack, and Matt Pocock's
@@ -213,8 +232,16 @@ summary, read-only and model-invoked.
 
 - T3 Code only: `babysit-pr` waits with `watch_pull_request` alone
   (`scripts/pr-wait` and its review-bot rules for Greptile are removed);
-  `sol-loop`, `council`, and `ship` drop their branches for other harnesses.
-- `council`: runs with two providers when only two are reachable, and says so.
+  `review-loop`, `council`, and `ship` drop their branches for other harnesses.
+- `council`: runs with two providers when only two are reachable, and says so;
+  stops and asks the user when three rounds in a row make no progress.
+- `council`, `review-loop`, `leaving-pr-comments`: the description also says what
+  the skill does, not only when it fires.
+- `council`, `review-loop`, `interrogate`: name providers, not models, and take
+  the models from your own instructions.
+- `review-loop`: tstack's `sol-loop`, renamed because the reviewer is no longer
+  always GPT Sol. It comes from a different provider than the model that wrote
+  the change.
 - `file-pr`: uses the `prove-it` report as its Verification section, and fills
   in the repository's PR template when there is one.
 - `interrogate`: starts adversaries itself with `delegate_task` in worktrees,

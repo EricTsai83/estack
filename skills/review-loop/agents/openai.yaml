@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Loop"
+  short_description: "Review a change with another model in rounds"
+  default_prompt: "Use $review-loop on this change."
