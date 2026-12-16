@@ -1,73 +1,311 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Changes } from "./components/Changes.tsx";
 import { Flow } from "./components/Flow.tsx";
 import { Outline } from "./components/Outline.tsx";
 import { PromptDialog } from "./components/PromptDialog.tsx";
-import { Picker, Reader } from "./components/Reader.tsx";
-import { SidePanel } from "./components/SidePanel.tsx";
+import { DocSelect, Picker, Reader } from "./components/Reader.tsx";
+import { SidePanel, type Draft } from "./components/SidePanel.tsx";
 import { StudioContext, type ResolvedAnnotation, type Studio } from "./context.ts";
 import { extractHandoffs } from "./lib/handoffs.ts";
 import { locate, parseBlocks, unitsOf } from "./lib/markdown.ts";
-import { buildPrompt } from "./lib/prompt.ts";
+import { focusAtEnd, keepInPanel, onScreen, revealInPanel } from "./lib/dom.ts";
+import { remapToSource } from "./lib/generated.ts";
+import { buildPrompt, draftNote, resolveNote } from "./lib/prompt.ts";
 import { isStatic, useAnnotations, useSnapshot } from "./lib/store.ts";
-import type { Handoff } from "./types.ts";
+import { getLang, LANG_KEY, locale, setLang, tr, type Lang } from "./lib/i18n.ts";
+import type { Annotation, Handoff } from "./types.ts";
 
 type View = "read" | "outline" | "flow" | "changes";
-const VIEWS: { id: View; label: string }[] = [
-  { id: "read", label: "原文" },
-  { id: "outline", label: "呼叫大綱" },
-  { id: "flow", label: "情境流程" },
-  { id: "changes", label: "變更" },
+const VIEWS: { id: View; label: () => string }[] = [
+  { id: "read", label: () => tr("原文", "Source") },
+  { id: "outline", label: () => tr("呼叫大綱", "Call outline") },
+  { id: "flow", label: () => tr("情境流程", "Scenarios") },
+  { id: "changes", label: () => tr("變更", "Changes") },
 ];
 
-function remember<T extends string>(key: string, fallback: T): [T, (v: T) => void] {
-  let initial = fallback;
+interface NavState {
+  view: View;
+  doc: string;
+  /** How many studio jumps lie behind this entry; the back button shows when there is one. */
+  depth: number;
+  y?: number;
+}
+
+function stored<T extends string>(key: string, fallback: T): T {
   try {
-    initial = (localStorage.getItem(key) as T) || fallback;
+    return (localStorage.getItem(key) as T) || fallback;
+  } catch {
+    return fallback;
+  }
+}
+function store(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
   } catch {
     /* storage unavailable */
   }
-  const [v, setV] = useState<T>(initial);
-  const set = (next: T) => {
-    setV(next);
-    try {
-      localStorage.setItem(key, next);
-    } catch {
-      /* storage unavailable */
-    }
-  };
-  return [v, set];
+}
+
+const newId = () => Math.random().toString(36).slice(2, 10);
+
+/** After back or forward: the control you left from if it is on screen, else the first passage or control in view. */
+/** Where focus was, by element and by passage identity: switching files replaces the elements. */
+type Origin = { el: Element | null; doc?: string; start?: string; nth?: number };
+const originOf = (el: Element | null): Origin => {
+  const u = el instanceof HTMLElement && el.dataset.doc && el.dataset.start ? el : null;
+  if (!u) return { el };
+  const same = [...document.querySelectorAll(`#content [data-doc="${u.dataset.doc}"][data-start="${u.dataset.start}"]`)];
+  return { el, doc: u.dataset.doc, start: u.dataset.start, nth: Math.max(0, same.indexOf(u)) };
+};
+
+function restoreFocus(from: Origin | null) {
+  let origin = from?.el ?? null;
+  if (from && !origin?.isConnected && from.doc) {
+    const same = document.querySelectorAll(`#content [data-doc="${from.doc}"][data-start="${from.start}"]`);
+    origin = same[from.nth ?? 0] ?? same[0] ?? null;
+  }
+  const inView = onScreen;
+  const content = document.getElementById("content");
+  if (origin instanceof HTMLElement && origin.isConnected && content?.contains(origin) && inView(origin)) {
+    origin.focus({ preventScroll: true });
+    return;
+  }
+  const first = [...(content?.querySelectorAll<HTMLElement>("[data-start], button, a[href], summary") ?? [])].find(
+    (el) => !el.closest("[hidden]") && inView(el),
+  );
+  (first ?? content)?.focus({ preventScroll: true });
+}
+
+type Theme = "light" | "dark";
+const asTheme = (v: string | null): Theme | null => (v === "light" || v === "dark" ? v : null);
+const darkQuery = () => window.matchMedia("(prefers-color-scheme: dark)");
+
+/** One button flips light and dark. Until it is pressed the page follows the system; the choice is
+ *  remembered, and index.html applies it before paint. */
+function ThemeSwitch() {
+  const [choice, setChoice] = useState<Theme | null>(() => asTheme(stored("fs-theme", "")));
+  const [systemDark, setSystemDark] = useState(() => darkQuery().matches);
+  const theme: Theme = choice ?? (systemDark ? "dark" : "light");
+  useEffect(() => {
+    if (choice) {
+      document.documentElement.dataset.theme = choice;
+      store("fs-theme", choice);
+    } else delete document.documentElement.dataset.theme;
+  }, [choice]);
+  useEffect(() => {
+    const q = darkQuery();
+    const onSystem = () => setSystemDark(q.matches);
+    // Another open tab flipped it: follow.
+    const onStorage = (e: StorageEvent) => e.key === "fs-theme" && setChoice(asTheme(e.newValue));
+    q.addEventListener("change", onSystem);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      q.removeEventListener("change", onSystem);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+  const next = theme === "dark" ? tr("切換成淺色", "Switch to light") : tr("切換成深色", "Switch to dark");
+  return (
+    <button className="theme" aria-label={next} title={next} onClick={() => setChoice(theme === "dark" ? "light" : "dark")}>
+      <span aria-hidden="true">{theme === "dark" ? "☀" : "☾"}</span>
+    </button>
+  );
+}
+const hhmm = (d: Date) => d.toLocaleTimeString(locale(), { hour12: false, hour: "2-digit", minute: "2-digit" });
+const short = (files: string[]) => files.map((f) => f.split("/").slice(-2).join("/")).join(tr("、", ", "));
+
+/** 中 / EN: the interface language. The skills themselves stay as written. */
+function LangSwitch({ lang, onChange }: { lang: Lang; onChange: (l: Lang) => void }) {
+  const next: Lang = lang === "zh" ? "en" : "zh";
+  return (
+    <button className="lang" lang={next === "zh" ? "zh-Hant" : "en"} aria-label={next === "zh" ? "切換成繁體中文" : "Switch to English"} title={next === "zh" ? "切換成繁體中文" : "Switch to English"} onClick={() => onChange(next)}>
+      {next === "zh" ? "中" : "EN"}
+    </button>
+  );
 }
 
 export function App() {
-  const [view, setView] = remember<View>("fs-view", "read");
-  const [docKey, setDocKey] = remember<string>("fs-doc", "ship");
+  const [lang, setLangState] = useState<Lang>(getLang);
+  const changeLang = (l: Lang, remember = true) => {
+    setLang(l, remember);
+    setLangState(l);
+  };
+  // Another open tab switched language: follow.
+  useEffect(() => {
+    const on = (e: StorageEvent) => {
+      if (e.key === LANG_KEY && (e.newValue === "zh" || e.newValue === "en")) changeLang(e.newValue, false);
+    };
+    window.addEventListener("storage", on);
+    return () => window.removeEventListener("storage", on);
+  }, []);
+  const [view, setViewState] = useState<View>(() => stored<View>("fs-view", "read"));
+  const [docKey, setDocKey] = useState<string>(() => stored("fs-doc", "ship"));
+  const [depth, setDepth] = useState(0);
   const [baseInput, setBaseInput] = useState("main");
   const [baseRef, setBaseRef] = useState("main");
-  const { snap, updatedAt, lastFiles, error } = useSnapshot(baseRef);
-  const [annotations, setAnnotations] = useAnnotations();
+  const { snap, updatedAt, lastFiles, error, loading, connected, retry } = useSnapshot(baseRef);
+  const notes = useAnnotations();
+  // Another tab's notes were merged into this one's: say so once.
+  useEffect(() => {
+    if (notes.merged) setNotice(notes.merged.text);
+  }, [notes.merged]); // eslint-disable-line react-hooks/exhaustive-deps
   const [focus, setFocus] = useState<{ doc: string; line?: number; nonce: number } | null>(null);
-  const [pending, setPending] = useState<{ doc: string; quote: string } | null>(null);
+  const [pending, setPending] = useState<Draft | null>(null);
   const [tab, setTab] = useState<"notes" | "issues">("notes");
-  const [issueHi, setIssueHi] = useState<number | null>(null);
+  const [issueHi, setIssueHi] = useState<{ id: number; nonce: number } | null>(null);
   const [prompt, setPrompt] = useState<string | null>(null);
   const [pulse, setPulse] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const viewScroll = useRef<Partial<Record<View, number>>>({});
+  /** The passage the open draft is about; focus goes back to it when the draft closes. */
+  const draftFrom = useRef<{ el: HTMLElement; doc?: string; start?: string } | null>(null);
+  // The passage whose notes were opened last, and how many times in a row.
+  const lastOpened = useRef<{ key: string; turn: number } | null>(null);
+  const [draftAt, setDraftAt] = useState<{ doc: string; start: number } | null>(null);
+  useEffect(() => {
+    if (!pending) setDraftAt(null);
+  }, [pending]);
+  const nav = useRef({ view, doc: docKey });
+  nav.current = { view, doc: docKey };
 
   useEffect(() => {
-    if (!updatedAt || !lastFiles.length) return;
+    if (!updatedAt) return;
     setPulse(true);
     const t = setTimeout(() => setPulse(false), 1800);
     return () => clearTimeout(t);
-  }, [updatedAt, lastFiles]);
+  }, [updatedAt]);
+
+  // A notice stays while you are on it (pointer or focus in the panel's status row), like the undo links.
+  useEffect(() => {
+    if (!notice) return;
+    let t: ReturnType<typeof setTimeout>;
+    let waited = false;
+    const tick = () => {
+      const status = document.querySelector(".panel-status");
+      // …and while the sheet is collapsed, then a full turn once it opens, so a narrow screen gets to read it.
+      const hidden = matchMedia("(max-width: 1000px)").matches && !!document.querySelector(".panel:not(.open)");
+      if (hidden) waited = true;
+      if (hidden || (status && (status.contains(document.activeElement) || status.matches(":hover")))) t = setTimeout(tick, 1000);
+      else if (waited) {
+        waited = false;
+        t = setTimeout(tick, 8000);
+      } else setNotice(null);
+    };
+    t = setTimeout(tick, 8000);
+    return () => clearTimeout(t);
+  }, [notice]);
+
+  // The top bar wraps on narrow screens; everything that clears it (sticky rails, scroll padding) reads --top.
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    // A bar that scrolls away (phones) leaves nothing to clear.
+    const ro = new ResizeObserver(() =>
+      document.documentElement.style.setProperty("--top", `${getComputedStyle(el).position === "sticky" ? el.offsetHeight : 0}px`),
+    );
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [snap === null]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Each history entry gets a name of its own (the browser's back menu, window switchers).
+  const docTitle = snap?.docs.find((d) => d.key === docKey)?.title;
+  useEffect(() => {
+    const label = VIEWS.find((v) => v.id === view)?.label();
+    document.title = view === "read" && docTitle ? `${docTitle} · ${label} · Factory Studio` : `${label} · Factory Studio`;
+  }, [view, docTitle, lang]);
+
+  // Keep the current history entry's scroll position up to date, so Forward lands where you left, not at the top.
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        const s = history.state as NavState | null;
+        if (s?.view) history.replaceState({ ...s, y: window.scrollY }, "");
+      }, 200);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  // A typed draft that is not saved yet is the one thing a reload would lose.
+  const unsavedDraft = !!pending?.text.trim();
+  useEffect(() => {
+    if (!unsavedDraft) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsavedDraft]);
+
+  /** The control each history entry was left from, so back and forward put the keyboard where it was. */
+  const origins = useRef(new Map<number, Origin>());
+  /** The history depth on screen now. */
+  const depthNow = useRef(0);
+
+  // Browser back and forward move between the places the studio jumped to.
+  useEffect(() => {
+    history.scrollRestoration = "manual";
+    history.replaceState({ view: nav.current.view, doc: nav.current.doc, depth: 0 } satisfies NavState, "");
+    const onPop = (e: PopStateEvent) => {
+      const s = e.state as NavState | null;
+      if (!s?.view) return;
+      // Leaving this entry by back or forward: remember where focus was, for coming back to it.
+      origins.current.set(depthNow.current, originOf(document.activeElement));
+      depthNow.current = s.depth;
+      setViewState(s.view);
+      setDocKey(s.doc);
+      setDepth(s.depth);
+      // Restoring a place is not a jump: the old jump target must not pull the page elsewhere.
+      setFocus(null);
+      store("fs-view", s.view);
+      store("fs-doc", s.doc);
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: s.y ?? 0 });
+        requestAnimationFrame(() => restoreFocus(origins.current.get(s.depth) ?? null));
+      });
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  const push = useCallback((next: { view: View; doc: string }) => {
+    const cur = (history.state as NavState | null) ?? { ...nav.current, depth: 0 };
+    history.replaceState({ ...cur, y: window.scrollY }, "");
+    origins.current.set(cur.depth ?? 0, originOf(document.activeElement));
+    const d = (cur.depth ?? 0) + 1;
+    depthNow.current = d;
+    history.pushState({ ...next, depth: d } satisfies NavState, "");
+    setDepth(d);
+    store("fs-view", next.view);
+    store("fs-doc", next.doc);
+  }, []);
+
+  /** Switch tabs; each view keeps its own scroll position. */
+  const setView = useCallback(
+    (v: View) => {
+      if (v === nav.current.view) return;
+      viewScroll.current[nav.current.view] = window.scrollY;
+      push({ view: v, doc: nav.current.doc });
+      setViewState(v);
+      requestAnimationFrame(() => window.scrollTo({ top: viewScroll.current[v] ?? 0 }));
+    },
+    [push],
+  );
 
   const openDoc = useCallback(
     (doc: string, line?: number) => {
-      setView("read");
+      viewScroll.current[nav.current.view] = window.scrollY;
+      push({ view: "read", doc });
+      setViewState("read");
       setDocKey(doc);
       setFocus({ doc, line, nonce: Date.now() });
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+    [push],
   );
 
   const studio = useMemo<Studio | null>(() => {
@@ -78,79 +316,314 @@ export function App() {
     const incoming = new Map<string, Handoff[]>();
     for (const list of handoffs.values()) for (const h of list) incoming.set(h.target, [...(incoming.get(h.target) ?? []), h]);
     const resolved = new Map<string, ResolvedAnnotation[]>();
-    for (const ann of annotations) {
-      const d = docs.get(ann.doc);
-      const unit = d ? locate(unitsOf(parseBlocks(d.text)), ann.quote) : null;
-      resolved.set(ann.doc, [...(resolved.get(ann.doc) ?? []), { ann, unit }]);
+    for (const ann of notes.items) {
+      if (ann.doc === "") continue;
+      resolved.set(ann.doc, [...(resolved.get(ann.doc) ?? []), { ann, unit: resolveNote(ann, docs) }]);
     }
-    return { snap, docs, handoffs, baseHandoffs, incoming, annotations: resolved, openDoc };
-  }, [snap, annotations, openDoc]);
+    const lineOf = (doc: string, quote: string) => {
+      const d = docs.get(doc);
+      return d ? locate(unitsOf(parseBlocks(d.text)), quote)?.start : undefined;
+    };
+    return { snap, docs, handoffs, baseHandoffs, incoming, annotations: resolved, openDoc, lineOf, drafting: draftAt };
+  }, [snap, notes.items, openDoc, draftAt]);
+
+  /** Open `next` in the composer. A typed draft already there is saved as a note first, never dropped. */
+  const replaceDraft = (next: Draft, el: HTMLElement | null, notices: string[] = []) => {
+    if (pending?.text.trim() && pending !== next) {
+      const draft = pending;
+      notes.update((list) => [...list, toNote(draft)]);
+      notices.push(tr("上一則還沒儲存的草稿已經存成評論。", "Your unsaved draft was saved as a note."));
+    }
+    setNotice(notices.length ? notices.join(" ") : null);
+    draftFrom.current = el ? { el, doc: el.dataset.doc, start: el.dataset.start } : null;
+    // The passage being commented on stays marked while the draft is open, also after it re-renders.
+    setDraftAt(el?.dataset.doc && el.dataset.start ? { doc: el.dataset.doc, start: Number(el.dataset.start) } : null);
+    setPending({ ...next, id: newId() });
+    setTab("notes");
+    setSheetOpen(true);
+  };
+
+  const onQuote = (q: { doc: string; quote: string; line: number; endLine: number }, el?: HTMLElement) => {
+    if (!studio) return;
+    let next: Draft = { ...q, id: "", text: "" };
+    const d = studio.docs.get(q.doc);
+    // A generated station skill is overwritten by sync-stations.py; anchor the note to the station it came from.
+    const source = d?.generated ? studio.docs.get(`station:${d.title}`) : undefined;
+    const notices: string[] = [];
+    if (d && source) {
+      const r = remapToSource(d.text, source.text, q);
+      if (r.kind === "mixed") {
+        setNotice(
+          tr(
+            `選取同時包含產生器加上的文字和 ${source.path} 的文字，兩邊要改的檔案不同；請分開選取評論。`,
+            `The selection mixes text the generator adds with text from ${source.path}; they are changed in different files, so comment on them separately.`,
+          ),
+        );
+        setTab("notes");
+        setSheetOpen(true);
+        return;
+      }
+      if (r.kind === "generator-only") {
+        notices.push(
+          tr(
+            `這段只在自動產生的 ${d.path} 裡，是 scripts/sync-stations.py 加上的；要改它得改產生器。`,
+            `This passage exists only in the generated ${d.path}; scripts/sync-stations.py adds it, so change the generator to change it.`,
+          ),
+        );
+      } else {
+        next = { ...next, doc: source.key, quote: r.quote, line: r.line, endLine: r.endLine };
+        notices.push(
+          r.kind === "exact"
+            ? tr(`這段在自動產生的 ${d.path}，評論改掛到原檔 ${source.path}。`, `This passage is in the generated ${d.path}; the note is attached to the source, ${source.path}.`)
+            : tr(
+                `這段在產生時改寫過，評論改掛到原檔 ${source.path} 對應的整段。`,
+                `This passage was rewritten during generation; the note is attached to the matching passage in the source, ${source.path}.`,
+              ),
+        );
+      }
+    }
+    replaceDraft(next, el ?? null, notices);
+    if (el) keepAboveSheet(el);
+  };
+
+  /** On a narrow screen the open sheet covers the lower half; keep the passage being discussed above it. */
+  const keepAboveSheet = (el: HTMLElement) => {
+    if (!matchMedia("(max-width: 1000px)").matches) return;
+    requestAnimationFrame(() => {
+      const sheet = document.querySelector(".panel")?.getBoundingClientRect().top ?? innerHeight;
+      const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--top")) || 0;
+      const r = el.getBoundingClientRect();
+      if (r.bottom > sheet - 8 || r.top < bar) window.scrollBy({ top: r.top - bar - 12 });
+    });
+  };
+
+  /** Show the first note on a passage: open the notes tab, bring the card into view, and focus its text. */
+  const openNote = (doc: string, start: number, from?: HTMLElement) => {
+    const ids = (studio?.annotations.get(doc) ?? []).filter((r) => r.unit?.start === start).map((r) => r.ann.id);
+    if (!ids.length) return;
+    // A passage with several notes: each press opens the next one, in the order the panel shows them.
+    const key = `${doc}:${start}`;
+    const turn = lastOpened.current?.key === key ? lastOpened.current.turn + 1 : 0;
+    lastOpened.current = { key, turn };
+    setTab("notes");
+    setSheetOpen(true);
+    // The passage it was opened from: the same file can be shown several times (inside handoff boxes).
+    const passage =
+      from ??
+      document.querySelector<HTMLElement>(`.doc-body [data-note-doc="${doc}"][data-note-start="${start}"]`) ??
+      document.querySelector<HTMLElement>(`.doc-body [data-doc="${doc}"][data-start="${start}"]:not([data-note-doc])`);
+    if (passage?.offsetParent) keepAboveSheet(passage);
+    requestAnimationFrame(() => {
+      const cards = ids
+        .map((id) => document.getElementById(`note-${id}`))
+        .filter((c): c is HTMLElement => !!c)
+        .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+      const card = cards[turn % Math.max(cards.length, 1)];
+      if (!card) return;
+      revealInPanel(card);
+      card.classList.remove("flash");
+      void card.offsetWidth;
+      card.classList.add("flash");
+      setTimeout(() => card.classList.remove("flash"), 1700);
+      const box = card.querySelector("textarea");
+      if (!box) return;
+      // On a short sheet the card's top may have to give way: the text box must not sit under the prompt row.
+      keepInPanel(box);
+      focusAtEnd(box);
+    });
+  };
+
+  /** Put focus back on the passage a closed draft was about. */
+  const returnFocus = () => {
+    const from = draftFrom.current;
+    draftFrom.current = null;
+    const el = from?.el;
+    // Only the same passage, still on screen: after switching files the element may show other text.
+    // …and on screen: scrolled away, focusing it would pull the page back and J / K would start from there.
+    if (from && el?.isConnected && el.offsetParent && el.dataset.doc === from.doc && el.dataset.start === from.start && onScreen(el)) {
+      if (!el.hasAttribute("tabindex")) el.tabIndex = -1;
+      el.focus({ preventScroll: true });
+    } else {
+      // The closed draft's text box takes focus with it; land on the notes tab instead of the page.
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) document.querySelector<HTMLElement>(".panel [role=tab][aria-selected=true]")?.focus();
+      });
+    }
+  };
 
   if (!studio) {
-    return <div className="boot">{error ? `讀取失敗：${error}` : "讀取 skill 中…"}</div>;
+    return <div className="boot">{error ? tr(`讀取失敗：${error}`, `Could not load: ${error}`) : tr("讀取 skill 中…", "Loading skills…")}</div>;
   }
   const doc = studio.docs.has(docKey) ? docKey : studio.snap.docs[0]?.key ?? "";
-  const changedCount = studio.snap.docs.filter((d) => d.base !== d.text).length;
+  const changedCount = studio.snap.baseOk ? studio.snap.docs.filter((d) => d.base !== d.text).length : 0;
+  const baseEdited = (baseInput.trim() || "main") !== baseRef;
+  // The comparison asked for could not load: the page still shows the last one that did.
+  const baseFailed = !!error && !loading && studio.snap.baseRef !== baseRef;
+  const applyBase = () => (baseEdited ? setBaseRef(baseInput.trim() || "main") : baseFailed && retry());
+  const baseBad = (!studio.snap.baseOk && !baseEdited && !loading) || (baseFailed && !baseEdited);
+
+  let live: string;
+  if (isStatic) live = tr("靜態快照 · ", "Static snapshot · ") + new Date(studio.snap.generatedAt).toLocaleString(locale(), { hour12: false });
+  else if (!connected) live = tr("連線中斷：skill 改了不會自動更新", "Disconnected: skill edits will not show up");
+  else if (error) live = tr("讀取失敗：顯示的是上一次讀到的內容", "Could not load: showing what was last read");
+  else if (updatedAt) live = tr(`即時同步 · ${hhmm(updatedAt)} 更新了 ${short(lastFiles)}`, `Live · ${short(lastFiles)} updated at ${hhmm(updatedAt)}`);
+  else live = tr("即時同步中", "Live");
 
   return (
     <StudioContext.Provider value={studio}>
-      <header className="top">
+      <header className="top" ref={headerRef}>
+        <a className="skip" href="#content" onClick={(e) => { e.preventDefault(); document.getElementById("content")?.focus(); }}>
+          {tr("跳到內文", "Skip to content")}
+        </a>
+        <a
+          className="skip"
+          href="#tab-notes"
+          onClick={(e) => {
+            e.preventDefault();
+            document.querySelector<HTMLElement>(".panel [role=tab][aria-selected=true]")?.focus();
+          }}
+        >
+          {tr("跳到評論", "Skip to notes")}
+        </a>
         <div className="brand">Factory Studio</div>
-        <span className="chip mono" title="目前分支">{studio.snap.branch}</span>
+        <span className="chip mono branch" title={tr(`目前分支：${studio.snap.branch}`, `Current branch: ${studio.snap.branch}`)}>{studio.snap.branch}</span>
         {!isStatic ? (
           <form
             className="base"
             onSubmit={(e) => {
               e.preventDefault();
-              setBaseRef(baseInput.trim() || "main");
+              applyBase();
             }}
           >
-            <label htmlFor="base">比較基準</label>
-            <input id="base" className="mono" value={baseInput} onChange={(e) => setBaseInput(e.target.value)} />
+            <label htmlFor="base">{tr("比較基準", "Compare with")}</label>
+            <input
+              id="base"
+              className={`mono ${baseBad ? "err" : ""}`}
+              value={baseInput}
+              aria-invalid={baseBad}
+              aria-describedby="base-state"
+              onChange={(e) => setBaseInput(e.target.value)}
+              onBlur={applyBase}
+            />
+            <span id="base-state" className={`base-state ${baseBad ? "bad" : ""}`} role="status">
+              {loading ? (
+                tr("比較中…", "Comparing…")
+              ) : baseEdited ? (
+                tr("按 Enter 套用", "Press Enter to apply")
+              ) : baseFailed ? (
+                <>
+                  {tr(`比較 ${baseRef} 失敗，目前仍顯示 ${studio.snap.baseRef}`, `Could not compare with ${baseRef}; still showing ${studio.snap.baseRef}`)} ·{" "}
+                  <button type="button" className="link" onClick={retry}>
+                    {tr("重試", "Retry")}
+                  </button>
+                </>
+              ) : baseBad ? (
+                tr(`找不到 ${studio.snap.baseRef}，目前不標示變更`, `${studio.snap.baseRef} not found; changes are not marked`)
+              ) : (
+                ""
+              )}
+            </span>
           </form>
         ) : (
-          <span className="muted small">比較基準 {studio.snap.baseRef}</span>
+          <span className="muted small">{tr("比較基準", "Compared with")} {studio.snap.baseRef}</span>
         )}
-        <nav className="views" role="tablist">
+        <nav className="views" aria-label={tr("檢視", "Views")}>
           {VIEWS.map((v) => (
-            <button key={v.id} role="tab" aria-selected={view === v.id} onClick={() => setView(v.id)}>
-              {v.label}
+            <button key={v.id} aria-pressed={view === v.id} onClick={() => setView(v.id)}>
+              {v.label()}
               {v.id === "changes" && changedCount > 0 && <span className="count">{changedCount}</span>}
             </button>
           ))}
         </nav>
+        {depth > 0 && (
+          <button className="btn back" onClick={() => history.back()} title={tr("回到跳轉前的位置（瀏覽器的上一頁也可以）", "Back to where you jumped from (the browser's Back works too)")}>
+            {tr("← 返回", "← Back")}
+          </button>
+        )}
         <span className="sp" />
-        <span className={`live ${error ? "err" : ""} ${pulse ? "pulse" : ""}`} title={lastFiles.join("\n")}>
+        <span className={`live ${!connected || error ? "err" : ""} ${pulse ? "pulse" : ""}`} title={error ?? lastFiles.join("\n")} role="status">
           <i />
-          {isStatic
-            ? `靜態快照 · ${new Date(studio.snap.generatedAt).toLocaleString("zh-TW", { hour12: false })}`
-            : error
-              ? "連線中斷"
-              : pulse
-                ? `已更新：${lastFiles.map((f) => f.split("/").slice(-2).join("/")).join("、")}`
-                : "即時同步中"}
+          {live}
         </span>
+        <LangSwitch lang={lang} onChange={changeLang} />
+        <ThemeSwitch />
       </header>
-      <div className={`layout view-${view}`}>
+      <div className={`layout view-${view} ${sheetOpen ? "sheet-open" : ""}`}>
         {view === "read" && <Picker docKey={doc} onPick={(k) => openDoc(k)} />}
-        <main className="content">
-          {view === "read" && <Reader docKey={doc} focus={focus} onQuote={(d, q) => { setPending({ doc: d, quote: q }); setTab("notes"); }} />}
-          {view === "outline" && <Outline />}
-          {view === "flow" && <Flow onIssue={(id) => { setTab("issues"); setIssueHi(id); }} />}
-          {view === "changes" && <Changes />}
+        <main className="content" id="content" tabIndex={-1}>
+          <div hidden={view !== "read"}>
+            <DocSelect docKey={doc} onPick={(k) => openDoc(k)} />
+            <Reader docKey={doc} focus={focus} onQuote={onQuote} onOpenNote={openNote} />
+          </div>
+          <div hidden={view !== "outline"}>
+            <Outline />
+          </div>
+          <div hidden={view !== "flow"}>
+            <Flow
+              onIssue={(id) => {
+                setTab("issues");
+                setIssueHi({ id, nonce: Date.now() });
+                setSheetOpen(true);
+              }}
+            />
+          </div>
+          <div hidden={view !== "changes"}>
+            <Changes />
+          </div>
         </main>
         <SidePanel
           tab={tab}
-          setTab={setTab}
+          setTab={(t) => {
+            setTab(t);
+            setSheetOpen(true);
+          }}
           pending={pending}
           setPending={setPending}
-          annotations={annotations}
-          setAnnotations={setAnnotations}
+          notes={notes}
+          notice={notice}
           highlightIssue={issueHi}
-          onPrompt={() => setPrompt(buildPrompt({ annotations, docs: studio.docs, handoffs: studio.handoffs, evals: studio.snap.evals }))}
+          synced={!!notice && notice === notes.merged?.text}
+          sheetOpen={sheetOpen}
+          setSheetOpen={setSheetOpen}
+          onSaveDraft={(draft) => {
+            const note = toNote(draft);
+            notes.update((list) => [...list, note]);
+            setPending(null);
+            returnFocus();
+            // The saved note takes the composer's place; bring it fully into the panel's view.
+            requestAnimationFrame(() => {
+              const card = document.getElementById(`note-${note.id}`);
+              if (!card) return;
+              revealInPanel(card);
+              const box = card.querySelector("textarea");
+              if (box) keepInPanel(box);
+            });
+          }}
+          onDraftClosed={returnFocus}
+          onRestoreDraft={(d) => replaceDraft(d, document.querySelector<HTMLElement>(`.doc-body [data-doc="${d.doc}"][data-start="${d.line}"]`))}
+          onPrompt={() => {
+            // A typed draft is part of what you meant to send: save it and include it.
+            let annotations = notes.items;
+            if (pending?.text.trim()) {
+              const note = toNote(pending);
+              if (pending.doc === "" || resolveNote(draftNote(pending), studio.docs)) {
+                annotations = [...annotations, note];
+                notes.update((list) => [...list, note]);
+                setPending(null);
+                setNotice(tr("草稿已轉成評論，並加入 prompt。", "The draft was saved as a note and added to the prompt."));
+              } else {
+                setNotice(tr("草稿對不到原文（原文已改），沒有放進 prompt；草稿還留在上面。", "The draft no longer matches the source (it changed), so it is not in the prompt; the draft is still above."));
+              }
+            }
+            setPrompt(buildPrompt({ annotations, docs: studio.docs, handoffs: studio.handoffs, evals: studio.snap.evals }));
+          }}
         />
       </div>
       {prompt !== null && <PromptDialog prompt={prompt} onClose={() => setPrompt(null)} />}
     </StudioContext.Provider>
   );
+}
+
+function toNote(d: Draft): Annotation {
+  return { id: newId(), doc: d.doc, quote: d.quote, line: d.line, endLine: d.endLine, comment: d.text.trim(), createdAt: new Date().toISOString() };
 }

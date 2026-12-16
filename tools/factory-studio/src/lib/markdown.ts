@@ -29,11 +29,14 @@ export function inlineHtml(s: string): string {
   return s
     .split("`")
     .map((part, i) => {
-      if (i % 2) return `<code>${esc(part)}</code>`;
+      // Short code (a flag, a name) never breaks across lines; long paths may.
+      if (i % 2) return part.length <= 24 ? `<code class="nw">${esc(part)}</code>` : `<code>${esc(part)}</code>`;
       let t = esc(part);
       t = t.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
       t = t.replace(/(^|[\s(])\*([^*\s][^*]*)\*(?=[\s.,;:)]|$)/g, "$1<i>$2</i>");
       t = t.replace(/(^|[\s(])_([^_\s][^_]*)_(?=[\s.,;:)]|$)/g, "$1<i>$2</i>");
+      // Web links open in a new tab; other targets (relative paths) only show where they point.
+      t = t.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
       t = t.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<u title="$2">$1</u>');
       return t;
     })
@@ -149,16 +152,91 @@ export function unitsOf(blocks: Block[]): Unit[] {
   return out;
 }
 
-/** Where a quote copied from the rendered page lives in the source, or null when it is gone. */
-export function locate(units: Unit[], quote: string): Unit | null {
-  const q = quote.replace(/\s+/g, " ").trim();
-  if (!q) return null;
-  const tries = [q, q.slice(0, 80), q.slice(0, 40)].filter((t, i, a) => t.length >= 6 && a.indexOf(t) === i);
-  for (const t of tries) {
-    const hit = units.find((u) => u.plain.includes(t));
+/** Letters and digits only, so list marks, table pipes and line breaks in a page selection do not matter. */
+const key = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+const norm = (s: string) => s.replace(/\s+/g, " ").trim();
+const stripMarks = (quote: string) =>
+  quote
+    .split("\n")
+    .map((l) => l.replace(/^\s*(?:•|\d+\.)\s+/, ""))
+    .join(" ");
+const isWord = (c: string | undefined) => c !== undefined && /[\p{L}\p{N}]/u.test(c);
+
+/** Below this many letters and digits a quote is matched only literally, on word boundaries, near its line. */
+const SHORT = 12;
+/** How far a short quote may move before it counts as gone instead of matching an unrelated repeat. */
+const SHORT_DRIFT = 10;
+
+/** A located quote: the source lines it covers. Shaped like a Unit, so callers can treat it as one. */
+export interface Hit extends Unit {
+  /** The quote also appears elsewhere in the document; the hit is the one nearest the recorded line. */
+  ambiguous: boolean;
+}
+
+/**
+ * Where a quote copied from the rendered page lives in the source, or null when the text is gone.
+ * The quote must still be there in full; `near` (the line it was taken from) picks between repeats.
+ * Literal text is tried first. Ignoring punctuation and spacing is a fallback for long quotes only,
+ * where it cannot land inside an unrelated word.
+ */
+export function locate(units: Unit[], quote: string, near?: number): Hit | null {
+  if (!units.length) return null;
+  // The passage at the recorded line still holds the quote: that is where it was taken from, even when
+  // the quote is part of a longer word there ("merge" selected inside "merged").
+  if (near !== undefined) {
+    const q = norm(quote);
+    const at = units.find((u) => u.start <= near && u.end >= near);
+    if (at && q.length >= 1 && norm(at.plain).includes(q)) {
+      const elsewhere = units.some((u) => u !== at && norm(u.plain).includes(q));
+      return { ...at, ambiguous: elsewhere };
+    }
+  }
+  const short = key(quote).length < SHORT;
+  const tries: [string[], string, boolean][] = [
+    [units.map((u) => norm(u.plain)), norm(quote), true],
+    [units.map((u) => norm(u.plain)), norm(stripMarks(quote)), true],
+  ];
+  if (!short) {
+    tries.push([units.map((u) => key(u.plain)), key(quote), false], [units.map((u) => key(u.plain)), key(stripMarks(quote)), false]);
+  }
+  for (const [texts, q, literal] of tries) {
+    const hit = find(units, texts, q, literal ? " " : "", literal && short, near);
+    if (hit && short && near !== undefined && Math.abs(hit.start - near) > SHORT_DRIFT && !(hit.start <= near && hit.end >= near)) return null;
     if (hit) return hit;
   }
   return null;
+}
+
+function find(units: Unit[], texts: string[], q: string, sep: string, wholeWords: boolean, near?: number): Hit | null {
+  if (q.length < 2) return null;
+  const offsets: number[] = [];
+  let joined = "";
+  texts.forEach((t, i) => {
+    if (i) joined += sep;
+    offsets.push(joined.length);
+    joined += t;
+  });
+  const unitAt = (pos: number) => {
+    let i = 0;
+    while (i + 1 < offsets.length && offsets[i + 1] <= pos) i++;
+    return i;
+  };
+  const found: [number, number][] = [];
+  for (let pos = joined.indexOf(q); pos >= 0; pos = joined.indexOf(q, pos + 1)) {
+    if (wholeWords && (isWord(joined[pos - 1]) || isWord(joined[pos + q.length]))) continue;
+    found.push([unitAt(pos), unitAt(pos + q.length - 1)]);
+  }
+  if (!found.length) return null;
+  const dist = (f: [number, number]) => (near === undefined ? 0 : near >= units[f[0]].start && near <= units[f[1]].end ? -1 : Math.abs(units[f[0]].start - near));
+  const [a, b] = found.reduce((best, f) => (dist(f) < dist(best) ? f : best));
+  const covered = units.slice(a, b + 1);
+  return {
+    start: covered[0].start,
+    end: covered[covered.length - 1].end,
+    raw: covered.map((u) => u.raw).join("\n"),
+    plain: covered.map((u) => u.plain).join(" "),
+    ambiguous: found.length > 1,
+  };
 }
 
 /** The line range a heading's section covers, or null when no heading matches. */

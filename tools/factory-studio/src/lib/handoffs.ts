@@ -1,3 +1,4 @@
+import { tr } from "./i18n.ts";
 import type { DocEntry, Handoff, HandoffKind } from "../types.ts";
 import { parseBlocks, unitsOf, plain } from "./markdown.ts";
 
@@ -21,7 +22,8 @@ const GATED = /(names one|the user says|only when the user|user names)/i;
 /** Skills whose text is about writing skills, so their examples are not handoffs. */
 const NOT_A_CHAIN = new Set(["write-skill"]);
 
-function sentenceAround(text: string, index: number): string {
+/** The sentence around `index`; with `withCondition`, also a preceding "When …" sentence it depends on. */
+function sentenceAround(text: string, index: number, withCondition = false): string {
   let start = 0;
   const before = text.slice(0, index);
   const re = /[.!?]\s+(?=[A-Z`*"(])/g;
@@ -30,6 +32,15 @@ function sentenceAround(text: string, index: number): string {
   const after = text.slice(index);
   const endMatch = after.match(/[.!?](\s+(?=[A-Z`*"(])|\s*$)/);
   const end = endMatch && endMatch.index !== undefined ? index + endMatch.index + 1 : text.length;
+  // "When no skill called you …. Call the Skill tool with `factory` …": the call only happens under
+  // the previous sentence's condition, so keep that condition with it.
+  if (withCondition && start > 0) {
+    let prev = 0;
+    const head = text.slice(0, start).trimEnd();
+    const re2 = /[.!?]\s+(?=[A-Z`*"(])/g;
+    while ((m = re2.exec(head))) prev = m.index + m[0].length;
+    if (/^(When|If|Unless|Only|After|Before|Once)\b/.test(text.slice(prev))) start = prev;
+  }
   return plain(text.slice(start, end));
 }
 
@@ -47,7 +58,7 @@ export function extractHandoffs(docs: DocEntry[], which: "text" | "base"): Map<s
         const id = `${target}#${section ?? ""}`;
         if (seen.has(id)) return;
         seen.add(id);
-        list.push({ from: doc.key, line: unit.start, endLine: unit.end, target, section, kind, sentence: sentenceAround(unit.raw, index) });
+        list.push({ from: doc.key, line: unit.start, endLine: unit.end, target, section, kind, sentence: sentenceAround(unit.raw, index, true) });
       };
       for (const m of unit.raw.matchAll(STATION_RE)) {
         add(`station:${m[1].split("/")[0]}`, "station", m.index ?? 0);
@@ -68,12 +79,50 @@ export function extractHandoffs(docs: DocEntry[], which: "text" | "base"): Map<s
   return out;
 }
 
+/** What a connection is, apart from how its sentence is worded. */
 export function handoffKey(h: Handoff): string {
-  return `${h.from}→${h.target}#${h.section ?? ""}|${h.kind}|${h.sentence}`;
+  return `${h.from}→${h.target}#${h.section ?? ""}|${h.kind}`;
 }
 
-export const KIND_LABEL: Record<HandoffKind, string> = {
-  call: "呼叫",
-  gated: "點名才跑",
-  station: "打開 station",
-};
+export interface HandoffDelta {
+  added: Handoff[];
+  removed: Handoff[];
+  /** Same connection, reworded: its condition or wording changed. */
+  reworded: { before: Handoff; after: Handoff }[];
+}
+
+/** Compare two versions of one document's handoffs, pairing repeats of the same connection in order. */
+export function diffHandoffs(before: Handoff[], now: Handoff[]): HandoffDelta {
+  const group = (list: Handoff[]) => {
+    const m = new Map<string, Handoff[]>();
+    for (const h of list) m.set(handoffKey(h), [...(m.get(handoffKey(h)) ?? []), h]);
+    return m;
+  };
+  const b = group(before);
+  const n = group(now);
+  const out: HandoffDelta = { added: [], removed: [], reworded: [] };
+  for (const k of new Set([...b.keys(), ...n.keys()])) {
+    // Unchanged occurrences pair with each other first, so dropping one of three identical
+    // connections reads as one removal, not as rewordings of the ones that slid up.
+    const was = [...(b.get(k) ?? [])];
+    const is = [...(n.get(k) ?? [])];
+    for (let i = was.length - 1; i >= 0; i--) {
+      const j = is.findIndex((h) => h.sentence === was[i].sentence);
+      if (j >= 0) {
+        was.splice(i, 1);
+        is.splice(j, 1);
+      }
+    }
+    const pairs = Math.min(was.length, is.length);
+    for (let i = 0; i < pairs; i++) out.reworded.push({ before: was[i], after: is[i] });
+    out.removed.push(...was.slice(pairs));
+    out.added.push(...is.slice(pairs));
+  }
+  return out;
+}
+
+export function kindLabel(kind: HandoffKind): string {
+  if (kind === "call") return tr("呼叫", "calls");
+  if (kind === "gated") return tr("點名才跑", "only when asked");
+  return tr("打開 station", "opens station");
+}

@@ -3,14 +3,14 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DocEntry, EvalCase, Issue, Scenario, Snapshot } from "../src/types.ts";
 
-/** Reading order in the picker. A skill not listed here lands in 其他. */
+/** Reading order in the picker. A skill not listed here lands in "other". The page names each group id in its own language (groupLabel in src/lib/i18n.ts). */
 const GROUPS: [string, string[]][] = [
-  ["入口", ["factory", "ship", "explain", "interrogate", "sol-loop", "council", "factory-init"]],
-  ["出口", ["prove-it", "file-pr", "babysit-pr", "leaving-pr-comments"]],
+  ["entry", ["factory", "ship", "explain", "interrogate", "review-loop", "council", "factory-init"]],
+  ["exit", ["prove-it", "file-pr", "babysit-pr", "leaving-pr-comments"]],
 ];
-const STATION_GROUP = "station（factory 內的檔案）";
-const GENERATED_GROUP = "獨立 station skill（自動產生）";
-const OTHER_GROUP = "其他";
+const STATION_GROUP = "station";
+const GENERATED_GROUP = "generated";
+const OTHER_GROUP = "other";
 
 function git(repoRoot: string, args: string[]): string | null {
   try {
@@ -90,7 +90,7 @@ export function buildSnapshot(repoRoot: string, studioRoot: string, requestedBas
       return { key: f.key, path: f.rel, title: f.title, kind: f.kind, group: groupOf(f.key, generated), generated, text, base };
     })
     .sort((a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title));
-  const flow = readJson<{ lanes: string[]; scenarios: Scenario[] }>(path.join(studioRoot, "review", "scenarios.json"), { lanes: [], scenarios: [] });
+  const flow = readJson<{ lanes: Snapshot["lanes"]; scenarios: Scenario[] }>(path.join(studioRoot, "review", "scenarios.json"), { lanes: [], scenarios: [] });
   return {
     repoRoot,
     branch: (git(repoRoot, ["rev-parse", "--abbrev-ref", "HEAD"]) ?? "").trim() || "unknown",

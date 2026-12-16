@@ -1,86 +1,294 @@
 {
-  "lanes": ["你", "入口 skill", "factory", "station", "出口 skill"],
+  "lanes": [
+    { "zh": "你", "en": "You" },
+    { "zh": "入口 skill", "en": "Entry skill" },
+    "factory",
+    "station",
+    { "zh": "出口 skill", "en": "Exit skill" }
+  ],
   "scenarios": [
     {
       "id": "A",
-      "label": "A · 修一個 bug",
-      "intro": "你說「折扣碼套用兩次會扣兩次錢，幫我修」。沒有點名任何 skill，所以 factory 自己觸發。",
+      "label": { "zh": "A · 修一個 bug", "en": "A · Fix a bug" },
+      "intro": { "zh": "你說「折扣碼套用兩次會扣兩次錢，幫我修」。沒有點名任何 skill，所以 factory 自己觸發。", "en": "You say \"applying a discount code twice charges twice, fix it\". You name no skill, so factory triggers on its own." },
       "rows": [
-        { "lane": 0, "text": "「折扣碼套用兩次會扣兩次錢，幫我修」" },
-        { "lane": 2, "who": "factory", "text": "判斷是 Bug fix playbook", "doc": "factory" },
-        { "lane": 3, "who": "diagnose", "text": "先做出會紅的重現迴圈，找到根因再修", "doc": "station:diagnose" },
-        { "lane": 2, "who": "factory", "text": "修好，迴圈轉綠", "doc": "factory" },
-        { "lane": 4, "who": "prove-it", "text": "在最終版本上證明行為正確，只回報、不交付", "doc": "prove-it", "issue": 2 },
-        { "lane": 2, "who": "factory · Deliver", "text": "條件成立：改了 repo、prove-it 通過", "doc": "factory" },
-        { "lane": 4, "who": "file-pr", "text": "開 PR", "doc": "file-pr" },
-        { "lane": 4, "who": "babysit-pr", "text": "盯 CI 和 review 直到可以 merge", "doc": "babysit-pr", "issue": 9 },
-        { "lane": 0, "text": "收到報告：根因、紅→綠的輸出、PR 連結" }
+        {
+          "lane": 0,
+          "text": { "zh": "「折扣碼套用兩次會扣兩次錢，幫我修」", "en": "\"Applying a discount code twice charges twice, fix it\"" }
+        },
+        {
+          "lane": 2,
+          "who": "factory",
+          "text": { "zh": "判斷是 Bug fix playbook", "en": "Picks the Bug fix playbook" },
+          "doc": "factory",
+          "quote": "Restate the user's goal and the smallest change that meets it"
+        },
+        {
+          "lane": 3,
+          "who": "diagnose",
+          "text": { "zh": "先做出會紅的重現迴圈，找到根因再修", "en": "Builds a failing (red) repro loop first, finds the root cause, then fixes" },
+          "doc": "station:diagnose",
+          "quote": "Get a red loop"
+        },
+        {
+          "lane": 2,
+          "who": "factory",
+          "text": { "zh": "修好，迴圈轉綠", "en": "Fixed; the loop turns green" },
+          "doc": "factory",
+          "quote": "The red loop is now green."
+        },
+        {
+          "lane": 4,
+          "who": "prove-it",
+          "text": { "zh": "在最終版本上證明行為正確，只回報、不交付", "en": "Proves the behavior on the final version; reports only, does not deliver" },
+          "doc": "prove-it",
+          "quote": "You report; you never deliver."
+        },
+        {
+          "lane": 2,
+          "who": "factory · Deliver",
+          "text": { "zh": "條件成立：改了 repo、prove-it 通過", "en": "Conditions met: the repo changed and prove-it passed" },
+          "doc": "factory",
+          "quote": "4. Deliver"
+        },
+        {
+          "lane": 4,
+          "who": "file-pr",
+          "text": { "zh": "開 PR", "en": "Opens a PR" },
+          "doc": "file-pr",
+          "quote": "Open a real PR rather than a draft"
+        },
+        {
+          "lane": 4,
+          "who": { "zh": "babysit-pr（你要求時才跑）", "en": "babysit-pr (only when you ask)" },
+          "text": { "zh": "只有你說要盯 PR 或 merge 才會接手；開 PR 不會自動開始", "en": "Takes over only if you ask to watch or merge the PR; opening a PR does not start it" },
+          "doc": "factory",
+          "quote": "Opening a PR does not start a babysit."
+        },
+        {
+          "lane": 0,
+          "text": { "zh": "收到報告：根因、紅→綠的輸出、PR 連結", "en": "Gets the report: root cause, red → green output, PR link" }
+        }
       ]
     },
     {
       "id": "B",
-      "label": "B · 新功能（你在場）",
-      "intro": "你要一個「儲存購物車」的功能。會改到資料格式，factory 會在兩個地方停下來等你。",
+      "label": { "zh": "B · 新功能（你在場）", "en": "B · New feature (you are here)" },
+      "intro": { "zh": "你要一個「儲存購物車」的功能。目標清楚，所以 factory 直接往下做；會改到儲存的資料，所以在資料形狀那一步停下來等你。", "en": "You ask for a \"save cart\" feature. The goal is clear, so factory goes ahead; it changes stored data, so it stops for you at the data shape." },
       "rows": [
-        { "lane": 0, "text": "「加一個儲存購物車的功能」" },
-        { "lane": 2, "who": "factory", "text": "Feature playbook：先複述目標", "doc": "factory" },
-        { "lane": 0, "text": "回覆 yes（目標確認）", "flag": "warn", "issue": 3 },
-        { "lane": 3, "who": "shape-first", "text": "畫出兩種資料形狀，挑一個", "doc": "station:shape-first" },
-        { "lane": 0, "text": "回覆 yes（儲存資料的形狀）" },
-        { "lane": 2, "who": "factory", "text": "照選定的形狀實作", "doc": "factory" },
-        { "lane": 4, "who": "prove-it", "text": "證明並回報", "doc": "prove-it" },
-        { "lane": 4, "who": "file-pr → babysit-pr", "text": "開 PR、盯到可以 merge", "doc": "file-pr" }
+        {
+          "lane": 0,
+          "text": { "zh": "「加一個儲存購物車的功能」", "en": "\"Add a way to save the cart\"" }
+        },
+        {
+          "lane": 2,
+          "who": "factory",
+          "text": { "zh": "Feature playbook：複述目標，不等回覆就繼續", "en": "Feature playbook: restates the goal and continues without waiting" },
+          "doc": "factory",
+          "quote": "Otherwise send the restatement and continue without waiting."
+        },
+        {
+          "lane": 3,
+          "who": "shape-first",
+          "text": { "zh": "畫出兩種資料形狀，挑一個", "en": "Sketches two data shapes to choose from" },
+          "doc": "station:shape-first",
+          "quote": "Sketch two shapes"
+        },
+        {
+          "lane": 0,
+          "text": { "zh": "回覆 yes（儲存資料的形狀）", "en": "Replies yes (shape of the saved data)" }
+        },
+        {
+          "lane": 2,
+          "who": "factory",
+          "text": { "zh": "照選定的形狀實作", "en": "Builds it in the chosen shape" },
+          "doc": "factory",
+          "quote": "2. Build"
+        },
+        {
+          "lane": 4,
+          "who": "prove-it",
+          "text": { "zh": "證明並回報", "en": "Proves and reports" },
+          "doc": "prove-it",
+          "quote": "Run once on the final revision"
+        },
+        {
+          "lane": 4,
+          "who": "file-pr",
+          "text": { "zh": "開 PR，帶著證明", "en": "Opens a PR with the proof" },
+          "doc": "file-pr",
+          "quote": "Open a real PR rather than a draft"
+        },
+        {
+          "lane": 0,
+          "text": { "zh": "收到 PR 連結；要盯到 merge 就說一聲（babysit-pr）", "en": "Gets the PR link; ask if you want it watched until merge (babysit-pr)" }
+        }
       ]
     },
     {
       "id": "C",
-      "label": "C · ship（你不在）",
-      "intro": "你說 ship 後就離開。ship 事先授權 factory 替你確認目標、挑 prototype；資料形狀、公開 API、wire format 仍然要等你。",
+      "label": { "zh": "C · ship（你不在）", "en": "C · ship (you are away)" },
+      "intro": { "zh": "你說 ship 後就離開。ship 事先授權 factory 替你確認目標、挑 prototype；資料形狀、公開 API、wire format 仍然要等你。", "en": "You say ship and leave. ship authorizes factory in advance to confirm the goal and pick a prototype for you; data shapes, public APIs and wire formats still wait for you." },
       "rows": [
-        { "lane": 0, "text": "「ship 這個摘要頁的改版」然後離開" },
-        { "lane": 1, "who": "ship", "text": "授權：替你確認目標、挑 prototype 版本", "doc": "ship", "issue": 1 },
-        { "lane": 2, "who": "factory", "text": "Feature playbook，目標由 agent 自己確認", "doc": "factory" },
-        { "lane": 3, "who": "prototype", "text": "做出幾個版本，agent 挑推薦的那個", "doc": "station:prototype", "flag": "warn", "issue": 1 },
-        { "lane": 2, "who": "factory", "text": "跑到 Prove 為止，不進 Deliver", "doc": "factory" },
-        { "lane": 4, "who": "prove-it", "text": "回報交回 ship", "doc": "prove-it", "issue": 2 },
-        { "lane": 1, "who": "ship", "text": "檢查證明涵蓋整個 diff", "doc": "ship" },
-        { "lane": 1, "who": "ship → sol-loop", "text": "請其他模型 review", "doc": "sol-loop" },
-        { "lane": 4, "who": "file-pr", "text": "開 PR，加上 Risk 行", "doc": "file-pr" },
-        { "lane": 4, "who": "babysit-pr", "text": "盯 PR，靠被叫醒繼續", "doc": "babysit-pr", "issue": 9 },
-        { "lane": 1, "who": "ship", "text": "風險低或中就 merge——替你選的設計也會被 merge（選項 B 未定）", "doc": "ship", "flag": "bad", "issue": 1 },
-        { "lane": 0, "text": "回來看報告：PR、merge commit、替你做的決定" }
+        {
+          "lane": 0,
+          "text": { "zh": "「ship 這個摘要頁的改版」然後離開", "en": "\"Ship this summary page redesign\", then leave" }
+        },
+        {
+          "lane": 1,
+          "who": "ship",
+          "text": { "zh": "授權：替你確認目標、挑 prototype 版本", "en": "Authorizes: confirm the goal and pick a prototype for you" },
+          "doc": "ship",
+          "quote": "The grant"
+        },
+        {
+          "lane": 2,
+          "who": "factory",
+          "text": { "zh": "Feature playbook；本來要等你的決定，照 ship 的授權自己做", "en": "Feature playbook; makes the decisions that would wait for you, as ship authorized" },
+          "doc": "factory",
+          "quote": "Follow its grant"
+        },
+        {
+          "lane": 3,
+          "who": "prototype",
+          "text": { "zh": "做出幾個版本，agent 挑推薦的那個", "en": "Builds a few versions; the agent picks the recommended one" },
+          "doc": "station:prototype",
+          "quote": "Present alternatives, tradeoffs, and a recommendation."
+        },
+        {
+          "lane": 2,
+          "who": "factory",
+          "text": { "zh": "跑到 Prove 為止，不進 Deliver", "en": "Runs up to Prove, does not enter Deliver" },
+          "doc": "factory",
+          "quote": "stops this playbook after Prove"
+        },
+        {
+          "lane": 4,
+          "who": "prove-it",
+          "text": { "zh": "回報交回 ship", "en": "Reports back to ship" },
+          "doc": "prove-it",
+          "quote": "ship at its next step"
+        },
+        {
+          "lane": 1,
+          "who": "ship",
+          "text": { "zh": "檢查證明涵蓋整個 diff", "en": "Checks that the proof covers the whole diff" },
+          "doc": "ship",
+          "quote": "Check the proof."
+        },
+        {
+          "lane": 1,
+          "who": "ship → review-loop",
+          "text": { "zh": "請其他模型 review", "en": "Asks other models to review" },
+          "doc": "ship",
+          "quote": "Get a review"
+        },
+        {
+          "lane": 4,
+          "who": "file-pr",
+          "text": { "zh": "開 PR，加上 Risk 行", "en": "Opens a PR with a Risk line" },
+          "doc": "ship",
+          "quote": "File the PR"
+        },
+        {
+          "lane": 4,
+          "who": "babysit-pr",
+          "text": { "zh": "盯 PR，靠被叫醒繼續", "en": "Watches the PR, resuming when woken" },
+          "doc": "babysit-pr",
+          "issue": 9,
+          "quote": "T3 Code wakes you with a message"
+        },
+        {
+          "lane": 1,
+          "who": "ship",
+          "text": { "zh": "改版的版本是靠喜好挑的，所以不 merge：PR 停在可以 merge 的狀態，問你要哪一版", "en": "Taste alone picked this redesign, so it does not merge: the PR stops ready and asks you which version" },
+          "doc": "ship",
+          "quote": "or only taste picked the prototype variant, stop with the PR ready and ask"
+        },
+        {
+          "lane": 0,
+          "text": { "zh": "回來看 PR 裡每個版本的截圖，選定後 merge", "en": "Comes back to the PR, compares the screenshots of each version, picks one, and merges" }
+        }
       ]
     },
     {
       "id": "D",
-      "label": "D · 只是問問題",
-      "intro": "你問「折扣是怎麼算的？」。這是問答，不改 repo。",
+      "label": { "zh": "D · 只是問問題", "en": "D · Just a question" },
+      "intro": { "zh": "你問「折扣是怎麼算的？」。這是問答，不改 repo。", "en": "You ask \"how is the discount calculated?\". It is a question; the repo does not change." },
       "rows": [
-        { "lane": 0, "text": "「折扣是怎麼算的？」" },
-        { "lane": 1, "who": "explain", "text": "讀程式碼，直接回答", "doc": "explain" },
-        { "lane": 0, "text": "收到解釋本身，不是工作報告" }
+        {
+          "lane": 0,
+          "text": { "zh": "「折扣是怎麼算的？」", "en": "\"How is the discount calculated?\"" }
+        },
+        {
+          "lane": 1,
+          "who": "explain",
+          "text": { "zh": "讀程式碼，直接回答", "en": "Reads the code and answers" },
+          "doc": "explain",
+          "quote": "How it works: read the code"
+        },
+        {
+          "lane": 0,
+          "text": { "zh": "收到解釋本身，不是工作報告", "en": "Gets the explanation itself, not a work report" }
+        }
       ]
     },
     {
       "id": "E",
-      "label": "E · 實驗",
-      "intro": "你問「改用整數分計價會不會比較好？」。factory 不確定你要改還是要答案，選 Experiment。",
+      "label": { "zh": "E · 實驗", "en": "E · Experiment" },
+      "intro": { "zh": "你問「改用整數分計價會不會比較好？」。factory 不確定你要改還是要答案，選 Experiment。", "en": "You ask \"would pricing in integer cents be better?\". factory cannot tell whether you want a change or an answer, so it picks Experiment." },
       "rows": [
-        { "lane": 0, "text": "「改用整數分計價會不會比較好？」" },
-        { "lane": 2, "who": "factory", "text": "Experiment playbook：丟棄式嘗試，不 commit", "doc": "factory" },
-        { "lane": 2, "who": "factory", "text": "回報證據和建議；值得改就問你要不要走 Feature", "doc": "factory" },
-        { "lane": 0, "text": "決定要不要真的改" }
+        {
+          "lane": 0,
+          "text": { "zh": "「改用整數分計價會不會比較好？」", "en": "\"Would pricing in integer cents be better?\"" }
+        },
+        {
+          "lane": 2,
+          "who": "factory",
+          "text": { "zh": "Experiment playbook：丟棄式嘗試，不 commit", "en": "Experiment playbook: a throwaway try, no commit" },
+          "doc": "factory",
+          "quote": "Pin the question"
+        },
+        {
+          "lane": 2,
+          "who": "factory",
+          "text": { "zh": "回報證據和建議；值得改就問你要不要走 Feature", "en": "Reports evidence and a recommendation; if worth it, asks whether to go Feature" },
+          "doc": "factory",
+          "quote": "When the findings point to a change worth making"
+        },
+        {
+          "lane": 0,
+          "text": { "zh": "決定要不要真的改", "en": "Decides whether to make the change" }
+        }
       ]
     },
     {
       "id": "F",
-      "label": "F · 點名 diagnose",
-      "intro": "你直接說「用 diagnose 查一下」。你選了不走 factory，所以 prove-it 不會把變更導回 Deliver。",
+      "label": { "zh": "F · 點名 diagnose", "en": "F · Ask for diagnose by name" },
+      "intro": { "zh": "你直接說「用 diagnose 查一下」。你選了不走 factory，所以 prove-it 不會把變更導回 Deliver。", "en": "You say \"use diagnose to look into it\". You chose not to go through factory, so prove-it does not route the change back to Deliver." },
       "rows": [
-        { "lane": 0, "text": "「用 diagnose 查為什麼折扣碼不見」" },
-        { "lane": 3, "who": "diagnose（獨立 skill）", "text": "重現、找根因、修", "doc": "diagnose" },
-        { "lane": 4, "who": "prove-it", "text": "說完成前先證明；你選了 factory 以外的路，所以不交付", "doc": "prove-it", "issue": 2 },
-        { "lane": 0, "text": "收到根因和紅→綠輸出，變更留在本地" }
+        {
+          "lane": 0,
+          "text": { "zh": "「用 diagnose 查為什麼折扣碼不見」", "en": "\"Use diagnose to find why the discount code disappears\"" }
+        },
+        {
+          "lane": 3,
+          "who": { "zh": "diagnose（獨立 skill）", "en": "diagnose (standalone skill)" },
+          "text": { "zh": "重現、找根因、修", "en": "Reproduces, finds the root cause, fixes" },
+          "doc": "diagnose",
+          "quote": "Get a red loop"
+        },
+        {
+          "lane": 4,
+          "who": "prove-it",
+          "text": { "zh": "說完成前先證明；你選了 factory 以外的路，所以不交付", "en": "Proves before saying done; you chose a path outside factory, so it does not deliver" },
+          "doc": "prove-it",
+          "quote": "Skip this when the user chose to work outside"
+        },
+        {
+          "lane": 0,
+          "text": { "zh": "收到根因和紅→綠輸出，變更留在本地", "en": "Gets the root cause and red → green output; the change stays local" }
+        }
       ]
     }
   ]

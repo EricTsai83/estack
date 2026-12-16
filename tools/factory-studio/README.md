@@ -16,30 +16,69 @@ npm run dev          # http://127.0.0.1:5178
 - **原文**: a skill as rendered Markdown. Each handoff (`call the Skill tool
   with …`, `read stations/….md`) opens inline into the skill it hands to, so a
   chain reads top to bottom on one page. Lines that differ from the base ref are
-  marked; "誰會走到這裡" lists every place that hands off to this skill.
+  marked with a bar in the margin, and the badge beside the title explains the
+  bar; "誰會走到這裡" lists every place that hands
+  off to this skill. A generated station skill links to the station file it is
+  made from, and a note on it moves to the matching passage there (and still
+  shows on the copy); a passage the generator rewrote moves as a whole, and
+  text only the generator adds stays put, with a pointer to
+  `scripts/sync-stations.py`.
 - **呼叫大綱**: one call tree per skill, grouped by section, each node linked to
   the line that names it.
 - **情境流程**: hand-written scenarios as swimlanes (you, entry skill,
-  `factory`, station, exit skill). Edit `review/scenarios.json`.
+  `factory`, station, exit skill); arrows point to the lane that takes over.
+  Edit `review/scenarios.json`; a row's `quote` makes its card open at that
+  passage. Any text shown on the page (in this file and in `review/issues.json`)
+  can be a plain string or `{ "zh": "…", "en": "…" }`.
 - **變更**: a line diff against the base ref (`main` by default, set in the top
-  bar), plus which handoffs were added or removed.
+  bar), plus which handoffs were added, removed, or reworded.
+
+Following a link pushes a history entry: 返回 in the top bar, or the browser's
+back button, returns to where you were.
 
 Handoffs are read from the skills' own wording by `src/lib/handoffs.ts`. When a
 new phrasing is not picked up, extend the patterns there.
 
 ## Annotate, then prompt
 
-1. Select any text in 原文 and press 評論這段. Notes are anchored by the quoted
-   text, not the line number, so they survive edits above them.
-2. Or open Review 問題 (`review/issues.json`) and add an issue as a note.
+1. Select any text in 原文 with the mouse and press 評論這段 or <kbd>C</kbd>.
+   From the keyboard, <kbd>J</kbd> / <kbd>K</kbd> move between passages,
+   including those in handoffs opened in place, and <kbd>C</kbd> comments on
+   the whole focused passage. 跳到內文 and 跳到評論, the first Tab stops, get
+   you to the text and the notes panel, and a jump from another view lands on its passage. A note keeps the
+   quoted text and the line it came from: the quote must still be in the file,
+   and the line picks between repeats, so notes survive edits above them. The
+   count beside an annotated passage opens its note, as does <kbd>Enter</kbd>
+   on the focused passage; when a passage has several notes, each press opens
+   the next one. On a generated station copy, a selection that mixes
+   generator text with station text is refused before you comment.
+2. Or open Review 問題 (`review/issues.json`) and add an issue as a note; an
+   issue with no anchor becomes a note about the design as a whole.
 3. Press 產生 prompt. The prompt lists each note with its file and line, the
-   handoffs into and out of that text, and the eval cases whose tags match.
+   handoffs out of that text and into its section, the callers of each file
+   once, and the eval cases whose tags match (all of them when a note is about
+   the whole design). A typed draft is saved and included unless its text is
+   gone; empty notes and notes whose text is gone are left out.
 4. Copy it, or save it to `.studio/requests/` and copy a one-line prompt that
    points at the file. Paste it into an agent thread.
 5. When the agent edits a skill, the page updates. A note whose quote is gone
    shows 原文已改; clear those once you have checked the result.
 
-Notes and saved prompts live in `.studio/`, which is not committed.
+Notes and saved prompts live in `.studio/`, which is not committed (in a
+static export, notes stay in that browser and the page does not update). The panel
+shows when a save fails, with a retry. Two open tabs do not overwrite each
+other: a save based on an older version merges the other tab's notes first. Deleted notes and a discarded draft can
+be restored for a few seconds (復原, or <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Z</kbd>
+outside a text field, newest first); Esc only closes an empty draft, and the page asks before
+a reload drops a typed one.
+Below 1000px the notes panel becomes a sheet at the bottom of the screen.
+The button at the top right flips between light and dark. Until it is pressed
+the page follows the system setting; the choice is remembered and applied
+before the first paint. The 中 / EN button beside it switches the interface
+between Traditional Chinese and English (the first visit follows the browser's
+language). It changes the page and the generated prompt; the skills themselves
+stay as written. Interface strings sit where they are used, as
+`tr("中文", "English")` (`src/lib/i18n.ts`).
 
 ## Static export
 

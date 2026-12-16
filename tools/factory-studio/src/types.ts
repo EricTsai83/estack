@@ -1,3 +1,4 @@
+import type { Text } from "./lib/i18n.ts";
 export type DocKind = "skill" | "station";
 
 export interface DocEntry {
@@ -27,25 +28,27 @@ export interface IssueAnchor {
 export interface Issue {
   id: number;
   sev: "high" | "mid" | "low";
-  title: string;
-  body: string;
+  title: Text;
+  body: Text;
   status: "open" | "draft";
   anchors: IssueAnchor[];
 }
 
 export interface ScenarioRow {
   lane: number;
-  text: string;
-  who?: string;
+  text: Text;
+  who?: Text;
   flag?: "warn" | "bad";
   issue?: number;
   doc?: string;
+  /** A phrase in `doc` that the card should open at. */
+  quote?: string;
 }
 
 export interface Scenario {
   id: string;
-  label: string;
-  intro: string;
+  label: Text;
+  intro: Text;
   rows: ScenarioRow[];
 }
 
@@ -59,16 +62,22 @@ export interface Snapshot {
   docs: DocEntry[];
   evals: EvalCase[];
   issues: Issue[];
-  lanes: string[];
+  lanes: Text[];
   scenarios: Scenario[];
 }
 
 export interface Annotation {
   id: string;
+  /** The document key, or "" for a note about the design as a whole. */
   doc: string;
   quote: string;
+  /** Source lines the selection covered when the note was made. */
+  line?: number;
+  endLine?: number;
   comment: string;
   createdAt: string;
+  /** The review issue this note was added from, so editing the comment does not allow a second copy. */
+  issue?: number;
 }
 
 export type HandoffKind = "call" | "gated" | "station";
