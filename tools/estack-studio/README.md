@@ -106,6 +106,10 @@ The root `vercel.json` builds an English snapshot for the reader and packages
 `/api/translate` as a Node.js Function. Use Node.js 24 or later for the build.
 Hosted notes stay in the reader's browser, as in the static export.
 
+Enable Web Analytics in the Vercel project's **Analytics** tab before deploying.
+Only `npm run build:vercel` includes the analytics script loader. Local development
+and standalone HTML exports omit it.
+
 For on-demand translations, add `GEMINI_API_KEY` in the Vercel project's
 **Settings → Environment Variables**, mark it Sensitive, and redeploy the
 environment where you set it. For local development, set that variable in the

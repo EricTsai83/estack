@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "export": "tsc --noEmit && vite build && node scripts/export-static.ts",
-    "build:vercel": "npm run build && node scripts/export-static.ts --hosted",
+    "build:vercel": "npm run build -- --mode vercel && node scripts/export-static.ts --hosted",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
@@ -19,6 +19,7 @@
     "vite": "^8.4.2"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }
