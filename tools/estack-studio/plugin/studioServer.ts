@@ -78,7 +78,7 @@ export function studioServer({ repoRoot, studioRoot }: Options): Plugin {
         void (async () => {
           try {
             if (url.pathname === "/api/snapshot" && req.method === "GET") {
-              return sendJson(res, 200, buildSnapshot(repoRoot, studioRoot, url.searchParams.get("base") ?? "main"));
+              return sendJson(res, 200, buildSnapshot(repoRoot, studioRoot, url.searchParams.get("base") ?? "main", "local"));
             }
             // Notes carry a version (a hash of the file). A write names the version it was based on; if
             // another tab wrote since, it gets 409 with the current notes and merges instead of overwriting.

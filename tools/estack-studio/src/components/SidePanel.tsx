@@ -99,6 +99,7 @@ export function SidePanel({
   setSheetOpen,
 }: Props) {
   const studio = useStudio();
+  const { issues } = studio.snap;
   /** Every delete still undoable, oldest first; Undo and ⌘/Ctrl+Z take back the newest. */
   const [removed, setRemoved] = useState<Removed[]>([]);
   const removedCount = removed.reduce((n, b) => n + b.length, 0);
@@ -253,36 +254,44 @@ export function SidePanel({
     <aside
       ref={panelRef}
       className={`panel ${sheetOpen ? "open" : ""} ${pending ? "composing" : ""} ${failed ? "failed" : ""}`}
-      aria-label="Notes and review issues"
+      aria-label={issues ? "Notes and review issues" : "Notes"}
       onScroll={(e) => (tabScroll.current[shownTab.current] = e.currentTarget.scrollTop)}
     >
       <div className="panel-head">
         <div className="panel-tabs">
-          <div className="tablist" role="tablist" aria-label="Notes and review issues" onKeyDown={onTabKey}>
-            <button
-              role="tab"
-              id="tab-notes"
-              aria-selected={tab === "notes"}
-              aria-controls={tab === "notes" ? "panel-notes" : undefined}
-              tabIndex={tab === "notes" ? 0 : -1}
-              onClick={() => showTab("notes")}
-            >
+          {issues ? (
+            <div className="tablist" role="tablist" aria-label="Notes and review issues" onKeyDown={onTabKey}>
+              <button
+                role="tab"
+                id="tab-notes"
+                aria-selected={tab === "notes"}
+                aria-controls={tab === "notes" ? "panel-notes" : undefined}
+                tabIndex={tab === "notes" ? 0 : -1}
+                onClick={() => showTab("notes")}
+              >
+                <MessageSquare size={15} />
+                Notes <span className="count">{items.length}</span>
+                {draftUnsaved && (tab !== "notes" || collapsed) && <span className="draft-dot">Unsaved draft</span>}
+              </button>
+              <button
+                role="tab"
+                id="tab-issues"
+                aria-selected={tab === "issues"}
+                aria-controls={tab === "issues" ? "panel-issues" : undefined}
+                tabIndex={tab === "issues" ? 0 : -1}
+                onClick={() => showTab("issues")}
+              >
+                <CircleDot size={15} />
+                Issues <span className="count">{issues.length}</span>
+              </button>
+            </div>
+          ) : (
+            <h2 className="notes-heading" id="tab-notes" tabIndex={-1}>
               <MessageSquare size={15} />
               Notes <span className="count">{items.length}</span>
-              {draftUnsaved && (tab !== "notes" || collapsed) && <span className="draft-dot">Unsaved draft</span>}
-            </button>
-            <button
-              role="tab"
-              id="tab-issues"
-              aria-selected={tab === "issues"}
-              aria-controls={tab === "issues" ? "panel-issues" : undefined}
-              tabIndex={tab === "issues" ? 0 : -1}
-              onClick={() => showTab("issues")}
-            >
-              <CircleDot size={15} />
-              Issues <span className="count">{studio.snap.issues.length}</span>
-            </button>
-          </div>
+              {draftUnsaved && collapsed && <span className="draft-dot">Unsaved draft</span>}
+            </h2>
+          )}
           <span className="sp" />
           {collapsed && attention && (
             <button
@@ -365,8 +374,8 @@ export function SidePanel({
           </div>
         )}
       </div>
-      {tab === "notes" ? (
-        <div className="panel-body" id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" inert={collapsed}>
+      {!issues || tab === "notes" ? (
+        <div className="panel-body" id="panel-notes" role={issues ? "tabpanel" : "region"} aria-labelledby="tab-notes" inert={collapsed}>
           {pending && (
             <Composer draft={pending} onChange={setPending} onSave={() => onSaveDraft(pending)} onCancel={cancel} stale={draftStale} />
           )}
@@ -419,7 +428,7 @@ export function SidePanel({
             <code>review/issues.json</code>
             {'. "Add as note" turns one into a note that goes into the prompt with yours.'}
           </p>
-          {studio.snap.issues.map((i) => (
+          {issues.map((i) => (
             <IssueCard
               key={i.id}
               issue={i}

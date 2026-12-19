@@ -83,7 +83,7 @@ function readEvals(repoRoot: string): EvalCase[] {
   return cases;
 }
 
-export function buildSnapshot(repoRoot: string, studioRoot: string, requestedBase = "main"): Snapshot {
+export function buildSnapshot(repoRoot: string, studioRoot: string, requestedBase = "main", audience: "public" | "local" = "public"): Snapshot {
   const baseRef = requestedBase.trim() || "main";
   // Only a plain ref name reaches git; anything else is reported as not found.
   const baseOk = /^[\w./-]+$/.test(baseRef) && git(repoRoot, ["rev-parse", "--verify", "--quiet", `${baseRef}^{commit}`]) !== null;
@@ -102,6 +102,12 @@ export function buildSnapshot(repoRoot: string, studioRoot: string, requestedBas
     })
     .sort((a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title));
   const flow = readJson<{ lanes: Snapshot["lanes"]; scenarios: Scenario[] }>(path.join(studioRoot, "review", "scenarios.json"), { lanes: [], scenarios: [] });
+  // Review notes and the scenario links into them belong to the local editor.
+  if (audience === "public") {
+    for (const scenario of flow.scenarios) {
+      for (const row of scenario.rows) delete row.issue;
+    }
+  }
   // No absolute path goes in: a snapshot can be published.
   return {
     commit: git(repoRoot, ["rev-parse", "HEAD"])?.trim() || null,
@@ -113,7 +119,7 @@ export function buildSnapshot(repoRoot: string, studioRoot: string, requestedBas
     groups,
     docs,
     evals: readEvals(repoRoot),
-    issues: readJson<Issue[]>(path.join(studioRoot, "review", "issues.json"), []),
+    issues: audience === "local" ? readJson<Issue[]>(path.join(studioRoot, "review", "issues.json"), []) : undefined,
     lanes: flow.lanes,
     scenarios: flow.scenarios,
   };

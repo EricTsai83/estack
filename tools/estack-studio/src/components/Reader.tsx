@@ -1,3 +1,4 @@
+import { compatibilityFor } from "../lib/compatibility.ts";
 import { Check, Copy, Link2, FileText } from "lucide-react";
 import { AtlasIndex, AtlasMap, SectionSelect } from "../pages/Atlas.tsx";
 import { SkillIcon } from "../pages/Navigation.tsx";
@@ -155,6 +156,7 @@ export function Reader({ docKey, focus, onQuote, onOpenNote }: Props) {
 
   if (!doc) return <div className="muted">{`${docKey} not found`}</div>;
   const changed = studio.snap.baseOk && doc.base !== null && doc.base !== doc.text;
+  const compatibility = compatibilityFor(doc.key);
   const source = doc.generated ? studio.docs.get(`station:${doc.title}`) : undefined;
 
   return (
@@ -212,6 +214,12 @@ export function Reader({ docKey, focus, onQuote, onOpenNote }: Props) {
             </span>
           )}
         </div>
+        {compatibility && (
+          <div className="compatibility">
+            <span className={`badge compat-${compatibility.kind}`}>{compatibility.label}</span>
+            <span>{compatibility.detail}</span>
+          </div>
+        )}
         {progress}
         {source && (
           <div className="gen-note">
@@ -342,6 +350,7 @@ export function Picker({ docKey, onPick }: { docKey: string; onPick: (k: string)
             {g === "station" ? "Stations" : g === "generated" ? "Generated" : groupLabel(g)}
           </div>
           {docs.map((d) => {
+            const info = compatibilityFor(d.key);
             const notes = (studio.annotations.get(d.key) ?? []).length;
             const changed = studio.snap.baseOk && d.base !== null && d.base !== d.text;
             const out = (studio.handoffs.get(d.key) ?? []).length;
@@ -353,6 +362,7 @@ export function Picker({ docKey, onPick }: { docKey: string; onPick: (k: string)
                 title={d.generated ? `Generated from stations/${d.title}` : d.path}
                 aria-label={[
                   d.title,
+                  info?.label,
                   d.generated ? "generated" : "",
                   out ? `${plural(out, "handoff", "handoffs")} out` : "",
                   changed ? "differs from the comparison base" : "",
@@ -362,7 +372,10 @@ export function Picker({ docKey, onPick }: { docKey: string; onPick: (k: string)
                   .join(", ")}
               >
                 <SkillIcon name={d.title} />
-                <span className="pk-name">{d.title}</span>
+                <span className="pk-name">
+                  {d.title}
+                  {info && <span className={`badge compat-${info.kind}`} title={info.detail}>{info.label}</span>}
+                </span>
                 {out > 0 && <span className="pk-n">{out}</span>}
                 {/* Each mark keeps its own slot and shape, so one mark alone is never mistaken for the other. */}
                 <span className="pk-dots" aria-hidden>
@@ -403,7 +416,7 @@ export function DocSelect({ docKey, onPick }: { docKey: string; onPick: (k: stri
           <optgroup key={g} label={groupLabel(g)}>
             {docs.map((d) => (
               <option key={d.key} value={d.key}>
-                {d.title}
+                {[d.title, compatibilityFor(d.key)?.label].filter(Boolean).join(" · ")}
               </option>
             ))}
           </optgroup>

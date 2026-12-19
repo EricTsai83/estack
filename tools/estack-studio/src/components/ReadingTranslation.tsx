@@ -1,7 +1,6 @@
 import { Languages } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Menu } from "../pages/Menu.tsx";
-import { isStatic } from "../lib/store.ts";
 import { languages, preferredLanguage, useTranslation } from "./Translation.tsx";
 
 function TranslationProgress({ translation, active }: { translation: ReturnType<typeof useTranslation>; active: boolean }) {
@@ -49,14 +48,13 @@ export function useDocumentTranslation(docKey: string, text: string) {
   const [translatedDoc, setTranslatedDoc] = useState<string | null>(null);
   const translationMode = translatedDoc === docKey;
   const [language, setLanguage] = useState(preferredLanguage);
-  const enabled = !isStatic || !!window.__STUDIO_TRANSLATION__;
-  const translation = useTranslation(docKey, text, language, translationMode, enabled);
+  const translation = useTranslation(docKey, text, language, translationMode);
   const canShowSaved = !!translation.limit && translation.completed > 0;
   useEffect(() => {
     if (translationMode && translation.limit && !translation.completed) setTranslatedDoc(null);
   }, [translationMode, translation.limit, translation.completed]);
 
-  const menu = enabled && (
+  const menu = (
     <Menu
       kind="translate"
       label="Translate document"

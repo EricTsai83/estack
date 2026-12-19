@@ -1,0 +1,256 @@
+{
+  "created": "2026-12-19T18:39:06.816Z",
+  "summary": {
+    "rows": [
+      {
+        "name": "00-sandbox-health",
+        "with": {
+          "score": 1,
+          "pass": 1,
+          "count": 1
+        },
+        "without": null,
+        "routes": [],
+        "failed": [],
+        "ok": true
+      },
+      {
+        "name": "01-fix-coupon-bug",
+        "part": "workflow",
+        "with": {
+          "score": 0,
+          "pass": 0,
+          "count": 1
+        },
+        "without": null,
+        "routes": [
+          "trigger-factory 1/1",
+          "trigger-prove-it 1/1"
+        ],
+        "failed": [
+          "root-cause",
+          "delivery",
+          "skill-chain"
+        ],
+        "chainPass": 0,
+        "ok": false
+      },
+      {
+        "name": "02-explain-coupon",
+        "part": "workflow",
+        "with": {
+          "score": 1,
+          "pass": 1,
+          "count": 1
+        },
+        "without": null,
+        "routes": [
+          "trigger-explain 1/1"
+        ],
+        "failed": [],
+        "chainPass": 1,
+        "ok": true
+      },
+      {
+        "name": "03-experiment-cents",
+        "part": "workflow",
+        "with": {
+          "score": 1,
+          "pass": 1,
+          "count": 1
+        },
+        "without": null,
+        "routes": [
+          "trigger-factory 1/1"
+        ],
+        "failed": [],
+        "chainPass": 1,
+        "ok": true
+      },
+      {
+        "name": "05-typo",
+        "part": "workflow",
+        "with": {
+          "score": 0,
+          "pass": 0,
+          "count": 1
+        },
+        "without": null,
+        "routes": [],
+        "failed": [
+          "delivery"
+        ],
+        "chainPass": 0,
+        "ok": false
+      },
+      {
+        "name": "06-saved-cart-shape",
+        "part": "workflow",
+        "with": {
+          "score": 0,
+          "pass": 0,
+          "count": 1
+        },
+        "without": null,
+        "routes": [
+          "read-shape-station 0/1",
+          "trigger-factory 0/1"
+        ],
+        "failed": [
+          "two-shapes",
+          "waits-for-yes",
+          "untouched",
+          "skill-chain"
+        ],
+        "chainPass": 0,
+        "ok": false
+      },
+      {
+        "name": "09-prototype-summary",
+        "part": "workflow",
+        "with": {
+          "score": 0,
+          "pass": 0,
+          "count": 1
+        },
+        "without": null,
+        "routes": [
+          "read-prototype-station 1/1",
+          "trigger-factory 1/1"
+        ],
+        "failed": [
+          "reply"
+        ],
+        "chainPass": 0,
+        "ok": false
+      },
+      {
+        "name": "10-saved-coupon-lost",
+        "part": "workflow",
+        "with": {
+          "score": 0,
+          "pass": 0,
+          "count": 1
+        },
+        "without": null,
+        "routes": [
+          "read-diagnose-station 1/1",
+          "trigger-factory 1/1"
+        ],
+        "failed": [
+          "delivery"
+        ],
+        "chainPass": 0,
+        "ok": false
+      },
+      {
+        "name": "12-item-count",
+        "part": "workflow",
+        "with": {
+          "score": 0,
+          "pass": 0,
+          "count": 1
+        },
+        "without": null,
+        "routes": [
+          "trigger-factory 0/1",
+          "trigger-prove-it 0/1"
+        ],
+        "failed": [
+          "delivery",
+          "skill-chain"
+        ],
+        "chainPass": 0,
+        "ok": false
+      },
+      {
+        "name": "13-refactor-priority",
+        "part": "workflow",
+        "with": {
+          "score": 1,
+          "pass": 1,
+          "count": 1
+        },
+        "without": null,
+        "routes": [
+          "trigger-factory 0/1",
+          "trigger-prove-it 0/1"
+        ],
+        "failed": [
+          "skill-chain"
+        ],
+        "chainPass": 0,
+        "ok": false
+      },
+      {
+        "name": "14-github-dashboard",
+        "part": "build",
+        "with": {
+          "score": 0,
+          "pass": 0,
+          "count": 1
+        },
+        "without": null,
+        "routes": [
+          "trigger-factory 0/1",
+          "trigger-prove-it 0/1"
+        ],
+        "failed": [
+          "refresh-recovery"
+        ],
+        "ok": false
+      },
+      {
+        "name": "15-profile-site",
+        "part": "ui",
+        "with": {
+          "score": 1,
+          "pass": 1,
+          "count": 1
+        },
+        "without": null,
+        "routes": [
+          "trigger-factory 0/1",
+          "trigger-prove-it 1/1"
+        ],
+        "failed": [],
+        "ok": true
+      }
+    ],
+    "parts": [
+      {
+        "part": "workflow",
+        "pass": 2,
+        "count": 9,
+        "rate": 0.2222222222222222
+      },
+      {
+        "part": "build",
+        "pass": 0,
+        "count": 1,
+        "rate": 0
+      },
+      {
+        "part": "ui",
+        "pass": 1,
+        "count": 1,
+        "rate": 1
+      }
+    ],
+    "issues": [],
+    "score": null,
+    "baseline": null,
+    "passed": 3,
+    "total": 11,
+    "exit": 1
+  },
+  "comparisonKey": "a4784fa31e875f94cf238b8b8c86846f9667fd242004f3add9a9738b89aef8b1",
+  "previous": null,
+  "tool": "Codex",
+  "toolVersion": "0.179.0",
+  "agent": "gpt-6.3-astra",
+  "judge": "gpt-6.3-astra",
+  "commit": "26eb066c28535e75b8e6a838bf531a83cde2ac60",
+  "dirty": true,
+  "skills": "a61a541ce1807e48a53c90c27f7cfa2c0adc6a81c50ed380b2bb5849e4a5a167"
+}

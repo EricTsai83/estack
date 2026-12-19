@@ -205,8 +205,15 @@ list only names. English and Traditional Chinese requests are tested separately.
   skills or add `--check` to detect stale copies.
 - Use [estack Studio](tools/estack-studio/README.md) to trace how skills
   call each other, annotate passages, and turn notes into an editing prompt.
-- Run the [evals](evals/README.md) to check which skills the agent chooses
-  and what the user gets back.
+- Use `/eval factory-v1 --plan` to preview [estack's own benchmark](evals/FACTORY.md)
+  for skill workflows, a Next.js GitHub dashboard and a Vite personal site.
+  Completed runs prepare a [versionable report and project sources](evals/README.md#version-control).
+- Use [`/eval`](skills/eval/SKILL.md) in the estack checkout to plan a
+  test. `/eval fix-bugs-or-build-features --quick` runs a single pass and `/eval fix-bugs-or-build-features` compares
+  the same cases with and without estack. The current AI tool and model
+  run the trials and assess the replies. The agent handles cleanup and
+  uses an existing Node or Bun runtime to generate
+  local HTML, Markdown and JSON reports. See [evals](evals/README.md).
 - When updating an adapted skill, start from the new upstream revision,
   reapply the changes listed under [Sources](#sources), and update the
   revision in the table.

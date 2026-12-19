@@ -75,14 +75,13 @@ function passageId(start: number, column?: number) {
 
 type Plan = ReturnType<typeof translationPlan>;
 
-function useTranslationLimit(enabled: boolean) {
-  const [limit, setLimit] = useState(() => enabled ? savedLimit() : undefined);
+function useTranslationLimit() {
+  const [limit, setLimit] = useState(savedLimit);
   // A slower status response must not shorten a newer cooldown.
   const block = useCallback((next?: TranslationLimit) => {
     if (next) setLimit(current => current && current.retryAt >= next.retryAt ? current : next);
   }, []);
   useEffect(() => {
-    if (!enabled) return;
     function onStorage(e: StorageEvent) {
       if (e.key === limitKey) block(savedLimit());
     }
@@ -101,7 +100,7 @@ function useTranslationLimit(enabled: boolean) {
       controller.abort();
       window.removeEventListener("storage", onStorage);
     };
-  }, [enabled, block]);
+  }, [block]);
 
   useEffect(() => {
     if (!limit) return;
@@ -112,8 +111,8 @@ function useTranslationLimit(enabled: boolean) {
   return { limit, block };
 }
 
-export function useTranslation(doc: string, text: string, language: string, active: boolean, enabled: boolean) {
-  const { limit, block } = useTranslationLimit(enabled);
+export function useTranslation(doc: string, text: string, language: string, active: boolean) {
+  const { limit, block } = useTranslationLimit();
   const [attempt, setAttempt] = useState(0);
   // During a cooldown readers can still open translations already saved on this device.
   const needPlan = active || !!limit;

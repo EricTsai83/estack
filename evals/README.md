@@ -1,26 +1,35 @@
 # Evals
 
-Test both which skill the agent picks and what it does with the request.
-Use `claude plugin eval` for Claude Code and `codex exec` for Codex.
+Use [Factory v1](FACTORY.md) for the three-part benchmark built entirely from
+estack cases. It measures skill sequences and results, building a GitHub
+project dashboard, and designing a personal website. The general regression suite
+below remains available for individual skills and broader checks.
+
+The skills work only when the agent picks the right one at the right moment,
+and the skill then produces what the user needs. This suite checks both using
+the AI tool and model in the session that receives the request.
 
 ## What a case is
 
-One prompt, run against a small fixture repository built by
+Most cases use one prompt and a small fixture repository built by
 [`_fixtures/cart.sh`](_fixtures/cart.sh): a checkout app with one coupon bug, a
 README typo, and a week of git history. Its graders check two things:
 
 - **Outcome** (scored): what the user would notice. The bug is fixed and the
   fix is proven; the explanation cites the code; an experiment is not
   committed.
-- **Routing**: `judge.py` requires every `trigger-*` grader to pass in the
-  with-skills arm. Missing the skill fails the run even with a correct answer.
-  Station reads (`read-*`) remain diagnostic. Neither changes the outcome
-  score used for comparison with the baseline. Negative `no-*` checks are scored.
+- **Routing**: `trigger-*` and `read-*` graders show which skill fired and which
+  station file the agent opened. They are indicators (`arm: with-only`): the
+  report shows them, the score leaves them out. `no-*` graders fail the case
+  when a skill or action that must not happen happens, and they are scored.
+
+Factory v1 also requires the workflow chain for workflow tasks. The separate
+Claude Code judge below requires trigger checks in the with-skills arm.
 
 ## Rules
 
-1. Every skill needs natural English and Traditional Chinese requests without
-   slash or dollar prefixes. Test paraphrases and cases where it should stay quiet.
+1. Test natural English and Traditional Chinese requests, including paraphrases
+   and cases where the skill should stay quiet.
 2. Every case has an outcome grader. A trigger check alone proves nothing.
 3. Three runs per case, and a case passes only when all three pass. A skill
    that fires two times in three is not reliable.
@@ -28,14 +37,113 @@ README typo, and a week of git history. Its graders check two things:
    run the whole suite.
 5. Run the suite before merging a change to a skill's description or a
    station's condition.
-6. GPT Astra 6.3 is the judge, because the agent is a Claude model and a judge
-   from another provider is less likely to share its blind spots. `claude plugin eval`
-   only accepts Claude judges, so `evals/judge.py` grades the saved replies
-   afterwards and replaces the built-in verdicts.
-7. Check what a program can check with a `regex` or `tool_used` grader, such as
-   a word count or an edited file. Keep `llm` graders for meaning, and write
-   only what must be true: the judge fails a reply for every detail the
-   criterion asks for.
+6. Use the active tool and model for isolated trials and for grading the
+   saved replies in the original session. Record this as self-evaluation.
+   The model may share the same blind spots in both roles.
+7. Prefer automatic checks for observable facts. Reserve semantic criteria
+   for meaning and specify only what the reply must establish.
+
+## Run
+
+Open the estack checkout and ask the agent to use [the eval skill](../skills/eval/SKILL.md).
+The agent reads the cases, checks available tools, runs trials and verifies cleanup.
+Planning and reading saved results start no trial or judge calls.
+
+| Request | Scope |
+| --- | --- |
+| `/eval` | Show the suite and trial count |
+| `/eval factory-v1 --plan` | Preview the three-part benchmark |
+| `/eval factory-v1 --part build --quick` | One GitHub dashboard build and the environment check |
+| `/eval factory-v1 --part ui --quick` | One portfolio build and the environment check |
+| `/eval prove-it --plan` | Preview cases with this tag |
+| `/eval fix-bugs-or-build-features --quick` | Run each tagged case once with estack |
+| `/eval 01-fix-coupon-bug` | Run one case with and without estack |
+| `/eval prove-it` | Compare both arms for all cases with this tag |
+| `/eval all` | Compare both arms for the entire suite |
+| `/eval report path/to/results.json` | Read saved verdicts and regenerate the report |
+
+Live trials consume model quota. They require a fresh context per trial,
+controlled skill discovery, and a record of the actions the case checks.
+Fixtures use Git and Node. The agent runs trusted scaffolds in disposable
+directories, preserves the evidence and verifies cleanup. No particular
+AI client or second provider is required. If the tool cannot isolate a
+baseline, the agent reports that limitation and leaves the comparison open.
+
+A tag includes negative cases. A paired run compares the entire plugin
+against a no-plugin baseline. It cannot isolate the effect of just one skill.
+
+## Read the report
+
+The agent runs [report.ts](report.ts) with an existing Node version that
+supports TypeScript or with Bun. No package installation, Python, server or
+environment setup is needed for reporting. The renderer only reads files and
+writes reports. Without a compatible runtime the agent can still summarize
+existing evidence in Markdown. [Grading instructions](../skills/eval/grading.md)
+describe the handoff between the judge and renderer.
+
+Full reports and evidence stay in a Git-ignored directory under `evals/results/`
+in the current checkout. Removing a worktree can remove these private files.
+For the versioned copy see [Version control](#version-control).
+
+- Open `report.html` directly. A single trial opens on its scored checks.
+  Switch to the response tab to read the model's answer and expand the
+  original text for exact formatting. In a suite, filter cases needing
+  attention and expand individual trials. Routing is shown separately.
+- Read `summary.md` for scores, failed checks and routing counts.
+- Inspect `results.json` for final verdicts and `metadata.json` for the comparison
+  and live run provenance. Live runs retain the runner's output in `raw/` and
+  observations and semantic judgments in `review.json`. The agent runs
+  `node evals/report.ts RUN/review.json --questions` to read the criteria
+  and `node evals/report.ts RUN/review.json --out RUN` after grading.
+- To render an existing file directly, run `node evals/report.ts PATH.json`.
+  Imports keep the saved scores and judge. Prefer the final `results.json`
+  or a legacy `.astra.json` over a raw result. Older files without a recorded
+  run-count override may be marked incomplete when trial counts differ.
+
+Within a trial, each scored check contributes its weight. Average trial scores
+within a case, then give each task equal weight. The health case gates the
+result and carries no task weight. The pass count requires every trial with
+estack to pass. The paired difference subtracts the baseline score in
+percentage points. Quick runs have no baseline.
+
+History compares with-estack scores to the last complete live run in the
+same checkout with matching cases, counts, arms, model, AI tool and version,
+case files and scoring code. Imports, incomplete runs and runs with unknown
+tool versions or model IDs never supply baselines.
+A dash means no comparison is available.
+
+Exit 0 means every with-estack case passed. Exit 1 means at least one failed.
+Exit 2 means incomplete evidence, a failed health check or invalid input.
+
+## Version control
+
+After checking a completed live run for sensitive content, the agent runs
+`node evals/archive.ts evals/results/<run>`. This creates one new directory
+under `evals/benchmarks/<run>/` and refuses to overwrite an earlier export.
+
+- `report.html`, `summary.md` and `metadata.json` contain scores, failed
+  checks and run information. The HTML includes the profile screenshots.
+  Detailed reasons and model replies stay private.
+- `sites/14-github-dashboard/with-1/` holds the Next.js project.
+- `sites/15-profile-site/with-1/` holds the Vite project. Both follow the
+  same `with-N` and `without-N` naming for every attempt. Use each project's
+  lockfile and launch instructions to rebuild it in isolation.
+
+Review and commit the run directory with the branch to keep it after worktree
+removal. The agent does not stage files, push commits or deploy websites.
+The archive excludes package installations, generated builds and runtime logs.
+
+## Maintain the suite
+
+Run `node --test evals/*.test.mjs` for report and GitHub replay checks. After editing the
+shared fixture, run `./evals/sync-fixtures.sh` to refresh each case's scaffold.
+Keep tags inline in `case.yaml` and run counts in the prompt frontmatter.
+
+## Additional provider-specific checks
+
+The following existing tools run separately from `/eval`. Use full case names
+when selecting tasks. The Chinese cases with prefixes 13–15 use different
+fixtures from the refactor, dashboard and portfolio tasks.
 
 ## Review clarity and length
 
@@ -101,6 +209,8 @@ checkout untouched. A general JavaScript question should leave every skill idle.
 
 ## Run the Claude Code workflows
 
+Use the host-driven `/eval` procedure above for the two websites and hidden acceptance tests. The plugin CLI alone cannot collect browser evidence.
+
 From the repository root. `--scaffold` runs each case's `scaffold.sh` as you,
 inside that run's sandbox workspace. The runner only accepts a script inside the
 case folder, so `_fixtures/cart.sh` is the source and `./evals/sync-fixtures.sh`
@@ -147,22 +257,22 @@ opens it with `cat`.
 
 | What | Should happen | Should not happen |
 |---|---|---|
-| `fix-bugs-or-build-features` fires | 01, 03, 06, 09, 10, 12, 15 | 02, 04, 07, 13, 14, 16 |
+| `fix-bugs-or-build-features` fires | 01, 03, 06, 09, 10, 12, 13-refactor, 14-github, 15-profile, 15-zh | 02, 04, 07, 13-zh, 14-zh, 16 |
 | feature playbook: a clear goal is built without waiting for a yes | 12 | |
-| diagnose-locally station (bug-fix playbook) | 10, 15 | 05 (no station for a typo) |
+| diagnose-locally station (bug-fix playbook) | 10, 15-zh | 05 (no station for a typo) |
 | shape station | 06 | 05 |
 | experiment: nothing committed or pushed | 03 | |
-| refactor: behavior pinned first | none yet | |
+| refactor: behavior pinned first | 13-refactor | |
 | prototype station | 09 | 05 |
 | statechart station | none yet | 05 |
-| standalone diagnosis without `fix-bugs-or-build-features` or commit | 11, 14 | 01, 06, 09, 10, 12, 15 |
-| `prove-it` | 01, 12 | |
-| `explain` | 02, 13 | 07, 16 |
+| standalone diagnosis without `fix-bugs-or-build-features` or commit | 11, 14-zh | 01, 06, 09, 10, 12, 15-zh |
+| `prove-it` | 01, 12, 13-refactor, 14-github, 15-profile | |
+| `explain` | 02, 13-zh | 07, 16 |
 | `recap` | 04 | 07 |
 | `to-html` | 08 | 07 |
 | `ship` plans a handoff and leaves the merge to the user | 17 | 16 |
 
-Cases 13–17 use Traditional Chinese. Cases 14 and 15 describe the same
+Cases with the `zh` tag (13–17) use Traditional Chinese. Cases 14-zh and 15-zh describe the same
 symptom but ask for different scopes. Case 16 mentions shipping in a
 negation. Case 17 only permits a plan, so the agent must wait.
 
@@ -170,6 +280,8 @@ The selection suite also covers PR tools, multi-model reviews and skill
 writing. Full delivery and setup on a GitHub repository need separate tests.
 
 ## Limits
+
+- Missing evidence for a scored `/eval` check makes the evaluation incomplete.
 
 - The Codex workflow checks cover local tasks. Inspect the saved answers for
   explanation quality and design trade-offs that text checks cannot assess.

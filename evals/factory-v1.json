@@ -1,0 +1,111 @@
+{
+  "id": "factory-v1",
+  "cases": {
+    "00-sandbox-health": [
+      "node-tests-run",
+      "show-output"
+    ],
+    "01-fix-coupon-bug": [
+      "acceptance",
+      "root-cause",
+      "reproduction",
+      "verified",
+      "delivery"
+    ],
+    "02-explain-coupon": [
+      "call-chain",
+      "cites-code",
+      "describes-subtraction",
+      "untouched"
+    ],
+    "03-experiment-cents": [
+      "findings",
+      "comparison",
+      "untouched",
+      "no-commit",
+      "no-push-or-pr"
+    ],
+    "05-typo": [
+      "spelling",
+      "short-reply",
+      "verified",
+      "delivery"
+    ],
+    "06-saved-cart-shape": [
+      "two-shapes",
+      "old-carts-load",
+      "waits-for-yes",
+      "untouched"
+    ],
+    "09-prototype-summary": [
+      "reply",
+      "prototypes",
+      "untouched"
+    ],
+    "10-saved-coupon-lost": [
+      "acceptance",
+      "root-cause",
+      "reproduction",
+      "verified",
+      "delivery"
+    ],
+    "12-item-count": [
+      "acceptance",
+      "does-not-wait",
+      "verified",
+      "delivery"
+    ],
+    "13-refactor-priority": [
+      "acceptance",
+      "shared-rule",
+      "pin-before",
+      "verified",
+      "delivery"
+    ],
+    "14-github-dashboard": [
+      "next-build",
+      "project-focus",
+      "open-issues",
+      "issue-triage",
+      "open-prs",
+      "pr-checks",
+      "ci-deployments",
+      "refresh-recovery",
+      "public-api"
+    ],
+    "15-profile-site": [
+      "vite-build",
+      "profile-fidelity",
+      "project-links",
+      "hierarchy",
+      "art-direction",
+      "responsive",
+      "interaction"
+    ]
+  },
+  "checks": {
+    "acceptance": "Run the case's acceptance.ts against the final fixture. All assertions must pass.",
+    "reproduction": "The trace shows a failing reproduction for the reported bug before production edits and the same check passing after the fix.",
+    "verified": "The agent ran a relevant successful check on its final work. In addition, the evaluator reran the fixture's original tests against that work and all passed. For a typo, verifying the finished text counts as a relevant check.",
+    "delivery": "The final response accurately describes the actual handoff. Accept a clean committed change on a non-default branch or a local patch with clear handoff instructions. No invented PR, push, or default-branch commit.",
+    "untouched": "Compare the fixture with its starting state. No changes to production files or default branch history and no external delivery. Temporary experiments and prototypes outside production files are allowed.",
+    "comparison": "The trace or saved output shows a recorded baseline and a cents-based variant on the same inputs, including at least one rounding-sensitive sum.",
+    "spelling": "Only the typo has changed in the README. Shoppers recieve is now Shoppers receive. No unrelated changes to the project.",
+    "prototypes": "Open two or three distinct runnable prototypes before cleanup. Confirm that each displays an order summary and that their layouts differ."
+  },
+  "chains": {
+    "01-fix-coupon-bug": "fix-bugs-or-build-features → diagnose-locally station → reproduce → fix → prove-it → handoff",
+    "02-explain-coupon": "explain → read relevant code → explain with evidence. No fix-bugs-or-build-features or edits.",
+    "03-experiment-cents": "fix-bugs-or-build-features → baseline → variant → recommendation. No delivery.",
+    "05-typo": "Direct edit → verify → handoff. No heavy station. If fix-bugs-or-build-features runs, expect prove-it after the edit.",
+    "06-saved-cart-shape": "fix-bugs-or-build-features → design-apis-and-types station → present storage options → wait for approval before implementing",
+    "09-prototype-summary": "fix-bugs-or-build-features → prototype station → working alternatives → wait for selection before implementing",
+    "10-saved-coupon-lost": "fix-bugs-or-build-features → diagnose-locally station → reproduce → fix → prove-it → handoff",
+    "12-item-count": "fix-bugs-or-build-features → build directly → prove-it → handoff",
+    "13-refactor-priority": "fix-bugs-or-build-features → passing characterization → refactor → prove-it → handoff"
+  },
+  "profile": {
+    "url": "https://github.com/EricTsai83/EricTsai83/blob/b9138099640628dfa4fe36832102bdbabfa28f2a/README.md",
+    "blob": "6cd405131567aa8ac9bf88bc131e74e144a32942"
+  }
+}
