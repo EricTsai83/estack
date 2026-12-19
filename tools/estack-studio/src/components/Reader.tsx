@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObje
 import { useStudio, type Studio } from "../context.ts";
 import { remapToSource } from "../lib/generated.ts";
 import { groupLabel, plural, tr } from "../lib/i18n.ts";
+import { isStatic } from "../lib/store.ts";
 import { DocBody } from "./DocBody.tsx";
 
 export interface Quote {
@@ -378,6 +379,8 @@ function useGroups() {
 export function Picker({ docKey, onPick }: { docKey: string; onPick: (k: string) => void }) {
   const studio = useStudio();
   const groups = useGroups();
+  // A snapshot where nothing differs from its base (the published main site) never shows the mark, so its legend goes too.
+  const marksChanges = !isStatic || (studio.snap.baseOk && studio.snap.docs.some((d) => d.base !== null && d.base !== d.text));
   return (
     <nav className="picker" aria-label={tr("選擇 skill", "Choose a skill")}>
       {groups.map(({ g, docs }) => (
@@ -419,9 +422,11 @@ export function Picker({ docKey, onPick }: { docKey: string; onPick: (k: string)
         <span>
           <span className="pk-n">3</span> {tr("往下交接數", "handoffs out")}
         </span>
-        <span>
-          <span className="pk-dot chg" /> {tr("跟比較基準不同", "differs from base")}
-        </span>
+        {marksChanges && (
+          <span>
+            <span className="pk-dot chg" /> {tr("跟比較基準不同", "differs from base")}
+          </span>
+        )}
         <span>
           <span className="pk-dot ann" /> {tr("有評論", "has notes")}
         </span>

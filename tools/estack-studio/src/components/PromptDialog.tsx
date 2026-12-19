@@ -32,6 +32,18 @@ export function PromptDialog({ prompt, onClose }: { prompt: string; onClose: () 
     }
   };
 
+  /** A static snapshot has nowhere to save to, so the prompt is handed over as a file instead. */
+  const download = () => {
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-").replace("T", "_").slice(0, 19);
+    const url = URL.createObjectURL(new Blob([prompt], { type: "text/markdown;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `estack-studio-request-${stamp}.md`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setStatus({ text: tr(`已下載 ${a.download}`, `Downloaded ${a.download}`), ok: true });
+  };
+
   return (
     <dialog ref={ref} className="prompt-dialog" onClose={onClose} aria-labelledby="pd-title">
       <div className="pd-head">
@@ -42,8 +54,8 @@ export function PromptDialog({ prompt, onClose }: { prompt: string; onClose: () 
       <p className="muted small">
         {isStatic
           ? tr(
-              "貼到 agent 的 thread 執行。這是靜態快照，不會跟著 skill 更新；agent 改完後請重新匯出再看結果。",
-              "Paste it into an agent thread. This is a static snapshot and will not follow skill edits; export again after the agent is done to see the result.",
+              "貼到 estack repo 的 agent thread 執行。這是靜態快照，不會跟著 skill 更新：prompt 裡寫了快照的 commit，agent 會先確認引用的原文還在。改完要看結果，請在本機開 studio，或等改動合併後線上版重新部署。",
+              "Paste it into an agent thread in the estack repository. This is a static snapshot and does not follow skill edits: the prompt names the snapshot's commit, so the agent checks each quote is still there first. To see the result, open the studio locally, or wait for the online copy to redeploy once the change is merged.",
             )
           : tr(
               "貼到 agent 的 thread 執行。agent 改了 skill 之後，這個頁面會自己更新；已處理的評論會標成「原文已改」。",
@@ -59,6 +71,11 @@ export function PromptDialog({ prompt, onClose }: { prompt: string; onClose: () 
         >
           {tr("複製完整 prompt", "Copy full prompt")}
         </button>
+        {isStatic && (
+          <button className="btn" onClick={download}>
+            {tr("下載成 .md", "Download as .md")}
+          </button>
+        )}
         {!isStatic && (
           <button
             className="btn"

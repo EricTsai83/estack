@@ -53,7 +53,10 @@ export interface Scenario {
 }
 
 export interface Snapshot {
-  repoRoot: string;
+  /** The commit the skills were read at. In the dev server the files may also hold uncommitted edits. */
+  commit: string | null;
+  /** The repository's web address, e.g. https://github.com/owner/repo, or null. */
+  repoUrl: string | null;
   branch: string;
   baseRef: string;
   baseOk: boolean;

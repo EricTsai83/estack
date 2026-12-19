@@ -25,7 +25,7 @@ export function Flow({ onIssue }: { onIssue: (id: number) => void }) {
       /* storage unavailable */
     }
   };
-  if (!scenarios.length) return <p className="muted">{tr("tools/factory-studio/review/scenarios.json 裡還沒有情境。", "No scenarios yet in tools/factory-studio/review/scenarios.json.")}</p>;
+  if (!scenarios.length) return <p className="muted">{tr("tools/estack-studio/review/scenarios.json 裡還沒有情境。", "No scenarios yet in tools/estack-studio/review/scenarios.json.")}</p>;
   const s = scenarios[Math.min(pick, scenarios.length - 1)];
   const L = lanes.length;
   let prev: number | null = null;

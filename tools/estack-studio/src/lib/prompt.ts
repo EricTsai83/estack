@@ -8,6 +8,8 @@ interface PromptInput {
   docs: Map<string, DocEntry>;
   handoffs: Map<string, Handoff[]>;
   evals: EvalCase[];
+  /** Set for a static snapshot: the commit its notes were written against, since the reader's checkout may be elsewhere. */
+  source?: { commit: string; repoUrl: string | null };
 }
 
 const skillName = (key: string) => key.replace(/^station:/, "");
@@ -48,16 +50,24 @@ export function promptable(annotations: Annotation[], docs: Map<string, DocEntry
   return annotations.filter((a) => a.comment.trim() && (a.doc === "" || resolveNote(a, docs)));
 }
 
-export function buildPrompt({ annotations, docs, handoffs, evals }: PromptInput): string {
+export function buildPrompt({ annotations, docs, handoffs, evals, source }: PromptInput): string {
   // The prompt is written in the interface language; quotes from the skills stay as they are.
   const date = new Date().toLocaleString(locale(), { hour12: false });
   const touched = new Set<string>();
   const notes = promptable(annotations, docs).sort(readingOrder(docs));
   const out: string[] = [
-    tr(`# Factory Studio 修改請求（${date}）`, `# Factory Studio change request (${date})`),
+    tr(`# estack Studio 修改請求（${date}）`, `# estack Studio change request (${date})`),
     "",
     tr("請依下面每一則評論修改 estack 的 skill。", "Change the estack skills as each note below asks."),
     "",
+    ...(source
+      ? [
+          tr(
+            `- 這些評論寫在 ${source.repoUrl ? `${source.repoUrl} 的 ` : ""}commit \`${source.commit.slice(0, 7)}\` 的快照上。你的 checkout 不在這個 commit 時，先確認每則引用的原文還在；已經不在的，說明後跳過。`,
+            `- These notes were written on a snapshot of ${source.repoUrl ? `${source.repoUrl} at ` : ""}commit \`${source.commit.slice(0, 7)}\`. If your checkout is not at that commit, first check that each quoted passage is still there; skip any that is gone, and say so.`,
+          ),
+        ]
+      : []),
     tr(
       "- 只改評論指到的地方，做到評論要的最小修改；寫法遵守 `skills/write-skill/SKILL.md`。",
       "- Change only what each note points at, the smallest change that does what it asks; follow `skills/write-skill/SKILL.md` for wording.",

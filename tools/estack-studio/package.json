@@ -1,5 +1,5 @@
 {
-  "name": "factory-studio",
+  "name": "estack-studio",
   "private": true,
   "type": "module",
   "description": "Local viewer for estack's skills: read the chain, annotate, and turn notes into a prompt.",
