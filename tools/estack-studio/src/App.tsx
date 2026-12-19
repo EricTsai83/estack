@@ -536,10 +536,7 @@ export function App() {
           >
             Skip to notes
           </a>
-          <div className="brand">
-            <Logo />
-            estack <span>Studio</span>
-          </div>
+          <Logo />
           <AtlasSearch />
           <Menu kind="repo" trigger={<Branch name={studio.snap.branch} />} label="Branch and comparison" alert={baseBad}>
             <span className="chip mono branch" title={`Current branch: ${studio.snap.branch}`}>

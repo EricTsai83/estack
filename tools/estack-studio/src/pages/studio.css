@@ -31,9 +31,8 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
 }
 kbd { font: 11px/18px var(--mono); min-width: 20px; border-color: var(--line); background: var(--panel); color: var(--muted); box-shadow: 0 1px 1px #0001; }
 .top { padding: 0 1.6vw; min-height: 65px; gap: 9px; flex-wrap: wrap; }
-.brand { display: flex; align-items: center; gap: 5px; font-size: 18px; font-weight: 720; letter-spacing: -.75px; }
-.brand span { font-weight: 430; color: var(--muted); }
-.brand svg { color: var(--accent); width: 26px; margin-right: 4px; }
+.brand { display: flex; align-items: center; }
+.brand svg { width: auto; height: 28px; }
 .views { background: none; padding: 0; align-self: stretch; margin-inline: auto; gap: 4px; }
 .views button { padding: 0 14px; border-radius: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .views button:hover { color: var(--ink); }
@@ -138,7 +137,7 @@ kbd { font: 11px/18px var(--mono); min-width: 20px; border-color: var(--line); b
   .top .live { width: 8px; margin-inline: 5px; }
   .top .live span { display: none; }
   .top .views button { padding-inline: 7px; font-size: 12px; }
-  .top .brand { font-size: 16px; }
+  .brand svg { height: 24px; }
   .top .btn.back { font-size: 11px; padding: 2px 6px; }
 }
 @media (max-width: 1000px) {
@@ -170,8 +169,7 @@ kbd { font: 11px/18px var(--mono); min-width: 20px; border-color: var(--line); b
 @media (max-width: 640px) {
   :root { --gutter: 16px; }
   .studio .top { padding: 10px 12px 6px; min-height: auto; gap: 6px 3px; position: relative; }
-  .top .brand { font-size: 15px; gap: 3px; }
-  .brand svg { width: 21px; margin-right: 2px; }
+  .brand svg { height: 21.5px; }
   .repo summary, .theme { min-height: 30px; padding: 4px; gap: 3px; }
   .repo summary svg:last-child, .top .live { display: none; }
   .menu.repo { position: static; }
@@ -192,7 +190,7 @@ kbd { font: 11px/18px var(--mono); min-width: 20px; border-color: var(--line); b
   .studio .tablist button[role=tab] { font-size: 12px; gap: 4px; padding: 0; }
 }
 @media (max-width: 430px) {
-  .studio .top .views svg, .brand span { display: none; }
+  .studio .top .views svg { display: none; }
   .top .btn.back { order: 2; }
   .panel-tabs .tablist:has(.draft-dot) button[role=tab] { min-height: 34px; }
   .studio .top .views button { padding-inline: 4px; }
