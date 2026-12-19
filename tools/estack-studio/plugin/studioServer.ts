@@ -44,7 +44,7 @@ export function studioServer({ repoRoot, studioRoot }: Options): Plugin {
   const requestsDir = path.join(dataDir, "requests");
 
   return {
-    name: "factory-studio",
+    name: "estack-studio",
     apply: "serve",
     configureServer(server) {
       const watched = [path.join(repoRoot, "skills"), path.join(repoRoot, "evals"), path.join(studioRoot, "review")];

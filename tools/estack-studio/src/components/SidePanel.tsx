@@ -376,7 +376,7 @@ export function SidePanel({ tab, setTab, pending, setPending, notes, notice, onS
               ) : (
                 <>
                   {tr("評論存在 ", "Notes are kept in ")}
-                  <code>tools/factory-studio/.studio/</code>
+                  <code>tools/estack-studio/.studio/</code>
                 </>
               )}
               {tr("，累積好了再一次產生 prompt。", "; generate one prompt once you have collected them.")}

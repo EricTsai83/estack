@@ -1,12 +1,14 @@
-# Factory Studio
+# estack Studio
 
-A local page for reading and changing estack's skills. It never edits a skill
+A page for reading and changing estack's skills. It never edits a skill
 itself: you annotate the text, it writes a prompt, and an agent makes the edit.
-The skill files stay the only source of truth, and the page reloads when they
-change.
+The skill files stay the only source of truth, and the local page reloads when
+they change.
+
+Read it online at <https://erictsai83.github.io/estack/>, or run it locally:
 
 ```sh
-cd tools/factory-studio
+cd tools/estack-studio
 npm install
 npm run dev          # http://127.0.0.1:5178
 ```
@@ -34,7 +36,9 @@ npm run dev          # http://127.0.0.1:5178
   bar), plus which handoffs were added, removed, or reworded.
 
 Following a link pushes a history entry: 返回 in the top bar, or the browser's
-back button, returns to where you were.
+back button, returns to where you were. The address names the place
+(`#/read/factory`, `#/read/station:diagnose/L42` after a jump to a line,
+`#/outline`), so a copied link opens at the same file and passage.
 
 Handoffs are read from the skills' own wording by `src/lib/handoffs.ts`. When a
 new phrasing is not picked up, extend the patterns there.
@@ -83,8 +87,21 @@ stay as written. Interface strings sit where they are used, as
 ## Static export
 
 ```sh
-npm run export [-- <base-ref>]   # dist-static/factory-studio.html
+npm run export [-- <base-ref>]   # dist-static/estack-studio.html
 ```
 
 One self-contained HTML file with the current skills inlined, for reading
 without a server. Notes in that file are kept in the browser's local storage.
+The top bar shows the commit it was read at, and a prompt made from it names
+that commit, so the agent checks each quote against its own checkout first. The
+prompt can be copied or downloaded as a `.md` file; there is no server to save
+it to. The Changes view and its marks are left out when nothing differs from
+the base. The snapshot holds no local paths, so it can be published.
+
+## Online
+
+`.github/workflows/studio-pages.yml` publishes the static export to GitHub
+Pages on every push to `main` that touches the skills, the evals, or this tool,
+and can be run by hand from the Actions tab. It compares `main` with itself,
+so the online page has no Changes view. Pages must be set to deploy from
+GitHub Actions once: Settings → Pages → Build and deployment → Source.

@@ -26,10 +26,32 @@ const VIEWS: { id: View; label: () => string }[] = [
 interface NavState {
   view: View;
   doc: string;
+  /** The line a jump landed on; it goes into the address, so a copied link opens at the same passage. */
+  line?: number;
   /** How many studio jumps lie behind this entry; the back button shows when there is one. */
   depth: number;
   y?: number;
 }
+
+/** A place as an address: #/read/<doc>[/L<line>] for a file, #/<view> for the other views. */
+function hashOf(s: { view: View; doc: string; line?: number }): string {
+  if (s.view !== "read") return `#/${s.view}`;
+  // Station keys hold a colon, which an address fragment may keep as it is.
+  return `#/read/${encodeURIComponent(s.doc).replace(/%3A/gi, ":")}${s.line ? `/L${s.line}` : ""}`;
+}
+
+function parseHash(hash: string): { view: View; doc?: string; line?: number } | null {
+  const m = hash.match(/^#\/(read|outline|flow|changes)(?:\/([^/]+)(?:\/L(\d+))?)?\/?$/);
+  if (!m) return null;
+  try {
+    return { view: m[1] as View, doc: m[2] ? decodeURIComponent(m[2]) : undefined, line: m[3] ? Number(m[3]) : undefined };
+  } catch {
+    return null;
+  }
+}
+
+/** The place the page was opened at, when its address names one: a shared link wins over the last place visited. */
+const linked = typeof location === "undefined" ? null : parseHash(location.hash);
 
 function stored<T extends string>(key: string, fallback: T): T {
   try {
@@ -138,8 +160,8 @@ export function App() {
     window.addEventListener("storage", on);
     return () => window.removeEventListener("storage", on);
   }, []);
-  const [view, setViewState] = useState<View>(() => stored<View>("fs-view", "read"));
-  const [docKey, setDocKey] = useState<string>(() => stored("fs-doc", "ship"));
+  const [view, setViewState] = useState<View>(() => linked?.view ?? stored<View>("fs-view", "read"));
+  const [docKey, setDocKey] = useState<string>(() => linked?.doc ?? stored("fs-doc", "ship"));
   const [depth, setDepth] = useState(0);
   const [baseInput, setBaseInput] = useState("main");
   const [baseRef, setBaseRef] = useState("main");
@@ -149,7 +171,9 @@ export function App() {
   useEffect(() => {
     if (notes.merged) setNotice(notes.merged.text);
   }, [notes.merged]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [focus, setFocus] = useState<{ doc: string; line?: number; nonce: number } | null>(null);
+  const [focus, setFocus] = useState<{ doc: string; line?: number; nonce: number } | null>(() =>
+    linked?.view === "read" && linked.doc && linked.line ? { doc: linked.doc, line: linked.line, nonce: Date.now() } : null,
+  );
   const [pending, setPending] = useState<Draft | null>(null);
   const [tab, setTab] = useState<"notes" | "issues">("notes");
   const [issueHi, setIssueHi] = useState<{ id: number; nonce: number } | null>(null);
@@ -209,11 +233,22 @@ export function App() {
     return () => ro.disconnect();
   }, [snap === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A snapshot with nothing to compare (the published main site compares main with itself) has no Changes view.
+  const showChanges = !isStatic || (!!snap?.baseOk && snap.docs.some((d) => d.base !== d.text));
+  useEffect(() => {
+    if (!snap || showChanges || view !== "changes") return;
+    // A link or a remembered visit to Changes opens the source instead.
+    setViewState("read");
+    store("fs-view", "read");
+    const s = { ...((history.state as NavState | null) ?? { ...nav.current, depth: 0 }), view: "read" as View };
+    history.replaceState(s, "", hashOf(s));
+  }, [snap, showChanges, view]);
+
   // Each history entry gets a name of its own (the browser's back menu, window switchers).
   const docTitle = snap?.docs.find((d) => d.key === docKey)?.title;
   useEffect(() => {
     const label = VIEWS.find((v) => v.id === view)?.label();
-    document.title = view === "read" && docTitle ? `${docTitle} · ${label} · Factory Studio` : `${label} · Factory Studio`;
+    document.title = view === "read" && docTitle ? `${docTitle} · ${label} · estack Studio` : `${label} · estack Studio`;
   }, [view, docTitle, lang]);
 
   // Keep the current history entry's scroll position up to date, so Forward lands where you left, not at the top.
@@ -250,10 +285,26 @@ export function App() {
   // Browser back and forward move between the places the studio jumped to.
   useEffect(() => {
     history.scrollRestoration = "manual";
-    history.replaceState({ view: nav.current.view, doc: nav.current.doc, depth: 0 } satisfies NavState, "");
+    const first: NavState = { view: nav.current.view, doc: nav.current.doc, line: linked?.line, depth: 0 };
+    history.replaceState(first, "", hashOf(first));
     const onPop = (e: PopStateEvent) => {
       const s = e.state as NavState | null;
-      if (!s?.view) return;
+      if (!s?.view) {
+        // An address typed or pasted into this tab: go there as a jump, so Back returns.
+        const to = parseHash(location.hash);
+        if (!to) return;
+        const d = depthNow.current + 1;
+        const next: NavState = { view: to.view, doc: to.doc ?? nav.current.doc, line: to.line, depth: d };
+        history.replaceState(next, "", hashOf(next));
+        depthNow.current = d;
+        setDepth(d);
+        setViewState(next.view);
+        setDocKey(next.doc);
+        setFocus(next.view === "read" ? { doc: next.doc, line: next.line, nonce: Date.now() } : null);
+        store("fs-view", next.view);
+        store("fs-doc", next.doc);
+        return;
+      }
       // Leaving this entry by back or forward: remember where focus was, for coming back to it.
       origins.current.set(depthNow.current, originOf(document.activeElement));
       depthNow.current = s.depth;
@@ -273,13 +324,13 @@ export function App() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  const push = useCallback((next: { view: View; doc: string }) => {
+  const push = useCallback((next: { view: View; doc: string; line?: number }) => {
     const cur = (history.state as NavState | null) ?? { ...nav.current, depth: 0 };
     history.replaceState({ ...cur, y: window.scrollY }, "");
     origins.current.set(cur.depth ?? 0, originOf(document.activeElement));
     const d = (cur.depth ?? 0) + 1;
     depthNow.current = d;
-    history.pushState({ ...next, depth: d } satisfies NavState, "");
+    history.pushState({ ...next, depth: d } satisfies NavState, "", hashOf(next));
     setDepth(d);
     store("fs-view", next.view);
     store("fs-doc", next.doc);
@@ -300,7 +351,7 @@ export function App() {
   const openDoc = useCallback(
     (doc: string, line?: number) => {
       viewScroll.current[nav.current.view] = window.scrollY;
-      push({ view: "read", doc });
+      push({ view: "read", doc, line });
       setViewState("read");
       setDocKey(doc);
       setFocus({ doc, line, nonce: Date.now() });
@@ -456,6 +507,8 @@ export function App() {
   }
   const doc = studio.docs.has(docKey) ? docKey : studio.snap.docs[0]?.key ?? "";
   const changedCount = studio.snap.baseOk ? studio.snap.docs.filter((d) => d.base !== d.text).length : 0;
+  const views = showChanges ? VIEWS : VIEWS.filter((v) => v.id !== "changes");
+  const commit = studio.snap.commit?.slice(0, 7);
   const baseEdited = (baseInput.trim() || "main") !== baseRef;
   // The comparison asked for could not load: the page still shows the last one that did.
   const baseFailed = !!error && !loading && studio.snap.baseRef !== baseRef;
@@ -485,8 +538,17 @@ export function App() {
         >
           {tr("跳到評論", "Skip to notes")}
         </a>
-        <div className="brand">Factory Studio</div>
+        <div className="brand">estack Studio</div>
         <span className="chip mono branch" title={tr(`目前分支：${studio.snap.branch}`, `Current branch: ${studio.snap.branch}`)}>{studio.snap.branch}</span>
+        {isStatic && commit && (
+          studio.snap.repoUrl ? (
+            <a className="chip mono" href={`${studio.snap.repoUrl}/commit/${studio.snap.commit}`} target="_blank" rel="noreferrer" title={tr("這份快照讀的是這個 commit 的 skill", "The skills in this snapshot are read at this commit")}>
+              {commit}
+            </a>
+          ) : (
+            <span className="chip mono">{commit}</span>
+          )
+        )}
         {!isStatic ? (
           <form
             className="base"
@@ -525,10 +587,10 @@ export function App() {
             </span>
           </form>
         ) : (
-          <span className="muted small">{tr("比較基準", "Compared with")} {studio.snap.baseRef}</span>
+          views.some((v) => v.id === "changes") && <span className="muted small">{tr("比較基準", "Compared with")} {studio.snap.baseRef}</span>
         )}
         <nav className="views" aria-label={tr("檢視", "Views")}>
-          {VIEWS.map((v) => (
+          {views.map((v) => (
             <button key={v.id} aria-pressed={view === v.id} onClick={() => setView(v.id)}>
               {v.label()}
               {v.id === "changes" && changedCount > 0 && <span className="count">{changedCount}</span>}
@@ -615,7 +677,9 @@ export function App() {
                 setNotice(tr("草稿對不到原文（原文已改），沒有放進 prompt；草稿還留在上面。", "The draft no longer matches the source (it changed), so it is not in the prompt; the draft is still above."));
               }
             }
-            setPrompt(buildPrompt({ annotations, docs: studio.docs, handoffs: studio.handoffs, evals: studio.snap.evals }));
+            const { commit: sha, repoUrl } = studio.snap;
+            const source = isStatic && sha ? { commit: sha, repoUrl } : undefined;
+            setPrompt(buildPrompt({ annotations, docs: studio.docs, handoffs: studio.handoffs, evals: studio.snap.evals, source }));
           }}
         />
       </div>

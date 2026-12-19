@@ -28,6 +28,17 @@ function readJson<T>(file: string, fallback: T): T {
   }
 }
 
+/** The repository's web address, for linking a snapshot to its commit; null when there is no GitHub-style remote. */
+function repoUrlOf(repoRoot: string): string | null {
+  // In GitHub Actions the repository is named by the environment, with no credentials anywhere near it.
+  if (process.env.GITHUB_SERVER_URL && process.env.GITHUB_REPOSITORY) return `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}`;
+  const remote = git(repoRoot, ["remote", "get-url", "origin"])?.trim();
+  if (!remote) return null;
+  // git@host:owner/repo(.git) or https://[user@]host/owner/repo(.git); a token in the URL is never kept.
+  const m = remote.match(/^git@([^:]+):(.+?)(?:\.git)?$/) ?? remote.match(/^https?:\/\/(?:[^@/]+@)?([^/]+)\/(.+?)(?:\.git)?\/?$/);
+  return m ? `https://${m[1]}/${m[2]}` : null;
+}
+
 function groupOf(key: string, generated: boolean): string {
   if (key.startsWith("station:")) return STATION_GROUP;
   if (generated) return GENERATED_GROUP;
@@ -91,8 +102,10 @@ export function buildSnapshot(repoRoot: string, studioRoot: string, requestedBas
     })
     .sort((a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title));
   const flow = readJson<{ lanes: Snapshot["lanes"]; scenarios: Scenario[] }>(path.join(studioRoot, "review", "scenarios.json"), { lanes: [], scenarios: [] });
+  // No absolute path goes in: a snapshot can be published.
   return {
-    repoRoot,
+    commit: git(repoRoot, ["rev-parse", "HEAD"])?.trim() || null,
+    repoUrl: repoUrlOf(repoRoot),
     branch: (git(repoRoot, ["rev-parse", "--abbrev-ref", "HEAD"]) ?? "").trim() || "unknown",
     baseRef,
     baseOk,

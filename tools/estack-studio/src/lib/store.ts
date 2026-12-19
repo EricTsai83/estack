@@ -72,7 +72,9 @@ export function useSnapshot(baseRef: string) {
   return { snap, updatedAt, lastFiles, error, loading, connected, retry: () => void load() };
 }
 
-const LOCAL_KEY = "factory-studio-annotations";
+const LOCAL_KEY = "estack-studio-annotations";
+/** Where notes were kept before the rename; read once, until the first write moves them. */
+const OLD_LOCAL_KEY = "factory-studio-annotations";
 
 /**
  * loading → idle once read; saving → saved after each edit; error when a write fails (the edit stays
@@ -93,7 +95,7 @@ const textVersion = (text: string) => {
 
 async function readNotes(): Promise<Stored> {
   if (isStatic) {
-    const text = localStorage.getItem(LOCAL_KEY) ?? "[]";
+    const text = localStorage.getItem(LOCAL_KEY) ?? localStorage.getItem(OLD_LOCAL_KEY) ?? "[]";
     return { items: JSON.parse(text) as Annotation[], version: textVersion(text) };
   }
   const res = await fetch("/api/annotations");
@@ -108,6 +110,7 @@ async function writeNotes(items: Annotation[], version: string | null): Promise<
     if (version !== null && now.version !== version) return { conflict: now };
     const text = JSON.stringify(items);
     localStorage.setItem(LOCAL_KEY, text);
+    localStorage.removeItem(OLD_LOCAL_KEY);
     return { version: textVersion(text) };
   }
   const headers: Record<string, string> = { "content-type": "application/json" };

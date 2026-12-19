@@ -194,7 +194,7 @@ skills/
 scripts/
   sync-stations.py        # builds skills/<station>/ from factory's stations; --check fails if stale
 tools/
-  factory-studio/         # local viewer: read the skill chain, annotate it, turn notes into a prompt
+  estack-studio/          # viewer: read the skill chain, annotate it, turn notes into a prompt
 ```
 
 [`write-skill`](skills/write-skill/SKILL.md) holds the rules every skill here

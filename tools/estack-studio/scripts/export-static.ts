@@ -35,6 +35,6 @@ html = html.replace(
 
 const outDir = path.join(studioRoot, "dist-static");
 mkdirSync(outDir, { recursive: true });
-const out = path.join(outDir, "factory-studio.html");
+const out = path.join(outDir, "estack-studio.html");
 writeFileSync(out, html);
 console.log(`wrote ${path.relative(process.cwd(), out)} (${Math.round(html.length / 1024)} KB, base ${base})`);

@@ -1,0 +1,59 @@
+# Publishes estack Studio, read-only, to GitHub Pages whenever main changes.
+# The page is the static export: the skills inlined at that commit, notes kept in the reader's browser.
+name: Studio on GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "skills/**"
+      - "evals/**"
+      - "tools/estack-studio/**"
+      - ".github/workflows/studio-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer push waits instead of cancelling one already publishing.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/estack-studio
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # The snapshot reads the base version of each file with `git show`, which a shallow clone cannot.
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tools/estack-studio/package-lock.json
+      - run: npm ci
+      # Compared with main itself, so the published page has no Changes view; PR previews are where changes show.
+      - run: npm run export -- origin/main
+      - run: |
+          mkdir -p ../../_site
+          cp dist-static/estack-studio.html ../../_site/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
