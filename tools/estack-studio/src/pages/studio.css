@@ -200,7 +200,7 @@ kbd { font: 11px/18px var(--mono); min-width: 20px; border-color: var(--line); b
 
 /* Handoffs leave the source at its own length. Only the dialog body scrolls. */
 .preview-link {
-  display: inline-flex; align-items: center; gap: 5px; vertical-align: baseline;
+  display: inline-block; vertical-align: baseline;
   padding: 2px 7px; color: var(--call); background: var(--call-bg); border: 0; border-radius: 6px;
   font: 500 .87em/1.35 var(--mono); cursor: pointer; user-select: text; max-width: 100%; overflow-wrap: anywhere;
 }
