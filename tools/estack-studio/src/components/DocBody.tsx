@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
+import type { useTranslation } from "./Translation.tsx";
 import { useStudio } from "../context.ts";
 import { sourceMap } from "../lib/generated.ts";
 import { kindLabel } from "../lib/handoffs.ts";
@@ -12,11 +13,12 @@ interface Props {
   /** Documents already open above this one, outermost first. */
   ancestors: string[];
   top: boolean;
+  translation?: Pick<ReturnType<typeof useTranslation>, "lookup" | "language">;
 }
 
 const MAX_DEPTH = 6;
 
-export function DocBody({ docKey, section, ancestors, top }: Props) {
+export function DocBody({ docKey, section, ancestors, top, translation }: Props) {
   const studio = useStudio();
   const doc = studio.docs.get(docKey);
   const blocks = useMemo(() => (doc ? parseBlocks(doc.text) : []), [doc]);
@@ -82,6 +84,12 @@ export function DocBody({ docKey, section, ancestors, top }: Props) {
   const boxes = (start: number, end: number) =>
     handoffs.filter((h) => h.line >= start && h.line <= end).map((h, k) => <HandoffBox key={`${h.line}-${h.target}-${k}`} h={h} ancestors={ancestors} />);
 
+  const passage = (english: string, start: number, column?: number) => {
+    const translated = translation?.lookup(start, column);
+    return translated
+      ? <span data-ui="" lang={translation?.language} dir="auto" dangerouslySetInnerHTML={{ __html: inlineHtml(translated) }} />
+      : <span dangerouslySetInnerHTML={{ __html: inlineHtml(english) }} />;
+  };
   const out: ReactNode[] = [];
   for (const b of blocks) {
     if (b.end < range[0] || b.start > range[1]) continue;
@@ -94,7 +102,7 @@ export function DocBody({ docKey, section, ancestors, top }: Props) {
               <div className="front-note">{tr("frontmatter：description 一直都在 context 裡，決定這個 skill 什麼時候觸發", "frontmatter: the description is always in context and decides when this skill triggers")}</div>
               {b.fields.map(([k, v]) => (
                 <div key={k} className="front-field">
-                  <span className="front-k">{k}:</span> <span dangerouslySetInnerHTML={{ __html: inlineHtml(v) }} />
+                  <span className="front-k">{k}:</span> {k === "description" ? passage(v, b.start) : <span dangerouslySetInnerHTML={{ __html: inlineHtml(v) }} />}
                 </div>
               ))}
             </div>
@@ -103,17 +111,17 @@ export function DocBody({ docKey, section, ancestors, top }: Props) {
         break;
       case "h": {
         const Tag = (`h${Math.min(b.level + 1, 5)}`) as "h2";
-        out.push(<Tag key={key} {...unitProps(b.start, b.end, b.text)} dangerouslySetInnerHTML={{ __html: inlineHtml(b.text) }} />);
+        out.push(<Tag key={key} {...unitProps(b.start, b.end, b.text)}>{passage(b.text, b.start)}</Tag>);
         break;
       }
       case "code":
         out.push(<pre key={key} {...unitProps(b.start, b.end, b.text)}><code>{b.text}</code></pre>);
         break;
       case "quote":
-        out.push(<blockquote key={key} {...unitProps(b.start, b.end, b.text)} dangerouslySetInnerHTML={{ __html: inlineHtml(b.text) }} />);
+        out.push(<blockquote key={key} {...unitProps(b.start, b.end, b.text)}>{passage(b.text, b.start)}</blockquote>);
         break;
       case "p":
-        out.push(<p key={key} {...unitProps(b.start, b.end, b.text)} dangerouslySetInnerHTML={{ __html: inlineHtml(b.text) }} />);
+        out.push(<p key={key} {...unitProps(b.start, b.end, b.text)}>{passage(b.text, b.start)}</p>);
         out.push(...boxes(b.start, b.end));
         break;
       case "table":
@@ -123,7 +131,7 @@ export function DocBody({ docKey, section, ancestors, top }: Props) {
               <tbody>
                 {b.rows.map((r, k) => (
                   <tr key={r.line} {...unitProps(r.line, r.line, r.cells.join(" | "))}>
-                    {r.cells.map((c, j) => (k === 0 ? <th key={j} dangerouslySetInnerHTML={{ __html: inlineHtml(c) }} /> : <td key={j} dangerouslySetInnerHTML={{ __html: inlineHtml(c) }} />))}
+                    {r.cells.map((c, j) => (k === 0 ? <th key={j}>{passage(c, r.line, j)}</th> : <td key={j}>{passage(c, r.line, j)}</td>))}
                   </tr>
                 ))}
               </tbody>
@@ -140,7 +148,7 @@ export function DocBody({ docKey, section, ancestors, top }: Props) {
                 <div {...unitProps(it.line, it.endLine, it.text)} style={{ marginLeft: `${(it.indent / 2) * 1.2}em` }}>
                   <div className="li">
                     <span className="bl" aria-hidden>{/\d/.test(it.mark) ? it.mark : "•"}</span>
-                    <span dangerouslySetInnerHTML={{ __html: inlineHtml(it.text) }} />
+                    {passage(it.text, it.line)}
                   </div>
                 </div>
                 {boxes(it.line, it.endLine)}

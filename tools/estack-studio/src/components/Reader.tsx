@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObje
 import { useStudio, type Studio } from "../context.ts";
 import { remapToSource } from "../lib/generated.ts";
 import { groupLabel, plural, tr } from "../lib/i18n.ts";
+import { languages, preferredLanguage, useTranslation } from "./Translation.tsx";
 import { isStatic } from "../lib/store.ts";
 import { DocBody } from "./DocBody.tsx";
 
@@ -64,6 +65,8 @@ function readSelection(root: HTMLElement, studio: Studio): Float | null {
   if (!sel || sel.isCollapsed || sel.rangeCount === 0) return null;
   const range = sel.getRangeAt(0);
   if (!root.contains(range.commonAncestorContainer)) return null;
+  if ([sel.anchorNode, sel.focusNode].some(n => (n instanceof Element ? n : n?.parentElement)?.closest("[data-ui]"))) return null;
+  if ([...root.querySelectorAll("[data-ui][lang]")].some(el => range.intersectsNode(el))) return null;
   const unitOf = (n: Node | null) => (n instanceof Element ? n : n?.parentElement)?.closest<HTMLElement>("[data-doc][data-start]") ?? null;
   const a = unitOf(sel.anchorNode);
   const b = unitOf(sel.focusNode);
@@ -94,8 +97,12 @@ function readSelection(root: HTMLElement, studio: Studio): Float | null {
 export function Reader({ docKey, focus, onQuote, onOpenNote }: Props) {
   const studio = useStudio();
   const bodyRef = useRef<HTMLDivElement>(null);
+  const [translatedDoc, setTranslatedDoc] = useState<string | null>(null);
+  const translationMode = translatedDoc === docKey;
+  const [language, setLanguage] = useState(preferredLanguage);
   const [float, setFloat] = useState<Float | null>(null);
   const doc = studio.docs.get(docKey);
+  const translation = useTranslation(docKey, doc?.text ?? "", translationMode ? language : "");
 
   useEffect(() => {
     if (!focus || focus.doc !== docKey || !bodyRef.current) return;
@@ -226,6 +233,21 @@ export function Reader({ docKey, focus, onQuote, onOpenNote }: Props) {
         <span className={`badge ${doc.kind === "station" ? "b-station" : "b-call"}`}>{doc.kind === "station" ? "station" : "skill"}</span>
         <h1 tabIndex={-1}>{doc.title}</h1>
         <span className="path">{doc.path}</span>
+        {(!isStatic || window.__STUDIO_TRANSLATION__) && <>
+          <label>{tr("翻成 ", "Translate into ")}
+            <select value={language} onChange={e => setLanguage(e.target.value as keyof typeof languages)}>
+              {Object.entries(languages).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+            </select>
+          </label>
+          <button type="button" className="btn" aria-pressed={translationMode} onClick={() => setTranslatedDoc(translationMode ? null : docKey)}>
+            {translationMode ? tr("看英文原文", "Show English") : tr("翻譯整篇", "Translate document")}
+          </button>
+          <span role="status" className="muted">{translation.failure === "quota"
+            ? tr("翻譯額度已用完，剩餘段落顯示英文。", "Translation limit reached. Remaining passages are in English.")
+            : translation.failure ? tr("翻譯暫時無法使用，剩餘段落顯示英文。", "Translation unavailable. Remaining passages are in English.")
+            : translation.loading ? tr("整篇翻譯中…", "Translating document…") : ""}</span>
+          {translation.failure && <button type="button" className="link" onClick={translation.retry}>{tr("重試", "Retry")}</button>}
+        </>}
         {doc.generated && <span className="badge b-open">{tr("自動產生", "Generated")}</span>}
         {doc.base === null && studio.snap.baseOk && <span className="badge b-new">{tr("新檔案", "New file")}</span>}
         {/* The badge doubles as the key to the bar in the margin beside each changed passage. */}
@@ -290,7 +312,7 @@ export function Reader({ docKey, focus, onQuote, onOpenNote }: Props) {
         </div>
       )}
       <div ref={bodyRef} className="doc-body" onMouseUp={() => setTimeout(refresh, 0)}>
-        <DocBody docKey={docKey} ancestors={[docKey]} top />
+        <DocBody docKey={docKey} ancestors={[docKey]} top translation={translationMode ? translation : undefined} />
         <NoteMarks onOpen={onOpenNote} />
       </div>
       {float && float.y > 0 && (

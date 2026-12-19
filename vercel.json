@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --prefix tools/estack-studio",
+  "buildCommand": "npm --prefix tools/estack-studio run build:vercel",
+  "outputDirectory": "tools/estack-studio/dist-static",
+  "functions": {
+    "api/translate.mjs": { "includeFiles": "skills/**/*.md", "maxDuration": 30 }
+  }
+}

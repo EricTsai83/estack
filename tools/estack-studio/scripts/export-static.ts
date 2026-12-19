@@ -7,7 +7,8 @@ import { buildSnapshot } from "../plugin/snapshot.ts";
 
 const studioRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = path.resolve(studioRoot, "../..");
-const base = process.argv[2] ?? "main";
+const hosted = process.argv.includes("--hosted");
+const base = process.argv.slice(2).find(arg => arg !== "--hosted") ?? "main";
 const dist = path.join(studioRoot, "dist");
 
 let html = readFileSync(path.join(dist, "index.html"), "utf8");
@@ -30,11 +31,11 @@ const snapshot = JSON.stringify(buildSnapshot(repoRoot, studioRoot, base)).repla
 // A function replacement: the content holds `$&` and `$'`, which a string replacement would expand.
 html = html.replace(
   "</body>",
-  () => `<script>window.__STUDIO_SNAPSHOT__=${snapshot};</script>\n<script type="module">${inlineScript(entry)}</script>\n</body>`,
+  () => `<script>window.__STUDIO_TRANSLATION__=${hosted};window.__STUDIO_SNAPSHOT__=${snapshot};</script>\n<script type="module">${inlineScript(entry)}</script>\n</body>`,
 );
 
 const outDir = path.join(studioRoot, "dist-static");
 mkdirSync(outDir, { recursive: true });
-const out = path.join(outDir, "estack-studio.html");
+const out = path.join(outDir, hosted ? "index.html" : "estack-studio.html");
 writeFileSync(out, html);
 console.log(`wrote ${path.relative(process.cwd(), out)} (${Math.round(html.length / 1024)} KB, base ${base})`);

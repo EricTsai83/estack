@@ -6,6 +6,8 @@
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "strict": true,
+    "resolveJsonModule": true,
+    "allowJs": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "isolatedModules": true,

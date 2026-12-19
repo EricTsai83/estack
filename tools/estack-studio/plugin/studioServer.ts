@@ -3,6 +3,7 @@ import fs from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
 import type { Plugin } from "vite";
+import { handleTranslation } from "./translate.mjs";
 import { buildSnapshot } from "./snapshot.ts";
 
 interface Options {
@@ -69,6 +70,10 @@ export function studioServer({ repoRoot, studioRoot }: Options): Plugin {
       server.middlewares.use((req, res, next) => {
         const url = new URL(req.url ?? "/", "http://localhost");
         if (!url.pathname.startsWith("/api/")) return next();
+        if (url.pathname === "/api/translate") {
+          void handleTranslation(req, res, repoRoot, process.env.GEMINI_API_KEY);
+          return;
+        }
 
         void (async () => {
           try {

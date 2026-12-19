@@ -5,6 +5,7 @@ import { tr } from "./i18n.ts";
 declare global {
   interface Window {
     __STUDIO_SNAPSHOT__?: Snapshot;
+    __STUDIO_TRANSLATION__?: boolean;
   }
 }
 

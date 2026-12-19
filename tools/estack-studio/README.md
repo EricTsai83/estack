@@ -5,7 +5,7 @@ itself: you annotate the text, it writes a prompt, and an agent makes the edit.
 The skill files stay the only source of truth, and the local page reloads when
 they change.
 
-Read it online at <https://erictsai83.github.io/estack/>, or run it locally:
+Run the Studio locally:
 
 ```sh
 cd tools/estack-studio
@@ -98,10 +98,28 @@ prompt can be copied or downloaded as a `.md` file; there is no server to save
 it to. The Changes view and its marks are left out when nothing differs from
 the base. The snapshot holds no local paths, so it can be published.
 
-## Online
 
-`.github/workflows/studio-pages.yml` publishes the static export to GitHub
-Pages on every push to `main` that touches the skills, the evals, or this tool,
-and can be run by hand from the Actions tab. It compares `main` with itself,
-so the online page has no Changes view. Pages must be set to deploy from
-GitHub Actions once: Settings → Pages → Build and deployment → Source.
+## Hosted Studio on Vercel
+
+Import the repository with its **root directory set to the repository root**.
+The root `vercel.json` builds an English snapshot for the reader and packages
+`/api/translate` as a Node.js Function. Use Node.js 24 or later for the build.
+Hosted notes stay in the reader's browser, as in the static export.
+
+For on-demand translations, add `GEMINI_API_KEY` in the Vercel project's
+**Settings → Environment Variables**, mark it Sensitive, and redeploy the
+environment where you set it. For local development, set that variable in the
+shell that starts Vite. The reader works with the variable unset.
+
+Choose a target language and press **Translate document** to translate the open
+Skill or station. Headings, descriptions, paragraphs, lists and tables appear
+as each batch finishes. Code stays in English. The reader stores successful
+translations in this browser by source content, language and model. **Show
+English** immediately restores the original. Switching back, even after a
+reload, requests only missing translations. If credentials, quota or connectivity
+are unavailable, completed translations remain readable and remaining passages
+stay in English. **Retry** resumes from the browser cache. The standalone HTML
+export keeps its English reader.
+
+Run the translation checks with `node --test tools/estack-studio/tests/translation.test.mjs`
+from the repository root.
