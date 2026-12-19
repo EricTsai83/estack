@@ -14,10 +14,7 @@
   --panel-w: clamp(315px,24vw,390px);
 }
 .studio {
-  .top { min-height: 61px; padding: 0 19px; gap: 8px; }
-  .brand { font-size: 18px; }
-  .brand svg { color: var(--orange); }
-  .brand span { color: var(--ink); }
+  .top { --inset: 19px; --gap: 8px; min-height: 61px; padding: 0 var(--inset); gap: var(--gap); }
   .atlas-search { display: flex; align-items: center; gap: 8px; border-radius: 8px; padding: 6px 10px; font-size: 13px; color: var(--muted); cursor: pointer; background: var(--rail); border: 1px solid var(--line); }
   .atlas-search:hover { border-color: var(--field); }
   .atlas-search kbd { margin-left: auto; }
@@ -55,7 +52,41 @@
   .atlas-intro details[open] { padding: 12px; background: var(--rail); border-radius: 8px; }
   .atlas-intro details > div { margin-top: 7px; overflow-wrap: anywhere; }
   .atlas-intro summary:hover { color: var(--accent); }
-  .picker { background: var(--rail); padding: 74px 12px 24px; scroll-padding-top: 72px; }
+  .picker {
+    --search-space: 64px;
+    --edge: 36px;
+    background: var(--rail);
+    overflow: clip;
+    padding: var(--search-space) 0 0;
+
+    &::before, &::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset-inline: 0;
+      height: var(--edge);
+      pointer-events: none;
+      background: linear-gradient(var(--direction), var(--rail) 4px, color-mix(in srgb, var(--rail) 65%, transparent) 60%);
+      backdrop-filter: blur(5px);
+      mask-image: linear-gradient(var(--direction), black 4px, transparent);
+      opacity: 0;
+      transition: opacity 140ms ease-out;
+    }
+    &::before { top: var(--search-space); --direction: to bottom; }
+    &::after { bottom: 0; --direction: to top; }
+    &[data-more-above]::before, &[data-more-below]::after { opacity: 1; }
+    @media (prefers-reduced-motion: reduce) {
+      &::before, &::after { transition: none; }
+    }
+  }
+  .picker-scroll {
+    overflow-y: auto;
+    flex: 1;
+    scroll-padding-block: var(--edge);
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+  }
+  .picker-items { display: flex; flex-direction: column; min-height: 100%; padding: 10px 12px 24px; }
   .picker .g { font-size: 10.5px; letter-spacing: .08em; font-weight: 630; margin: 23px 12px 7px; }
   .picker button { min-height: 35px; padding: 7px 12px; gap: 10px; color: color-mix(in srgb,var(--ink) 82%,var(--muted)); }
   .picker button[aria-current] { color: var(--accent); background: var(--call-bg); }
@@ -69,11 +100,10 @@
 
 @media(min-width:1001px) {
   .studio {
-    .top .brand { width: calc(var(--picker-w) - 27px); }
+    .top:has(+ .view-read) .brand { width: calc(var(--picker-w) - var(--inset) - var(--gap)); }
     .top .atlas-search { position: absolute; top: calc(100% + 20px); left: 17px; width: calc(var(--picker-w) - 34px); background: var(--panel); box-shadow: 0 1px 3px #00000007; }
-    .top:has(+ .view-read) .atlas-search::before { content:""; position:absolute; pointer-events:none; z-index:-1; inset:-19px -16px -10px -17px; background:var(--rail); }
+    .top:has(+ .view-read) .progress { left: var(--picker-w); }
     .top:not(:has(+ .view-read)) .atlas-search { position: static; width: auto; }
-    .top:not(:has(+ .view-read)) .brand { width: auto; }
     .layout { grid-template-columns: minmax(0,1fr); }
     .view-read { grid-template-columns: var(--picker-w) minmax(0,1fr); }
     .panel { display: none; }
@@ -224,7 +254,7 @@ html:has(.finder[open]) { overflow: hidden; }
 
 @media(max-width:1320px) {
   .studio {
-    .top { gap: 5px; }
+    .top { --gap: 5px; }
     .repo summary span { display: none; }
     .views { gap: 0; }
     .views button { padding-inline: 9px; }
@@ -233,8 +263,7 @@ html:has(.finder[open]) { overflow: hidden; }
 }
 @media(max-width:1150px) {
   .studio {
-    .top { padding-inline: 12px; gap: 4px; }
-    .top .brand { width: auto; margin-right: 8px; }
+    .top { --inset: 12px; --gap: 4px; }
     .views button { padding-inline: 7px; font-size: 12px; }
     .top .live { display: none; }
     .article-wrap { padding-left: 30px; }
@@ -266,8 +295,6 @@ html:has(.finder[open]) { overflow: hidden; }
 }
 @media(max-width:640px) {
   .studio {
-    .top .brand { font-size: 15px; }
-    .top .brand svg { width: 21px; }
     .top .repo .dropdown { inset-inline: auto 12px; }
     .top .views button { font-size: 11px; }
     .reader-bar { margin-top: 6px; }
@@ -319,6 +346,5 @@ html:has(.finder[open]) { overflow: hidden; }
 }
 
 @media(max-width:360px) {
-  .studio .top:has(.back) .brand { font-size: 0; gap: 0; }
   .studio .top .btn.back { padding-inline: 4px; }
 }

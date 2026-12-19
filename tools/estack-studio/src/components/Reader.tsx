@@ -327,23 +327,54 @@ function useGroups() {
 
 export function Picker({ docKey, onPick }: { docKey: string; onPick: (k: string) => void }) {
   const studio = useStudio();
-  const groups = useGroups();
-  const nav = useRef<HTMLElement>(null);
+  const scroll = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    const list = nav.current;
+    const list = scroll.current;
     const selected = list?.querySelector<HTMLElement>("[aria-current]");
     if (!list || !selected || !list.clientHeight) return;
-    // Keep the active skill below the search field without moving the article.
+    // Keep the active skill clear of the blurred edges without moving the article.
     const bounds = list.getBoundingClientRect();
     const row = selected.getBoundingClientRect();
-    const top = bounds.top + parseFloat(getComputedStyle(list).scrollPaddingTop);
-    if (row.top < top) list.scrollTop -= top - row.top;
-    else if (row.bottom > bounds.bottom) list.scrollTop += row.bottom - bounds.bottom;
+    const padding = parseFloat(getComputedStyle(list).scrollPaddingTop);
+    if (row.top < bounds.top + padding) list.scrollTop -= bounds.top + padding - row.top;
+    else if (row.bottom > bounds.bottom - padding) list.scrollTop += row.bottom - bounds.bottom + padding;
   }, [docKey, studio.snap.docs]);
+
+  useLayoutEffect(() => {
+    const list = scroll.current!;
+    const picker = list.parentElement!;
+    const update = () => {
+      const remaining = list.scrollHeight - list.clientHeight - list.scrollTop;
+      picker.toggleAttribute("data-more-above", list.scrollTop > 1);
+      picker.toggleAttribute("data-more-below", remaining > 1);
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(list);
+    observer.observe(list.firstElementChild!);
+    list.addEventListener("scroll", update, { passive: true });
+    update();
+    return () => {
+      observer.disconnect();
+      list.removeEventListener("scroll", update);
+    };
+  }, []);
+
+  return (
+    <nav className="picker" aria-label="Choose a skill">
+      <div className="picker-scroll" ref={scroll}>
+        <PickerItems docKey={docKey} onPick={onPick} />
+      </div>
+    </nav>
+  );
+}
+
+function PickerItems({ docKey, onPick }: { docKey: string; onPick: (k: string) => void }) {
+  const studio = useStudio();
+  const groups = useGroups();
   // A snapshot where nothing differs from its base (the published main site) never shows the mark, so its legend goes too.
   const marksChanges = !isStatic || (studio.snap.baseOk && studio.snap.docs.some((d) => d.base !== null && d.base !== d.text));
   return (
-    <nav ref={nav} className="picker" aria-label="Choose a skill">
+    <div className="picker-items">
       {groups.map(({ g, docs }) => (
         <div key={g} className={docs.every((d) => d.generated) ? "generated" : ""}>
           <div className="g" title={groupLabel(g)}>
@@ -400,7 +431,7 @@ export function Picker({ docKey, onPick }: { docKey: string; onPick: (k: string)
           <span className="pk-dot ann" /> has notes
         </span>
       </div>
-    </nav>
+    </div>
   );
 }
 

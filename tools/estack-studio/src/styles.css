@@ -60,7 +60,6 @@ button { font: inherit; color: inherit; }
   display: flex; align-items: center; gap: 12px; padding: 0 16px;
   background: var(--panel); border-bottom: 1px solid var(--line);
 }
-.brand { font-weight: 700; letter-spacing: 0.2px; }
 .chip {
   display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px;
   border: 1px solid var(--line); border-radius: 999px; background: var(--soft);
@@ -80,7 +79,7 @@ button.chip:hover, a.chip:hover { border-color: var(--accent); }
 .base label { white-space: nowrap; }
 .base-state.bad { color: var(--bad); font-weight: 600; }
 .views { display: flex; flex: none; gap: 2px; background: var(--soft); border-radius: 8px; padding: 2px; margin-left: 8px; }
-.brand, .views button, .panel-tabs button { white-space: nowrap; }
+.views button, .panel-tabs button { white-space: nowrap; }
 .views button, .panel-tabs button:not(.btn), .pills button {
   border: 0; background: transparent; padding: 4px 12px; border-radius: 6px; cursor: pointer; color: var(--muted);
 }
@@ -108,13 +107,15 @@ button.chip:hover, a.chip:hover { border-color: var(--accent); }
 .layout.view-read { grid-template-columns: var(--picker-w) minmax(0, 1fr) var(--panel-w); }
 .content { padding: 20px 28px 80px; min-width: 0; }
 .picker, .panel {
-  position: sticky; top: var(--top); height: calc(100vh - var(--top)); overflow-y: auto;
+  position: sticky; top: var(--top); height: calc(100vh - var(--top));
 }
+
+.panel { overflow-y: auto; }
 
 /* ---------- picker ---------- */
 .picker { border-right: 1px solid var(--line); padding: 12px 8px; background: var(--panel); display: flex; flex-direction: column; }
 .picker .g { font-size: 11px; color: var(--muted); margin: 12px 8px 4px; }
-.picker > div:first-child .g { margin-top: 0; }
+.picker-items > div:first-child .g { margin-top: 0; }
 .picker .generated .pk-name, .picker .generated .g { color: var(--muted); }
 .picker .generated button[aria-current="page"] .pk-name { color: inherit; }
 .picker button {
