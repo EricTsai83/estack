@@ -1,260 +1,193 @@
 # estack
 
-The agent skills I use every day, built for
-[T3 Code](https://github.com/pingdotgg/t3code) on Claude and Codex threads.
-They use its tools directly: `delegate_task` for subagents and other
-providers' models, `watch_pull_request` for waiting on PRs.
+estack is a collection of skills I use every day with coding agents to
+build features, fix bugs, review changes, and understand how the code works.
 
-Install a skill and it works. No skill asks you to edit `AGENTS.md`,
-`CLAUDE.md`, or any project file: each one reads the conventions your
-repository already has and follows them over its own defaults. When you want
-CI to hold every PR to the evidence the skills produce, run `/factory-init`
-once in that repository.
+**I drew heavily on three open-source projects to build estack.** I adapted
+some skills directly, combined others, and rewrote parts of the workflow to
+fit how I write, review, and learn from code.
 
-## What it is for
+- **Theo Browne’s [tstack](https://github.com/t3dotgg/tstack)** gave me the
+  starting point for opening and watching pull requests, leaving comments,
+  and getting a second model to review a change.
+- **Lauren Tan’s [pstack](https://github.com/cursor/plugins/tree/main/pstack)**
+  shaped how I organize work around one entry point and a few playbooks.
+  I also adapted its tools for prototyping, checking state machines, and
+  trying to break a proposed change.
+- **Matt Pocock’s [skills](https://github.com/mattpocock/skills)** shaped how
+  I diagnose bugs, write instructions for agents, and decide which skills
+  an agent can start on its own.
 
-An AI factory: the agent does the work, and I step in only where it needs me,
-learning from what it did as I go.
+Thanks to Theo, Lauren, and Matt for sharing their work. The
+[Sources](#sources) section records which skills I adapted, the upstream
+revisions, and what I changed.
 
-- **The agent builds.** It takes a change from request to a proven PR,
-  choosing its own methods.
-- **I step in at three kinds of moment:** when the agent cannot solve
-  something alone, when I want to give it an idea or a direction, and when a
-  call is mine (whether a PR merges, anything that cannot be undone).
-  The agent brings each one to me as a question with its recommendation first,
-  and decides everything else with sensible defaults that it lists in its
-  report.
-- **I learn from what it did.** Each report says what changed and why it was
-  decided that way. When I want to go deeper I ask: `explain`, `recap`,
-  `to-html`.
+## How I use estack
 
-Every skill here is judged by that: does it let the agent do more without me,
-bring me in at the right moment, or help me understand the work?
+I let the agent handle implementation and verification. When I open a pull
+request, I want to see what it tried, what worked, and which decisions
+still need my input.
 
-## How they fit together
+For example, suppose I ask the agent to fix this bug.
 
-```
- a code change ─► factory  (the one entry; fires on its own)
-                    │ routes to one playbook
-                    ├ bug-fix     reproduce ─► root cause ─► fix ─┐
-                    ├ feature     confirm ─► shape ─► build ──────┤
-                    ├ refactor    pin behavior ─► reshape ────────┼─► prove ─► deliver
-                    └ experiment  try it ─► report (never pushed) │   prove-it   file-pr
-                                                                  │   (opens the PR,
-                 stations the playbooks open:                     │    never merges)
-                 diagnose · shape-first · prototype · statechart ─┘
+> When I double-click Apply at checkout, the same coupon gets applied twice.
+> Fix it and show me how you verified the fix.
 
- reviews, only when you say so:  review-loop · council · interrogate
- one station, by name, no route: diagnose · shape-first · prototype · statechart
- unattended to merged PR:        ship
+1. [`factory`](skills/factory/SKILL.md) picks the bug-fix playbook. The agent
+   reproduces the double discount and finds the cause before changing code.
+2. [`prove-it`](skills/prove-it/SKILL.md) reruns the failing case after the
+   fix, checks the affected flow in the running app, and records anything
+   the agent couldn’t verify.
+3. [`file-pr`](skills/file-pr/SKILL.md) puts that evidence in the project’s
+   PR template. I can review the fix and decide whether to merge.
+4. If I want to understand why the bug was possible, I ask
+   [`explain`](skills/explain/SKILL.md) to walk me through the code and the
+   history behind it.
 
- when you want to understand:    explain · recap      when you want to keep it:  to-html
-```
+**By default, a verified fix, feature, or refactor opens a PR and leaves the
+merge to me.** I can say “keep it local” to skip the PR. If I ask the agent
+to try an idea, the experiment stays local and ends with a report. I use
+[`/ship`](skills/ship/SKILL.md) when I want to authorize a merge in advance.
 
-`factory` is the only entry for a code change. It picks one playbook by the kind
-of task (bug fix, feature, refactor, experiment, all written in its
-`SKILL.md`), copies the steps into the agent's todo list, and a step opens the
-station file that says how to do it. Stations are files inside `factory`, not
-skills, so nothing can route around the playbook: the agent makes one routing
-decision, and every change leaves through prove and deliver. This follows
-pstack's design (one router, playbooks, nodes as files).
+## Install
 
-A proven change becomes a PR on its own: a PR is easy to close and is where you
-review and redirect the work. Merging stays your call. Experiments end in a
-report, not a PR; say "try", "see if", or "don't open a PR" to keep work local.
+From the project where you want to use the skills, run
+[`npx skills`](https://github.com/vercel-labs/skills). You can start with
+a single skill or install the whole collection.
 
-## Learning as you go
+```sh
+# Browse the available skills
+npx skills add EricTsai83/estack --list
 
-The factory builds the code; these skills keep you understanding it, when you
-ask. The codebase and its history are the record, so nothing is written down on
-its own: ask a question and get an explanation built from the code, the
-commits, and the PR discussions; come back after a while and get a recap. What
-is worth keeping is your call: ask, and `to-html` writes it up as a standalone
-article in the project's docs, to learn from or share.
+# Install just the read-only explanation skill
+npx skills add EricTsai83/estack --skill explain --copy
 
-| Skill | For |
-|---|---|
-| `explain` | How something works (from the code) and why it is that way (from commits, PRs, and design docs), smallest answer first |
-| `recap` | Where things stand after time away: what changed, what is done, what waits on you |
-| `to-html` | A pattern, its preconditions, and when not to use it, as a standalone HTML article |
-
-## Skills
-
-**Model-invoked**: the agent reaches for these when the situation fits. You can
-also type them.
-
-| Skill | Fires when |
-|---|---|
-| [`factory`](skills/factory/SKILL.md) | A bug fix, feature, refactor, or code experiment is about to start |
-| [`prove-it`](skills/prove-it/SKILL.md) | Before saying done, committing, or filing a PR |
-| [`file-pr`](skills/file-pr/SKILL.md) | A change is proven, or you ask for a PR |
-| [`babysit-pr`](skills/babysit-pr/SKILL.md) | You ask to watch or babysit a PR |
-| [`leaving-pr-comments`](skills/leaving-pr-comments/SKILL.md) | The agent posts on GitHub for you |
-| [`explain`](skills/explain/SKILL.md) | You ask how something works, why it is built that way, or what a change does |
-| [`recap`](skills/recap/SKILL.md) | You come back to a thread or ask what changed or where things stand |
-| [`to-html`](skills/to-html/SKILL.md) | You ask for an article, or to record a pattern from the work |
-| [`write-skill`](skills/write-skill/SKILL.md) | A skill is being written or edited |
-
-**Phrase-gated**: they run only when you say the phrase, but other skills can
-call them.
-
-| Skill | Say | What it does |
-|---|---|---|
-| [`review-loop`](skills/review-loop/SKILL.md) | "review loop" | One model from another provider reviews the change in rounds |
-| [`council`](skills/council/SKILL.md) | "council" | Models from different providers each review and score the change |
-| [`diagnose`](skills/diagnose/SKILL.md) | "diagnose", `/diagnose` | Finds a bug's root cause from a red loop, outside the factory route |
-| [`shape-first`](skills/shape-first/SKILL.md) | "shape-first", `/shape-first` | Sketches two shapes as types and picks one, outside the factory route |
-| [`prototype`](skills/prototype/SKILL.md) | "prototype", `/prototype` | Builds 2-3 throwaway designs to compare, outside the factory route |
-| [`statechart`](skills/statechart/SKILL.md) | "statechart", `/statechart` | Model-checks a state flow and charts it, outside the factory route |
-
-The last four are `factory`'s stations, also shipped on their own for when you
-want one step without the whole route. Naming one keeps the work outside
-`factory`: no playbook, and no commit or PR unless you ask. They fire only on
-their name, so they never compete with `factory` when the agent routes a
-change.
-
-**User-invoked**: only you can start these.
-
-| Skill | Say | What it does |
-|---|---|---|
-| [`ship`](skills/ship/SKILL.md) | `/ship` | Takes a change to a merged PR while you are away; merges low and medium risk, stops on high risk or a design picked on taste |
-| [`interrogate`](skills/interrogate/SKILL.md) | `/interrogate` | Adversaries try to break the change; only findings proven by a run survive |
-| [`factory-init`](skills/factory-init/SKILL.md) | `/factory-init` | Adds a PR template and a CI check that fails a PR missing its skills, checks, risk, or what was not verified |
-
-Some skills call others. They still work alone, with a one-line fallback, but
-install these together for the full route:
-
-- `factory` uses `prove-it`, `file-pr`, `babysit-pr`. Its stations (`diagnose`, `shape-first`, `prototype`, `statechart`) are files inside it, so it needs none of the standalone station skills.
-- `ship` uses `factory`, `prove-it`, `review-loop` (or `council`), `file-pr`, `babysit-pr`, `recap`.
-- `explain` hands to `to-html` when you ask to keep an explanation.
-- `file-pr` and `babysit-pr` use `leaving-pr-comments`.
-
-## Usage
-
-Use [`npx skills`](https://github.com/vercel-labs/skills) to pick the skills
-each project needs. No need to clone this repo first:
-
-```bash
-cd ~/path/to/your-project
-
-npx skills add EricTsai83/estack --list                # list available skills
-npx skills add EricTsai83/estack --skill a,b --copy    # copy only a and b into this project
-npx skills add EricTsai83/estack --all --copy          # copy every skill
-npx skills update                                      # pull in updates from estack
-npx skills remove a                                    # remove a skill
+# Or install the whole collection
+npx skills add EricTsai83/estack --skill '*' --copy
 ```
 
-- Skills install into the project by default (`.claude/skills/`,
-  `.agents/skills/`, and so on, depending on the agent). Use `-a` to choose
-  agents, for example `-a claude-code,codex`.
-- `--copy` gives each project its own independent copy, so you can commit and
-  edit it with the project.
-- A `skills-lock.json` records where each skill came from. Run
-  `npx skills install` to restore them on another machine.
+The skills follow your project’s existing instructions, test conventions,
+and PR templates. Some workflows need [additional tools](#setup-for-specific-skills).
 
-## Requirements
+`--copy` gives the project its own editable files. Commit `skills-lock.json`
+to restore the same selection elsewhere with `npx skills install`. Use
+`npx skills update` to pull in updates or `npx skills remove explain` to
+remove a skill.
 
-- An authenticated [GitHub CLI](https://cli.github.com) (`gh`) for the PR skills.
-- Node 22.18+ (or Bun / Deno) for the statechart station and skill; the first run installs
-  [tla-ts](https://github.com/aidenybai/tla-ts) and needs the network.
-- `bun` for `to-html`'s scripts.
-- `review-loop`, `council`, and `interrogate` need T3 Code to reach other
-  providers' models (`delegate_task`).
+## Pick a skill
 
-## Choose your models
+### Make a change
 
-`review-loop`, `council`, and `interrogate` name providers, not models. With no
-settings they use each provider's latest flagship. To choose, put this in your
-own `~/.claude/CLAUDE.md` (Claude) and `~/.codex/AGENTS.md` (Codex), so a new
-model is one edit there and updating the skills does not overwrite it:
+Describe the change in plain language. `factory` chooses a playbook and
+reads the relevant instructions in its [stations](skills/factory/stations/)
+folder as it goes.
 
-```markdown
-## Models
+| Request | What the agent does first |
+| --- | --- |
+| Fix a bug | Reproduce the failure and trace its cause. |
+| Build a feature | Confirm the goal and work through any open design choices. |
+| Refactor | Capture the current behavior in a test or comparison that can be rerun. |
+| Run an experiment | Decide what observation would answer the question, then try it locally. |
 
-When a skill needs a model from a provider, use:
+I can also call a single step by name. These standalone skills stop after
+that step unless I ask for a commit or PR.
 
-- Claude: Opus 5.5
-- GPT: Astra 6.3
+| Skill | When I use it |
+| --- | --- |
+| [`/diagnose`](skills/diagnose/SKILL.md) | I want to reproduce a bug, trace its cause, and verify a fix locally. |
+| [`/shape-first`](skills/shape-first/SKILL.md) | I want to compare two API or data designs by sketching their types. |
+| [`/prototype`](skills/prototype/SKILL.md) | I want to try two or three designs before choosing one. |
+| [`/statechart`](skills/statechart/SKILL.md) | I want to see which states a flow can reach and check what happens when events race. |
 
-Council: use both.
-Single reviewer: use the one that did not write the change.
-```
+### Review and deliver
 
-## Structure
+I ask for extra reviews explicitly. The exception is `/ship`, which includes
+a review before opening the PR.
 
-```
-skills/
-  <skill-name>/
-    SKILL.md              # required: frontmatter (name, description) + instructions
-    agents/openai.yaml    # Codex display name, short description, invocation policy
-    scripts/              # optional: scripts the skill runs
-    LICENSE               # vendored skills: the upstream notice
-  factory/
-    stations/             # diagnose, shape-first, prototype, statechart: how each step is done
-scripts/
-  sync-stations.py        # builds skills/<station>/ from factory's stations; --check fails if stale
-tools/
-  estack-studio/          # viewer: read the skill chain, annotate it, turn notes into a prompt
-```
+| Skill | What it does |
+| --- | --- |
+| [`review-loop`](skills/review-loop/SKILL.md) | Say “review loop” to have a model from another provider review the change and recheck fixes. |
+| [`council`](skills/council/SKILL.md) | Say “council” for independent reviews and scores from multiple providers. |
+| [`/interrogate`](skills/interrogate/SKILL.md) | Have reviewers try to break the change in separate worktrees and report only failures they can demonstrate. |
+| [`babysit-pr`](skills/babysit-pr/SKILL.md) | Ask the agent to watch a PR and handle failing checks or review feedback. |
+| [`leaving-pr-comments`](skills/leaving-pr-comments/SKILL.md) | Guide how the agent writes GitHub comments on my behalf. |
+| [`/ship`](skills/ship/SKILL.md) | Build, verify, review, and watch the PR. Merge low- or medium-risk changes once checks and reviews pass. Stop for high risk or a design choice based on taste alone. |
+| [`/factory-init`](skills/factory-init/SKILL.md) | Add a PR template and CI check for skills used, checks run, risk, and gaps in verification. |
 
-[`write-skill`](skills/write-skill/SKILL.md) holds the rules every skill here
-follows.
+### Understand the work
 
-## Evals
+| Skill | Example request |
+| --- | --- |
+| [`explain`](skills/explain/SKILL.md) | “Why does checkout validate the coupon twice? Show me the code and the decision behind it.” |
+| [`recap`](skills/recap/SKILL.md) | “I’ve been away for a week. What changed, and what needs my input?” |
+| [`to-html`](skills/to-html/SKILL.md) | “Turn that explanation into a standalone HTML article, including when this pattern would be a bad fit.” |
 
-The agent decides when most of these skills run, so that judgment is tested.
-[`evals/`](evals/README.md) runs real Claude Code sessions against a small
-fixture repository and checks that each skill fires when it should, stays quiet
-when it should not, and produces what the user needs. Run it before changing a
-skill's description, a playbook, or a station; a misfire seen in real use
-becomes a case there first.
+## Setup for specific skills
+
+- **Pull requests** use an authenticated [GitHub CLI](https://cli.github.com).
+  For the full PR workflow, install `factory`, `prove-it`, `file-pr`,
+  `babysit-pr`, and `leaving-pr-comments` together. For `ship`, add
+  `review-loop` (or `council`) and `recap`.
+- **Statecharts** use Node 22.18+, Bun, or Deno. The first run needs network
+  access to install [tla-ts](https://github.com/aidenybai/tla-ts).
+- **HTML articles** use Bun to run the scripts in `to-html`.
+- **Review and PR automation** currently use tools from
+  [T3 Code](https://github.com/pingdotgg/t3code). `review-loop`, `council`,
+  and `interrogate` use `delegate_task` to start reviewers. `babysit-pr` and
+  `ship` use `watch_pull_request` to follow checks and reviews. If your
+  agent lacks these tools, those steps need adaptation.
 
 ## Sources
 
-Some skills are vendored from MIT-licensed projects. Each keeps its upstream
-`LICENSE` inside its folder, so the notice goes with it when `npx skills`
-copies one skill.
+### Skills adapted directly
 
-| Skill | Upstream |
-|---|---|
-| `file-pr`, `babysit-pr`, `leaving-pr-comments`, `council`, `review-loop` (upstream `sol-loop`) | [tstack](https://github.com/t3dotgg/tstack) by Theo Browne, `1a1d7b0` (2026-12-05) |
-| `interrogate`; the statechart and prototype stations and skills | [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan, `4d5593e` |
+| Upstream revision | What I adapted | What I changed in estack |
+| --- | --- | --- |
+| [tstack](https://github.com/t3dotgg/tstack) · `1a1d7b0` (2026-12-05) | `file-pr`, `babysit-pr`, `leaving-pr-comments` | `file-pr` fills the repository’s PR template with the `prove-it` report. `babysit-pr` uses T3 Code’s `watch_pull_request`. I removed the separate wait script and its Greptile rules. |
+| [tstack](https://github.com/t3dotgg/tstack) · `1a1d7b0` | `sol-loop` → `review-loop`, `council` | I renamed the loop because the reviewer can be any model from a different provider. Council can run with two providers and asks for help after three rounds without progress. |
+| [pstack](https://github.com/cursor/plugins/tree/main/pstack) · `4d5593e` | `interrogate` | T3 Code starts each reviewer in a separate worktree through `delegate_task`, replacing pstack’s `arena` phases. |
+| [pstack](https://github.com/cursor/plugins/tree/main/pstack) · `4d5593e` | `statechart` and the `poteto-mode` prototype playbook | I switched statechart checks from Java to TLC on tla-ts, removed the Lean 4 mode, and folded pstack’s “experience first” principle into prototyping. Both steps run inside `factory` or on their own. |
 
-Ideas from pstack, tstack, and Matt Pocock's
-[skills](https://github.com/mattpocock/skills) (`diagnosing-bugs`,
-`writing-for-agents`, the model-invoked / user-invoked split) shaped
-`factory` (its router, playbooks, and the shape-first and diagnose stations), `prove-it`, `ship`, and `write-skill`,
-which are written here. `explain` merges pstack's `teach`, `how`, and `why`;
-`recap` merges pstack's `ketchup` and `recall` with tstack's `catch-up`
-summary, read-only and model-invoked.
+I simplified `review-loop`, `council`, and `ship` around the delegation and
+PR tools I use. You can choose reviewers in your own agent instructions.
+I also updated the descriptions of `review-loop`, `council`, and
+`leaving-pr-comments` to explain what each does and when to use it.
 
-### Local changes
+### Ideas I combined or rewrote
 
-- T3 Code only: `babysit-pr` waits with `watch_pull_request` alone
-  (`scripts/pr-wait` and its review-bot rules for Greptile are removed);
-  `review-loop`, `council`, and `ship` drop their branches for other harnesses.
-- `council`: runs with two providers when only two are reachable, and says so;
-  stops and asks the user when three rounds in a row make no progress.
-- `council`, `review-loop`, `leaving-pr-comments`: the description also says what
-  the skill does, not only when it fires.
-- `council`, `review-loop`, `interrogate`: name providers, not models, and take
-  the models from your own instructions.
-- `review-loop`: tstack's `sol-loop`, renamed because the reviewer is no longer
-  always GPT Sol. It comes from a different provider than the model that wrote
-  the change.
-- `file-pr`: uses the `prove-it` report as its Verification section, and fills
-  in the repository's PR template when there is one.
-- `interrogate`: starts adversaries itself with `delegate_task` in worktrees,
-  instead of borrowing pstack's `arena` phases.
-- statechart station: runs TLC on tla-ts instead of Java; the Lean 4 proof mode
-  is removed; opened by `factory`'s playbooks instead of a slash command.
-- prototype station: pstack's `poteto-mode` prototype playbook, with the
-  "experience first" principle folded in.
-- `to-html`: script paths are relative to the skill's own folder.
+- **`factory`, `prove-it`, `ship`, and [`write-skill`](skills/write-skill/SKILL.md)**
+  are my implementations of ideas from all three projects. I used pstack’s
+  approach of keeping playbooks in one place and loading individual steps
+  from files. I drew on `diagnosing-bugs` and `writing-for-agents` from
+  [Matt Pocock’s skills](https://github.com/mattpocock/skills) for the
+  debugging steps and the way I write instructions. His
+  distinction between model-invoked and user-invoked skills helped me decide
+  which actions need an explicit request.
+- **`explain`** combines pstack’s `teach`, `how`, and `why`. I wanted one
+  question to lead from the code that runs today to the decision that put it
+  there.
+- **`recap`** combines pstack’s `ketchup` and `recall` with tstack’s
+  `catch-up` summary. The agent can recognize a request for a recap and
+  answer it without changing files.
 
-To update a vendored skill, copy it again from a newer upstream commit,
-reapply the changes above, and update the commit in the table.
+## Working on estack
+
+- Read [`write-skill`](skills/write-skill/SKILL.md) for the conventions.
+  Each skill lives in `skills/<name>/SKILL.md`. Scripts such as those in
+  `to-html` resolve paths relative to the skill’s own folder.
+- Edit shared steps in [`skills/factory/stations/`](skills/factory/stations/).
+  Run `python3 scripts/sync-stations.py` to regenerate the four standalone
+  skills or add `--check` to detect stale copies.
+- Use [estack Studio](tools/estack-studio/README.md) to trace how skills
+  call each other, annotate passages, and turn notes into an editing prompt.
+- Run the [evals](evals/README.md) to check which skills the agent chooses
+  and what the user gets back.
+- When updating an adapted skill, start from the new upstream revision,
+  reapply the changes listed under [Sources](#sources), and update the
+  revision in the table.
 
 ## License
 
-[MIT](LICENSE)
+estack is released under the [MIT License](LICENSE). Skills adapted directly
+from tstack and pstack retain their upstream MIT notices in their folders
+so the credits travel with individual installs.
