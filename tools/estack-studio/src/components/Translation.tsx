@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { limitKey, savedLimit, readLimit, type TranslationLimit } from "../lib/translation-limit.ts";
+import { translateBatches, type Passage } from "../lib/translate-batches.ts";
 import config from "../lib/translation-config.json";
 import { parseBlocks } from "../lib/markdown.ts";
 
@@ -13,14 +15,6 @@ export function preferredLanguage(): keyof typeof languages {
     if (Object.hasOwn(languages, base)) return base as keyof typeof languages;
   }
   return "zh-TW";
-}
-
-interface Passage {
-  start: number;
-  end: number;
-  column?: number;
-  source: string;
-  key: string;
 }
 
 const memory = new Map<string, string>();
@@ -79,57 +73,94 @@ function passageId(start: number, column?: number) {
   return `${start}/${column ?? ""}`;
 }
 
-type Failure = "quota" | "unavailable";
 type Plan = ReturnType<typeof translationPlan>;
 
-export function useTranslation(doc: string, text: string, language: string) {
-  const [attempt, setAttempt] = useState(0);
-  const plan = useMemo(() => language ? translationPlan(doc, text, language) : null, [doc, text, language, attempt]);
-  const [progress, setProgress] = useState<{ plan: Plan; values: Map<string, string>; failure?: Failure }>();
+function useTranslationLimit(enabled: boolean) {
+  const [limit, setLimit] = useState(() => enabled ? savedLimit() : undefined);
+  // A slower status response must not shorten a newer cooldown.
+  const block = useCallback((next?: TranslationLimit) => {
+    if (next) setLimit(current => current && current.retryAt >= next.retryAt ? current : next);
+  }, []);
   useEffect(() => {
-    if (!plan?.batches.length) return;
+    if (!enabled) return;
+    function onStorage(e: StorageEvent) {
+      if (e.key === limitKey) block(savedLimit());
+    }
+    window.addEventListener("storage", onStorage);
+    const controller = new AbortController();
+    const saved = savedLimit();
+    if (saved) block(saved);
+    else {
+      // Check the site's shared cooldown without making a Gemini request.
+      void fetch("/api/translate", { signal: controller.signal })
+        .then(readLimit)
+        .then(value => { if (!controller.signal.aborted) block(value); })
+        .catch(() => { /* POST also enforces the limit. */ });
+    }
+    return () => {
+      controller.abort();
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [enabled, block]);
+
+  useEffect(() => {
+    if (!limit) return;
+    try { localStorage.setItem(limitKey, JSON.stringify(limit)); } catch { /* memory only */ }
+    const timer = setTimeout(() => setLimit(undefined), Math.max(0, limit.retryAt - Date.now()));
+    return () => clearTimeout(timer);
+  }, [limit]);
+  return { limit, block };
+}
+
+export function useTranslation(doc: string, text: string, language: string, active: boolean, enabled: boolean) {
+  const { limit, block } = useTranslationLimit(enabled);
+  const [attempt, setAttempt] = useState(0);
+  // During a cooldown readers can still open translations already saved on this device.
+  const needPlan = active || !!limit;
+  const plan = useMemo(() => needPlan ? translationPlan(doc, text, language) : null, [doc, text, language, attempt, needPlan]);
+  const [progress, setProgress] = useState<{ plan: Plan; values: Map<string, string>; waiting?: boolean; failure?: boolean }>();
+  const [pausedPlan, setPausedPlan] = useState<Plan>();
+  useEffect(() => {
+    if (!active || !plan?.batches.length) return;
+    if (limit) {
+      setPausedPlan(plan);
+      return;
+    }
+    if (pausedPlan === plan) return;
     const controller = new AbortController();
     const values = new Map(plan.cached);
-    async function run(active: Plan) {
-      let failure: Failure = "unavailable";
-      try {
-        for (const batch of active.batches) {
-          const response = await fetch("/api/translate", {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            signal: AbortSignal.any([controller.signal, AbortSignal.timeout(25000)]),
-            body: JSON.stringify({ doc, language, passages: batch.map(({ start, end, column }) => ({ start, end, column })) }),
-          });
-          if (response.status === 429) failure = "quota";
-          if (!response.ok) throw new Error();
-          const { translations } = await response.json();
-          if (controller.signal.aborted) return;
-          if (!Array.isArray(translations) || translations.length !== batch.length || batch.some((p, i) =>
-            translations[i]?.source !== p.source || typeof translations[i]?.text !== "string" || !translations[i].text.trim())) {
-            throw new Error();
-          }
-          batch.forEach(({ key }, i) => {
-            const translated = translations[i].text;
-            values.set(key, translated);
-            memory.set(key, translated);
-            try { localStorage.setItem(key, translated); } catch { /* retain the in-memory copy */ }
-          });
-          setProgress({ plan: active, values: new Map(values) });
-        }
-      } catch {
-        if (!controller.signal.aborted) setProgress({ plan: active, values, failure });
-      }
-    }
-    void run(plan);
+    const { signal } = controller;
+    void translateBatches({
+      doc, language, batches: plan.batches, signal,
+      onBatch(batch, texts) {
+        batch.forEach(({ key }, i) => {
+          values.set(key, texts[i]);
+          memory.set(key, texts[i]);
+          try { localStorage.setItem(key, texts[i]); } catch { /* retain the in-memory copy */ }
+        });
+        setProgress({ plan, values: new Map(values) });
+      },
+      onWait() {
+        setProgress({ plan, values: new Map(values), waiting: true });
+      },
+    }).then(result => {
+      if (signal.aborted || !result) return;
+      if (result === "unavailable") setProgress({ plan, values, failure: true });
+      else block(result);
+    });
     return () => controller.abort();
-  }, [plan, doc, language]);
+  }, [plan, doc, language, active, limit, pausedPlan, block]);
 
   const current = progress?.plan === plan ? progress : undefined;
   const values = current?.values ?? plan?.cached;
   return {
     language,
     lookup(start: number, column?: number) { return values?.get(plan?.keys.get(passageId(start, column)) ?? ""); },
-    loading: !!plan && !current?.failure && (values?.size ?? 0) < plan.total,
-    failure: current?.failure,
+    limit,
+    completed: values?.size ?? 0,
+    total: plan?.total ?? 0,
+    waiting: current?.waiting,
+    failure: current?.failure || (pausedPlan === plan && (values?.size ?? 0) < (plan?.total ?? 0)),
     retry: () => setAttempt(n => n + 1),
   };
 }

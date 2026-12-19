@@ -120,10 +120,29 @@ Skill or station. Headings, descriptions, paragraphs, lists and tables appear
 as each batch finishes. Code stays in English. The reader stores successful
 translations in this browser by source content, language and model. **Show
 English** immediately restores the original. Switching back, even after a
-reload, requests only missing translations. If credentials, quota or connectivity
-are unavailable, completed translations remain readable and remaining passages
-stay in English. **Retry** resumes from the browser cache. The standalone HTML
-export keeps its English reader.
+reload, requests only missing translations.
 
-Run the translation checks with `node --test tools/estack-studio/tests/translation.test.mjs`
+The progress bar counts completed passages, including cached ones. The reader
+waits 2, 5, 10, 20 and 30 seconds between consecutive transient errors. After
+two unsuccessful attempts on a batch it moves that batch behind the others.
+A successful batch resets the delay. Switching documents or languages or
+choosing **Show English** cancels pending requests and timers.
+
+A 429 stops the queue immediately. Translation stays disabled until the
+provider's retry deadline (one minute if unspecified) or the next Pacific
+midnight for an identified daily quota. The controls unlock automatically.
+No new translation is requested until the reader chooses to continue. Saved
+translations remain accessible during the pause.
+
+`GET /api/translate` reads the current limit without contacting Gemini.
+The function also checks it before each POST. The deadline and limit type
+are shared across tabs via local storage and across function instances via
+Vercel's regional Runtime Cache. If the cache is unavailable the server
+retains the limit in the current process.
+
+If the service stays unavailable, completed translations remain readable and
+the remaining passages stay in English. **Resume translation** picks up from
+the browser cache. The standalone HTML export keeps its English reader.
+
+Run the translation checks with `node --test tools/estack-studio/tests/*.test.mjs`
 from the repository root.

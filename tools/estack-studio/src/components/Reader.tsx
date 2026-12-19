@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { useStudio, type Studio } from "../context.ts";
 import { remapToSource } from "../lib/generated.ts";
-import { groupLabel, plural, tr } from "../lib/i18n.ts";
+import { groupLabel, locale, plural, tr } from "../lib/i18n.ts";
 import { languages, preferredLanguage, useTranslation } from "./Translation.tsx";
 import { isStatic } from "../lib/store.ts";
 import { DocBody } from "./DocBody.tsx";
@@ -94,6 +94,34 @@ function readSelection(root: HTMLElement, studio: Studio): Float | null {
   return { ...at, el: first, ok: true, q };
 }
 
+function TranslationProgress({ translation, active }: { translation: ReturnType<typeof useTranslation>; active: boolean }) {
+  const { limit } = translation;
+  if (limit && (!active || translation.completed < translation.total)) {
+    const time = new Date(limit.retryAt).toLocaleString(locale(), {
+      month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit",
+    });
+    return (
+      <div role="status" className="translation-progress small muted">
+        {limit.kind === "daily"
+          ? tr(`今天的翻譯額度已用完，預計 ${time} 恢復。`, `Daily translation limit reached. Expected to resume ${time}.`)
+          : tr(`翻譯請求過多，已暫停至 ${time}。`, `Too many translation requests. Translation paused until ${time}.`)}
+      </div>
+    );
+  }
+  const { completed, total, waiting, failure, retry } = translation;
+  const message = failure ? tr("翻譯已暫停，未完成的段落保留英文。", "Translation paused. Untranslated passages remain in English.")
+    : waiting ? tr("正在等候翻譯服務，稍後自動繼續。", "Waiting for the translation service. Resuming automatically.")
+    : completed === total ? tr("翻譯完成", "Translation complete")
+    : tr("翻譯中…", "Translating…");
+  return (
+    <div className="translation-progress row small muted">
+      <progress value={completed} max={total} aria-label={tr("翻譯進度", "Translation progress")} />
+      <span role="status">{completed} / {total} · {message}</span>
+      {failure && <button type="button" className="link" onClick={retry}>{tr("繼續翻譯", "Resume translation")}</button>}
+    </div>
+  );
+}
+
 export function Reader({ docKey, focus, onQuote, onOpenNote }: Props) {
   const studio = useStudio();
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -102,7 +130,12 @@ export function Reader({ docKey, focus, onQuote, onOpenNote }: Props) {
   const [language, setLanguage] = useState(preferredLanguage);
   const [float, setFloat] = useState<Float | null>(null);
   const doc = studio.docs.get(docKey);
-  const translation = useTranslation(docKey, doc?.text ?? "", translationMode ? language : "");
+  const enabled = !isStatic || !!window.__STUDIO_TRANSLATION__;
+  const translation = useTranslation(docKey, doc?.text ?? "", language, translationMode, enabled);
+  const canShowSaved = !!translation.limit && translation.completed > 0;
+  useEffect(() => {
+    if (translationMode && translation.limit && !translation.completed) setTranslatedDoc(null);
+  }, [translationMode, translation.limit, translation.completed]);
 
   useEffect(() => {
     if (!focus || focus.doc !== docKey || !bodyRef.current) return;
@@ -233,20 +266,17 @@ export function Reader({ docKey, focus, onQuote, onOpenNote }: Props) {
         <span className={`badge ${doc.kind === "station" ? "b-station" : "b-call"}`}>{doc.kind === "station" ? "station" : "skill"}</span>
         <h1 tabIndex={-1}>{doc.title}</h1>
         <span className="path">{doc.path}</span>
-        {(!isStatic || window.__STUDIO_TRANSLATION__) && <>
+        {enabled && <>
           <label>{tr("翻成 ", "Translate into ")}
-            <select value={language} onChange={e => setLanguage(e.target.value as keyof typeof languages)}>
+            <select disabled={!!translation.limit} value={language} onChange={e => setLanguage(e.target.value as keyof typeof languages)}>
               {Object.entries(languages).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
             </select>
           </label>
-          <button type="button" className="btn" aria-pressed={translationMode} onClick={() => setTranslatedDoc(translationMode ? null : docKey)}>
-            {translationMode ? tr("看英文原文", "Show English") : tr("翻譯整篇", "Translate document")}
+          <button type="button" className="btn" disabled={!!translation.limit && !translationMode && !canShowSaved} aria-pressed={translationMode} onClick={() => setTranslatedDoc(translationMode ? null : docKey)}>
+            {translationMode ? tr("看英文原文", "Show English")
+              : canShowSaved ? tr("看已儲存的翻譯", "Show saved translations")
+              : translation.limit ? tr("翻譯暫停中", "Translation paused") : tr("翻譯整篇", "Translate document")}
           </button>
-          <span role="status" className="muted">{translation.failure === "quota"
-            ? tr("翻譯額度已用完，剩餘段落顯示英文。", "Translation limit reached. Remaining passages are in English.")
-            : translation.failure ? tr("翻譯暫時無法使用，剩餘段落顯示英文。", "Translation unavailable. Remaining passages are in English.")
-            : translation.loading ? tr("整篇翻譯中…", "Translating document…") : ""}</span>
-          {translation.failure && <button type="button" className="link" onClick={translation.retry}>{tr("重試", "Retry")}</button>}
         </>}
         {doc.generated && <span className="badge b-open">{tr("自動產生", "Generated")}</span>}
         {doc.base === null && studio.snap.baseOk && <span className="badge b-new">{tr("新檔案", "New file")}</span>}
@@ -258,6 +288,7 @@ export function Reader({ docKey, focus, onQuote, onOpenNote }: Props) {
           </span>
         )}
       </div>
+      {(translation.limit || (translationMode && translation.total > 0)) && <TranslationProgress translation={translation} active={translationMode} />}
       {source && (
         <div className="gen-note">
           {tr("這個檔案由 ", "This file is generated by ")}
