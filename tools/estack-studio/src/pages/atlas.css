@@ -123,10 +123,10 @@
   .map-in, .map-out { display: flex; justify-content: center; position: relative; }
   .direction { display: none; }
   .map-node, .map-center { display: flex; align-items: center; justify-content: center; position: relative; }
-  .map-node { padding: 0; width: var(--slot); font-size: 13px; font-weight: 550; line-height: 1.4; letter-spacing: -.02em; }
-  .connector { width: 100%; height: 60px; overflow: visible; position: absolute; bottom: 100%; left: 0; z-index: -1; pointer-events: none; fill: none; stroke: light-dark(#bdbdb6,#66665f); stroke-width: 1.5; }
+  .map-node { --edge: light-dark(#bdbdb6,#66665f); padding: 0; width: var(--slot); font-size: 13px; font-weight: 550; line-height: 1.4; letter-spacing: -.02em; }
+  .connector { width: 100%; overflow: visible; position: absolute; left: 0; z-index: -1; pointer-events: none; fill: none; stroke: var(--edge); stroke-width: 1.5; }
   .connector path { vector-effect: non-scaling-stroke; }
-  .map-in .connector { bottom: auto; top: 100%; transform: scaleY(-1); height: 36px; stroke-dasharray: 4 3; }
+  .map-in .connector { top: 100%; transform: scaleY(-1); height: 36px; stroke-dasharray: 4 3; }
   .map-in .map-node { gap: 6px; background: var(--panel); width: 140px; border-radius: 9px; border: 1px solid var(--line); height: 36px; box-shadow: 0 2px 4px #24211408; font-size: 12px; }
   .map-in:has(button + button) .map-node { border-radius: 0; }
   .map-in .emblem { background: transparent; color: var(--muted); box-shadow: none; width: 17px; height: 17px; }
@@ -135,14 +135,17 @@
   .map-center strong { font-size: 18px; letter-spacing: -.045em; font-weight: 650; }
   .map-center:has(+ .map-out)::after, .map-in + .map-center::before { content: ""; position: absolute; width: 7px; height: 7px; border: 2px solid var(--rail); border-radius: 50%; background: var(--orange); left: calc(50% - 5.5px); bottom: -6px; }
   .map-in + .map-center::before { bottom: auto; top: -6px; }
-  .map-out { margin-top: 24px; }
+  .map-out { --arrow-base: 9px; margin-top: 24px; }
+  /* End the curve 1px inside the arrowhead to avoid a seam at fractional widths. */
+  .map-out .connector { top: -60px; height: calc(60px - var(--arrow-base) + 1px); }
+  .map-out .map-node::before { content: ""; position: absolute; left: calc(50% - 3px); top: calc(-1 * var(--arrow-base)); border-top: 5px solid var(--edge); border-inline: 3px solid transparent; }
   .map-out .map-node { flex-direction: column; gap: 9px; }
   .node-title { max-width: 98%; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
   .multiplicity { color: var(--muted); font: 11px var(--mono); }
   .map-out .multiplicity { position: absolute; top: -4px; left: calc(50% + 12px); padding: 1px 5px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
   .node-line { display: none; }
-  .map-node:is(:hover,:focus-visible,[aria-pressed=true]) { color: var(--accent); z-index: 1; }
-  .map-node:is(:hover,:focus-visible,[aria-pressed=true]) .connector { stroke: var(--orange); stroke-width: 2.5; }
+  .map-node:is(:hover,:focus-visible,[aria-pressed=true]) { --edge: var(--orange); color: var(--accent); z-index: 1; }
+  .map-node:is(:hover,:focus-visible,[aria-pressed=true]) .connector { stroke-width: 2.5; }
   .map-out .map-node[aria-pressed=true] .emblem { outline: 2px solid var(--orange); outline-offset: 3px; }
   .map-in .map-node[aria-pressed=true] { border-color: var(--orange); }
   .map-empty { color: var(--muted); margin: 0; padding: 54px 26px 18px; font-size: 13px; }
@@ -175,8 +178,6 @@
 
   .map-scroll:not(.as-list) .map-tree:not(:has(.map-in)) { padding-top: 52px; }
   .map-in .map-node { max-width: 140px; }
-  .map-out .map-node::before { content: ""; position: absolute; left: calc(50% - 3px); top: -9px; border-top: 5px solid light-dark(#aeadab,#858580); border-inline: 3px solid transparent; }
-  .map-out .map-node:is(:hover,[aria-pressed=true])::before { border-top-color: var(--orange); }
   .map-mode button:hover { color: var(--ink); }
   .call-detail { display: flex; gap: 22px; align-items: center; background: var(--panel); border-top: 1px solid var(--line); padding: 19px clamp(20px,3.5vw,60px); }
   .call-context { flex: 1; min-width: 0; }
