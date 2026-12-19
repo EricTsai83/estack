@@ -1,4 +1,4 @@
-import { Braces, PanelRightOpen } from "lucide-react";
+import { Braces } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import type { useTranslation } from "./Translation.tsx";
 import { useStudio } from "../context.ts";
@@ -92,7 +92,6 @@ export function DocBody({ docKey, section, onPreview, top, translation }: Props)
         onClick={() => onPreview(h)}
       >
         {token ?? name}
-        <PanelRightOpen size={13} />
       </button>
     );
   };
