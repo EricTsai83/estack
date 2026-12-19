@@ -24,6 +24,9 @@ interface Passage {
 }
 
 const memory = new Map<string, string>();
+// Keep interactive requests short while allowing older readers to use the larger API limits.
+const readerBatchSize = 10;
+const readerBatchChars = 3000;
 
 function translationPlan(doc: string, text: string, language: string) {
   const keys = new Map<string, string>();
@@ -61,7 +64,7 @@ function translationPlan(doc: string, text: string, language: string) {
   let size = 0;
   for (const item of missing.values()) {
     let batch = batches.at(-1);
-    if (!batch || batch.length >= config.maxBatchSize || size + item.source.length > config.maxBatchChars) {
+    if (!batch || batch.length >= readerBatchSize || size + item.source.length > readerBatchChars) {
       batch = [];
       batches.push(batch);
       size = 0;
