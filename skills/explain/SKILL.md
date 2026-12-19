@@ -1,6 +1,6 @@
 ---
 name: explain
-description: Explain how part of this codebase works, or why it is built that way, from the code and its history, so the user understands it. Use when the user asks how something works, why it is this way, what a change or file does, or says they do not follow it.
+description: Show how this code works or why it was written this way, with sources.
 ---
 
 # Explain

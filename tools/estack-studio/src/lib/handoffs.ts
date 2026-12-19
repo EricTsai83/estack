@@ -3,14 +3,14 @@ import { parseBlocks, unitsOf, plain } from "./markdown.ts";
 
 /**
  * Handoffs are read from the wording the skills already use:
- *   - "read `stations/diagnose.md`"            → opens a station
+ *   - "read `stations/diagnose-locally.md`"            → opens a station
  *   - "call the Skill tool with `prove-it`"     → calls a skill
  *   - "the user says \"ship\" (`ship`)"          → a skill only the user can start
- * A skill name that is only mentioned ("such as `diagnose`", "the `prove-it` report",
+ * A skill name that is only mentioned ("such as `diagnose-locally`", "the `prove-it` report",
  * "the skill that called you") is left out.
  */
 
-const STATION_RE = /`(?:stations\/)?(diagnose|shape-first|prototype|statechart(?:\/statechart)?)\.md`/g;
+const STATION_RE = /`(?:stations\/)?(diagnose-locally|design-apis-and-types|prototype|statechart(?:\/statechart)?)\.md`/g;
 const NAME_RE = /`([a-z][a-z0-9-]+)`/g;
 
 const SKIP_BEFORE = /(such as|e\.g\.|for example|outside|like)\s*$/i;
@@ -31,7 +31,7 @@ function sentenceAround(text: string, index: number, withCondition = false): str
   const after = text.slice(index);
   const endMatch = after.match(/[.!?](\s+(?=[A-Z`*"(])|\s*$)/);
   const end = endMatch && endMatch.index !== undefined ? index + endMatch.index + 1 : text.length;
-  // "When no skill called you …. Call the Skill tool with `factory` …": the call only happens under
+  // "When no skill called you …. Call the Skill tool with `fix-bugs-or-build-features` …": the call only happens under
   // the previous sentence's condition, so keep that condition with it.
   if (withCondition && start > 0) {
     let prev = 0;

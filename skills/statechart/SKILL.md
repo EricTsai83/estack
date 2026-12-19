@@ -1,13 +1,13 @@
 ---
 name: statechart
-description: Check a state flow with a TLA+ model and draw it as a Mermaid statechart, with the shortest path to each broken rule, on its own, outside the factory route. Use only when the user asks for a statechart by name, or /statechart.
+description: Draw a statechart and check transitions and races with a TLA+ model.
 ---
 
-<!-- Generated from skills/factory/stations/statechart/statechart.md by scripts/sync-stations.py. Edit the station, then run the script. -->
+<!-- Generated from skills/fix-bugs-or-build-features/stations/statechart/statechart.md by scripts/sync-stations.py. Edit the station, then run the script. -->
 
 # Statechart
 
-The user asked for this skill by name, so it runs on its own, outside the `factory` route: do not call `factory`. The project's own instructions (AGENTS.md, CLAUDE.md, CONTRIBUTING, a testing or PR policy, CI) outrank this file. When the work changes code, prove it with the `prove-it` skill when it is installed, and commit, push, or open a PR only when the user asks.
+Run this step alone. Follow project rules and verify code changes with `prove-it` when available. Commit, push or open a PR only on request.
 
 The chart shows how a TLA+ system moves between states, in the words of the operator who must decide whether the behavior is right.
 

@@ -63,7 +63,7 @@ export function buildPrompt({ annotations, docs, handoffs, evals, source }: Prom
       : []),
     "- Change only what each note points at, the smallest change that does what it asks; follow `skills/write-skill/SKILL.md` for wording.",
     "- Each note lists the handoffs it touches. After the change, check that the skills upstream and downstream still say the same thing, and change them too if needed.",
-    "- When a file under `skills/factory/stations/` changes, run `python3 scripts/sync-stations.py` to update the standalone station skills.",
+    "- When a file under `skills/fix-bugs-or-build-features/stations/` changes, run `python3 scripts/sync-stations.py` to update the standalone station skills.",
     "- When done, run `git diff --check` and `python3 scripts/sync-stations.py --check`.",
     "- Do not commit. Finish by saying, note by note, what you did (or why not), and list the eval cases worth running.",
     "",

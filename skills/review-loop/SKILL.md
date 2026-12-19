@@ -1,16 +1,11 @@
 ---
 name: review-loop
-description: Have one model from another provider review a code change in a loop, up to three rounds by default. Use when the user says "review loop".
+description: On request, have one model from another provider review a change and recheck fixes.
 ---
 
 # review-loop
 
-This is a workflow for making your code changes more correct before (or
-sometimes after) filing a pull request. tl;dr - have a model from another
-provider review your code in a loop.
-
-Make the most minimal possible changes to appease the reviewer. Be careful
-of scope creep and don't be scared to push back.
+Start only when the user requests iterative review or an authorized workflow calls for it. Verify findings yourself and keep fixes in scope.
 
 ## Budget
 

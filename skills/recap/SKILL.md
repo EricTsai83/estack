@@ -1,6 +1,6 @@
 ---
 name: recap
-description: Catch the user up in under a minute on where work stands, what changed, and what waits on them. Use when the user returns to a thread or task after time away, or asks what happened, where things stand, or what changed in the repository since a commit, date, or release.
+description: Catch the user up on progress, recent changes and decisions awaiting them.
 ---
 
 # Recap

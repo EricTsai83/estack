@@ -33,7 +33,7 @@ For example, suppose I ask the agent to fix this bug.
 > When I double-click Apply at checkout, the same coupon gets applied twice.
 > Fix it and show me how you verified the fix.
 
-1. [`factory`](skills/factory/SKILL.md) picks the bug-fix playbook. The agent
+1. [`fix-bugs-or-build-features`](skills/fix-bugs-or-build-features/SKILL.md) picks the bug-fix playbook. The agent
    reproduces the double discount and finds the cause before changing code.
 2. [`prove-it`](skills/prove-it/SKILL.md) reruns the failing case after the
    fix, checks the affected flow in the running app, and records anything
@@ -46,8 +46,9 @@ For example, suppose I ask the agent to fix this bug.
 
 **By default, a verified fix, feature, or refactor opens a PR and leaves the
 merge to me.** I can say “keep it local” to skip the PR. If I ask the agent
-to try an idea, the experiment stays local and ends with a report. I use
-[`/ship`](skills/ship/SKILL.md) when I want to authorize a merge in advance.
+to try an idea, the experiment stays local and ends with a report. I can ask
+the agent to [ship](skills/ship/SKILL.md) a change when I want to authorize
+a merge in advance.
 
 ## Install
 
@@ -74,12 +75,35 @@ to restore the same selection elsewhere with `npx skills install`. Use
 `npx skills update` to pull in updates or `npx skills remove explain` to
 remove a skill.
 
+When upgrading, replace the old skills below and remove duplicate copies.
+
+| Old name | Current name |
+| --- | --- |
+| `factory` | `fix-bugs-or-build-features` |
+| `factory-init` | `setup-pr-template-and-ci` |
+| `diagnose` | `diagnose-locally` |
+| `interrogate` | `adversarial-review` |
+| `shape-first` | `design-apis-and-types` |
+
 ## Pick a skill
+
+Ask in English, Chinese, or a mix. Slash commands are optional. Describe
+what you want and where the agent should stop.
+
+| Example | First skill |
+| --- | --- |
+| 幫我修好結帳重複扣款的問題。 | `fix-bugs-or-build-features` |
+| 幫我診斷重複扣款的原因，在本機修好就好。 | `diagnose-locally` |
+| 我不太懂這段程式，怎麼會扣兩次款？ | `explain` |
+| 幫我設定 PR 模板，CI 要檢查有沒有填測試結果和風險。 | `setup-pr-template-and-ci` |
+| 請 Claude 和 GPT 各自審查，分別給我評分。 | `council` |
+| 幫我顧一下這支 PR，CI 掛了就處理，先別合併。 | `babysit-pr` |
+| 我下線了，幫我一路處理到審查跟 CI 都過，合併留給我。 | `ship` with a stop before merge |
 
 ### Make a change
 
-Describe the change in plain language. `factory` chooses a playbook and
-reads the relevant instructions in its [stations](skills/factory/stations/)
+Describe the change in plain language. `fix-bugs-or-build-features` chooses a playbook and
+reads the relevant instructions in its [stations](skills/fix-bugs-or-build-features/stations/)
 folder as it goes.
 
 | Request | What the agent does first |
@@ -89,30 +113,31 @@ folder as it goes.
 | Refactor | Capture the current behavior in a test or comparison that can be rerun. |
 | Run an experiment | Decide what observation would answer the question, then try it locally. |
 
-I can also call a single step by name. These standalone skills stop after
-that step unless I ask for a commit or PR.
+I can also ask for a single step in my own words. These standalone skills
+stop after that step unless I ask for a commit or PR.
 
 | Skill | When I use it |
 | --- | --- |
-| [`/diagnose`](skills/diagnose/SKILL.md) | I want to reproduce a bug, trace its cause, and verify a fix locally. |
-| [`/shape-first`](skills/shape-first/SKILL.md) | I want to compare two API or data designs by sketching their types. |
-| [`/prototype`](skills/prototype/SKILL.md) | I want to try two or three designs before choosing one. |
-| [`/statechart`](skills/statechart/SKILL.md) | I want to see which states a flow can reach and check what happens when events race. |
+| [`diagnose-locally`](skills/diagnose-locally/SKILL.md) | I want to reproduce a bug, trace its cause, and verify a fix locally. |
+| [`design-apis-and-types`](skills/design-apis-and-types/SKILL.md) | I want to compare two API or data designs by sketching their types. |
+| [`prototype`](skills/prototype/SKILL.md) | I want to try two or three designs before choosing one. |
+| [`statechart`](skills/statechart/SKILL.md) | I want to see which states a flow can reach and check what happens when events race. |
 
 ### Review and deliver
 
-I ask for extra reviews explicitly. The exception is `/ship`, which includes
-a review before opening the PR.
+I ask for extra reviews explicitly. Asking the agent to ship a change includes
+a review before opening the PR. A request to open or watch a PR alone
+leaves the merge to me.
 
 | Skill | What it does |
 | --- | --- |
-| [`review-loop`](skills/review-loop/SKILL.md) | Say “review loop” to have a model from another provider review the change and recheck fixes. |
-| [`council`](skills/council/SKILL.md) | Say “council” for independent reviews and scores from multiple providers. |
-| [`/interrogate`](skills/interrogate/SKILL.md) | Have reviewers try to break the change in separate worktrees and report only failures they can demonstrate. |
+| [`review-loop`](skills/review-loop/SKILL.md) | Have a model from another provider review the change and recheck fixes. |
+| [`council`](skills/council/SKILL.md) | Get independent reviews and scores from multiple providers. |
+| [`adversarial-review`](skills/adversarial-review/SKILL.md) | Have reviewers try to break the change in separate worktrees and report only failures they can demonstrate. |
 | [`babysit-pr`](skills/babysit-pr/SKILL.md) | Ask the agent to watch a PR and handle failing checks or review feedback. |
 | [`leaving-pr-comments`](skills/leaving-pr-comments/SKILL.md) | Guide how the agent writes GitHub comments on my behalf. |
-| [`/ship`](skills/ship/SKILL.md) | Build, verify, review, and watch the PR. Merge low- or medium-risk changes once checks and reviews pass. Stop for high risk or a design choice based on taste alone. |
-| [`/factory-init`](skills/factory-init/SKILL.md) | Add a PR template and CI check for skills used, checks run, risk, and gaps in verification. |
+| [`ship`](skills/ship/SKILL.md) | Build, verify, review, and watch the PR. Merge low- or medium-risk changes when authorized and checks and reviews pass. Stop for high risk or a design choice based on taste alone. |
+| [`setup-pr-template-and-ci`](skills/setup-pr-template-and-ci/SKILL.md) | Add a PR template and CI check for skills used, checks run, risk, and gaps in verification. |
 
 ### Understand the work
 
@@ -125,7 +150,7 @@ a review before opening the PR.
 ## Setup for specific skills
 
 - **Pull requests** use an authenticated [GitHub CLI](https://cli.github.com).
-  For the full PR workflow, install `factory`, `prove-it`, `file-pr`,
+  For the full PR workflow, install `fix-bugs-or-build-features`, `prove-it`, `file-pr`,
   `babysit-pr`, and `leaving-pr-comments` together. For `ship`, add
   `review-loop` (or `council`) and `recap`.
 - **Statecharts** use Node 22.18+, Bun, or Deno. The first run needs network
@@ -133,7 +158,7 @@ a review before opening the PR.
 - **HTML articles** use Bun to run the scripts in `to-html`.
 - **Review and PR automation** currently use tools from
   [T3 Code](https://github.com/pingdotgg/t3code). `review-loop`, `council`,
-  and `interrogate` use `delegate_task` to start reviewers. `babysit-pr` and
+  and `adversarial-review` use `delegate_task` to start reviewers. `babysit-pr` and
   `ship` use `watch_pull_request` to follow checks and reviews. If your
   agent lacks these tools, those steps need adaptation.
 
@@ -145,17 +170,17 @@ a review before opening the PR.
 | --- | --- | --- |
 | [tstack](https://github.com/t3dotgg/tstack) · `1a1d7b0` (2026-12-05) | `file-pr`, `babysit-pr`, `leaving-pr-comments` | `file-pr` fills the repository’s PR template with the `prove-it` report. `babysit-pr` uses T3 Code’s `watch_pull_request`. I removed the separate wait script and its Greptile rules. |
 | [tstack](https://github.com/t3dotgg/tstack) · `1a1d7b0` | `sol-loop` → `review-loop`, `council` | I renamed the loop because the reviewer can be any model from a different provider. Council can run with two providers and asks for help after three rounds without progress. |
-| [pstack](https://github.com/cursor/plugins/tree/main/pstack) · `4d5593e` | `interrogate` | T3 Code starts each reviewer in a separate worktree through `delegate_task`, replacing pstack’s `arena` phases. |
-| [pstack](https://github.com/cursor/plugins/tree/main/pstack) · `4d5593e` | `statechart` and the `poteto-mode` prototype playbook | I switched statechart checks from Java to TLC on tla-ts, removed the Lean 4 mode, and folded pstack’s “experience first” principle into prototyping. Both steps run inside `factory` or on their own. |
+| [pstack](https://github.com/cursor/plugins/tree/main/pstack) · `4d5593e` | `interrogate` → `adversarial-review` | T3 Code starts each reviewer in a separate worktree through `delegate_task`, replacing pstack’s `arena` phases. |
+| [pstack](https://github.com/cursor/plugins/tree/main/pstack) · `4d5593e` | `statechart` and the `poteto-mode` prototype playbook | I switched statechart checks from Java to TLC on tla-ts, removed the Lean 4 mode, and folded pstack’s “experience first” principle into prototyping. Both steps run inside `fix-bugs-or-build-features` or on their own. |
 
 I simplified `review-loop`, `council`, and `ship` around the delegation and
 PR tools I use. You can choose reviewers in your own agent instructions.
-I also updated the descriptions of `review-loop`, `council`, and
-`leaving-pr-comments` to explain what each does and when to use it.
+The names describe the tasks so clients can select skills even when they
+list only names. English and Traditional Chinese requests are tested separately.
 
 ### Ideas I combined or rewrote
 
-- **`factory`, `prove-it`, `ship`, and [`write-skill`](skills/write-skill/SKILL.md)**
+- **`fix-bugs-or-build-features`, `prove-it`, `ship`, and [`write-skill`](skills/write-skill/SKILL.md)**
   are my implementations of ideas from all three projects. I used pstack’s
   approach of keeping playbooks in one place and loading individual steps
   from files. I drew on `diagnosing-bugs` and `writing-for-agents` from
@@ -175,7 +200,7 @@ I also updated the descriptions of `review-loop`, `council`, and
 - Read [`write-skill`](skills/write-skill/SKILL.md) for the conventions.
   Each skill lives in `skills/<name>/SKILL.md`. Scripts such as those in
   `to-html` resolve paths relative to the skill’s own folder.
-- Edit shared steps in [`skills/factory/stations/`](skills/factory/stations/).
+- Edit shared steps in [`skills/fix-bugs-or-build-features/stations/`](skills/fix-bugs-or-build-features/stations/).
   Run `python3 scripts/sync-stations.py` to regenerate the four standalone
   skills or add `--check` to detect stale copies.
 - Use [estack Studio](tools/estack-studio/README.md) to trace how skills

@@ -6,10 +6,10 @@ import { createLimitStore, translationLimit } from "../plugin/translation-limit.
 import { handleTranslation, translate } from "../plugin/translate.mjs";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const lines = readFileSync(new URL("../../../skills/factory/SKILL.md", import.meta.url), "utf8").split("\n");
+const lines = readFileSync(new URL("../../../skills/fix-bugs-or-build-features/SKILL.md", import.meta.url), "utf8").split("\n");
 const line = lines.findIndex(s => s.includes("Merge only when the user asked.")) + 1;
 assert.ok(line > 0);
-const input = { doc: "factory", start: line, end: line, language: "zh-TW" };
+const input = { doc: "fix-bugs-or-build-features", start: line, end: line, language: "zh-TW" };
 
 test("missing key, unknown language or unpublished passage never calls the provider", async () => {
   let calls = 0;

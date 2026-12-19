@@ -1,13 +1,13 @@
 ---
 name: prototype
-description: Build 2-3 throwaway prototypes outside the repository so the user can compare designs, on its own, outside the factory route. Use only when the user asks for a prototype by name, such as "prototype this" or /prototype.
+description: Compare throwaway prototypes only. For redesign through implementation, start with fix-bugs-or-build-features.
 ---
 
-<!-- Generated from skills/factory/stations/prototype.md by scripts/sync-stations.py. Edit the station, then run the script. -->
+<!-- Generated from skills/fix-bugs-or-build-features/stations/prototype.md by scripts/sync-stations.py. Edit the station, then run the script. -->
 
 # Prototype
 
-The user asked for this skill by name, so it runs on its own, outside the `factory` route: do not call `factory`. The project's own instructions (AGENTS.md, CLAUDE.md, CONTRIBUTING, a testing or PR policy, CI) outrank this file. When the work changes code, prove it with the `prove-it` skill when it is installed, and commit, push, or open a PR only when the user asks.
+Run this step alone. Follow project rules and verify code changes with `prove-it` when available. Commit, push or open a PR only on request.
 
 **You own the design decision, not the code. The prototype is a throwaway instrument. The real build follows the decision.**
 

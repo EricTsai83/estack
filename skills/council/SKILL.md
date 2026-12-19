@@ -1,9 +1,11 @@
 ---
 name: council
-description: Get a change or design reviewed by models from three providers, in rounds. Use when the user says "council".
+description: Get independent reviews and scores from multiple models on request.
 ---
 
 # Council
+
+Start only when the user requests independent reviews from multiple models or an authorized workflow calls for them.
 
 Before an audit, address outstanding PR comments, fix known issues, and run
 relevant checks. Give council the updated implementation; do not defer known

@@ -11,10 +11,10 @@
     "id": 7,
     "sev": "low",
     "status": "open",
-    "title": { "zh": "factory 的報告沒有長度預算", "en": "factory's report has no length budget" },
+    "title": { "zh": "fix-bugs-or-build-features 的報告沒有長度預算", "en": "fix-bugs-or-build-features's report has no length budget" },
     "body": { "zh": "Report 要求每一步都說明決定和理由，加上 prove-it 報告，常常很長。給一個長度預算，或規定先講結論。", "en": "Report asks for every decision and its reason at each step; with the prove-it report on top, it often runs long. Give it a length budget, or require the conclusion first." },
     "anchors": [
-      { "doc": "factory", "quote": "Follow the playbook's Reply. Name the playbook you ran." }
+      { "doc": "fix-bugs-or-build-features", "quote": "Follow the playbook's Reply. Name the playbook you ran." }
     ]
   },
   {
@@ -30,10 +30,10 @@
     "sev": "mid",
     "status": "open",
     "title": { "zh": "五個 skill 寫死 T3 的工具名稱", "en": "Five skills hard-code T3 tool names" },
-    "body": { "zh": "babysit-pr、ship 用 watch_pull_request；review-loop、council、interrogate 用 delegate_task 和 orchestrator_capabilities。既然決定不管 ADE，要改成描述能力（「等 PR 有變化時被叫醒」），工具不存在時要有退路。ship 特別依賴被叫醒，需要決定沒有這能力時怎麼辦。", "en": "babysit-pr and ship use watch_pull_request; review-loop, council and interrogate use delegate_task and orchestrator_capabilities. Since the decision is not to depend on the ADE, describe the capability instead (\"be woken when the PR changes\") with a fallback when the tool is missing. ship relies on being woken most, so decide what it does without that." },
+    "body": { "zh": "babysit-pr、ship 用 watch_pull_request；review-loop、council、adversarial-review 用 delegate_task 和 orchestrator_capabilities。既然決定不管 ADE，要改成描述能力（「等 PR 有變化時被叫醒」），工具不存在時要有退路。ship 特別依賴被叫醒，需要決定沒有這能力時怎麼辦。", "en": "babysit-pr and ship use watch_pull_request; review-loop, council and adversarial-review use delegate_task and orchestrator_capabilities. Since the decision is not to depend on the ADE, describe the capability instead (\"be woken when the PR changes\") with a fallback when the tool is missing. ship relies on being woken most, so decide what it does without that." },
     "anchors": [
       { "doc": "babysit-pr", "quote": "watches a PR, with watch_pull_request" },
-      { "doc": "ship", "quote": "watch_pull_request watch is armed on this PR" },
+      { "doc": "ship", "quote": "leave watch_pull_request armed" },
       { "doc": "review-loop", "quote": "In T3, call orchestrator_capabilities" }
     ]
   }

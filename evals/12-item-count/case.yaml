@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: 12-item-count
-description: "A small visible feature with one clear reading: factory restates the goal, then builds and proves it without waiting for a yes."
-tags: [fire, factory, feature]
+description: "A small visible feature with one clear reading: fix-bugs-or-build-features restates the goal, then builds and proves it without waiting for a yes."
+tags: [fire, fix-bugs-or-build-features, feature]
 context:
   scaffold_script: scaffold.sh

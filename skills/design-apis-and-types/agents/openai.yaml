@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design APIs and Types"
+  short_description: "Sketch two shapes as types and pick one"
+  default_prompt: "Use $design-apis-and-types on this."

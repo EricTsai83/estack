@@ -8,7 +8,7 @@ and its criteria to Astra, and replaces the built-in verdicts. Nothing is rerun.
     evals/judge.py evals/results/run.json   # writes evals/results/run.astra.json
     evals/judge.py evals/results/run.json --effort high
 
-Exits 1 when a run fails a scored grader, 2 when a reply could not be graded.
+Exits 1 for a failed outcome or missing required skill, 2 for incomplete grading.
 """
 import argparse
 import json
@@ -19,7 +19,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 MODEL = "gpt-6.3-astra"
-INDICATORS = ("trigger-", "read-")  # they show routing and never count in the score
+INDICATORS = ("trigger-", "read-")  # Keep the outcome score comparable across arms.
 
 PROMPT = """You grade one reply from a coding agent. Judge only the text given here. Do not run commands or open files.
 
@@ -117,6 +117,19 @@ def main():
     args = ap.parse_args()
 
     data = json.loads(args.result.read_text())
+    if data.get("partial") or not data["cases"] or any(
+        not case["arms"].get("with") for case in data["cases"]
+    ):
+        print("Incomplete evaluation. Expected a with-skills run for every case.", file=sys.stderr)
+        return 2
+    for case in data["cases"]:
+        triggers = {g["name"] for g in case["graders"] if g["name"].startswith("trigger-")}
+        for run in case["arms"]["with"]:
+            missing = triggers.difference(g["name"] for g in run["graders"])
+            if missing:
+                print(f"{case['name']}: missing grader results for {sorted(missing)}", file=sys.stderr)
+                return 2
+
     jobs = []
     for case in data["cases"]:
         llm = {g["name"]: g["config"]["criteria"] for g in case["graders"] if g["type"] == "llm"}
@@ -134,8 +147,11 @@ def main():
                 scored = [g for g in run["graders"] if not g["name"].startswith(INDICATORS)]
                 total = sum(g["weight"] for g in scored)
                 run["score"] = sum(g["weight"] for g in scored if g["passed"]) / total if total else 0
-                run["passed"] = bool(scored) and all(g["passed"] for g in scored) and not run["error"]
-                bad += [(i, g) for g in scored if not g["passed"]]
+                required = scored.copy()
+                if arm == "with":
+                    required.extend(g for g in run["graders"] if g["name"].startswith("trigger-"))
+                run["passed"] = bool(scored) and all(g["passed"] for g in required) and not run["error"]
+                bad += [(i, g) for g in required if not g["passed"]]
             passed = sum(r["passed"] for r in runs)
             failed |= arm == "with" and passed < len(runs)
             print(f"{case['name']} [{arm}] {passed}/{len(runs)}")

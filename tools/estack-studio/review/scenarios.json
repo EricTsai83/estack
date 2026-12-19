@@ -2,7 +2,7 @@
   "lanes": [
     { "zh": "你", "en": "You" },
     { "zh": "入口 skill", "en": "Entry skill" },
-    "factory",
+    "fix-bugs-or-build-features",
     "station",
     { "zh": "出口 skill", "en": "Exit skill" }
   ],
@@ -10,7 +10,7 @@
     {
       "id": "A",
       "label": { "zh": "A · 修一個 bug", "en": "A · Fix a bug" },
-      "intro": { "zh": "你說「折扣碼套用兩次會扣兩次錢，幫我修」。沒有點名任何 skill，所以 factory 自己觸發。", "en": "You say \"applying a discount code twice charges twice, fix it\". You name no skill, so factory triggers on its own." },
+      "intro": { "zh": "你說「折扣碼套用兩次會扣兩次錢，幫我修」。沒有點名任何 skill，所以 fix-bugs-or-build-features 自己觸發。", "en": "You say \"applying a discount code twice charges twice, fix it\". You name no skill, so fix-bugs-or-build-features triggers on its own." },
       "rows": [
         {
           "lane": 0,
@@ -18,23 +18,23 @@
         },
         {
           "lane": 2,
-          "who": "factory",
+          "who": "fix-bugs-or-build-features",
           "text": { "zh": "判斷是 Bug fix playbook", "en": "Picks the Bug fix playbook" },
-          "doc": "factory",
+          "doc": "fix-bugs-or-build-features",
           "quote": "Restate the user's goal and the smallest change that meets it"
         },
         {
           "lane": 3,
-          "who": "diagnose",
+          "who": "diagnose-locally",
           "text": { "zh": "先做出會紅的重現迴圈，找到根因再修", "en": "Builds a failing (red) repro loop first, finds the root cause, then fixes" },
-          "doc": "station:diagnose",
+          "doc": "station:diagnose-locally",
           "quote": "Get a red loop"
         },
         {
           "lane": 2,
-          "who": "factory",
+          "who": "fix-bugs-or-build-features",
           "text": { "zh": "修好，迴圈轉綠", "en": "Fixed; the loop turns green" },
-          "doc": "factory",
+          "doc": "fix-bugs-or-build-features",
           "quote": "then close the loop"
         },
         {
@@ -46,9 +46,9 @@
         },
         {
           "lane": 2,
-          "who": "factory · Deliver",
+          "who": "fix-bugs-or-build-features · Deliver",
           "text": { "zh": "條件成立：改了 repo、prove-it 通過", "en": "Conditions met: the repo changed and prove-it passed" },
-          "doc": "factory",
+          "doc": "fix-bugs-or-build-features",
           "quote": "4. Deliver"
         },
         {
@@ -62,7 +62,7 @@
           "lane": 4,
           "who": { "zh": "babysit-pr（你要求時才跑）", "en": "babysit-pr (only when you ask)" },
           "text": { "zh": "只有你說要盯 PR 或 merge 才會接手；開 PR 不會自動開始", "en": "Takes over only if you ask to watch or merge the PR; opening a PR does not start it" },
-          "doc": "factory",
+          "doc": "fix-bugs-or-build-features",
           "quote": "Opening a PR does not start a babysit."
         },
         {
@@ -74,7 +74,7 @@
     {
       "id": "B",
       "label": { "zh": "B · 新功能（你在場）", "en": "B · New feature (you are here)" },
-      "intro": { "zh": "你要一個「儲存購物車」的功能。目標清楚，所以 factory 直接往下做；會改到儲存的資料，所以在資料形狀那一步停下來等你。", "en": "You ask for a \"save cart\" feature. The goal is clear, so factory goes ahead; it changes stored data, so it stops for you at the data shape." },
+      "intro": { "zh": "你要一個「儲存購物車」的功能。目標清楚，所以 fix-bugs-or-build-features 直接往下做；會改到儲存的資料，所以在資料形狀那一步停下來等你。", "en": "You ask for a \"save cart\" feature. The goal is clear, so fix-bugs-or-build-features goes ahead; it changes stored data, so it stops for you at the data shape." },
       "rows": [
         {
           "lane": 0,
@@ -82,16 +82,16 @@
         },
         {
           "lane": 2,
-          "who": "factory",
+          "who": "fix-bugs-or-build-features",
           "text": { "zh": "Feature playbook：複述目標，不等回覆就繼續", "en": "Feature playbook: restates the goal and continues without waiting" },
-          "doc": "factory",
+          "doc": "fix-bugs-or-build-features",
           "quote": "Otherwise send the restatement and continue without waiting."
         },
         {
           "lane": 3,
-          "who": "shape-first",
+          "who": "design-apis-and-types",
           "text": { "zh": "畫出兩種資料形狀，挑一個", "en": "Sketches two data shapes to choose from" },
-          "doc": "station:shape-first",
+          "doc": "station:design-apis-and-types",
           "quote": "Sketch two shapes"
         },
         {
@@ -100,9 +100,9 @@
         },
         {
           "lane": 2,
-          "who": "factory",
+          "who": "fix-bugs-or-build-features",
           "text": { "zh": "照選定的形狀實作", "en": "Builds it in the chosen shape" },
-          "doc": "factory",
+          "doc": "fix-bugs-or-build-features",
           "quote": "2. Build"
         },
         {
@@ -128,7 +128,7 @@
     {
       "id": "C",
       "label": { "zh": "C · ship（你不在）", "en": "C · ship (you are away)" },
-      "intro": { "zh": "你說 ship 後就離開。ship 事先授權 factory 替你確認目標、挑 prototype；資料形狀、公開 API、wire format 仍然要等你。", "en": "You say ship and leave. ship authorizes factory in advance to confirm the goal and pick a prototype for you; data shapes, public APIs and wire formats still wait for you." },
+      "intro": { "zh": "你說 ship 後就離開。ship 事先授權 fix-bugs-or-build-features 替你確認目標、挑 prototype；資料形狀、公開 API、wire format 仍然要等你。", "en": "You say ship and leave. ship authorizes fix-bugs-or-build-features in advance to confirm the goal and pick a prototype for you; data shapes, public APIs and wire formats still wait for you." },
       "rows": [
         {
           "lane": 0,
@@ -143,10 +143,10 @@
         },
         {
           "lane": 2,
-          "who": "factory",
+          "who": "fix-bugs-or-build-features",
           "text": { "zh": "Feature playbook；本來要等你的決定，照 ship 的授權自己做", "en": "Feature playbook; makes the decisions that would wait for you, as ship authorized" },
-          "doc": "factory",
-          "quote": "Follow its grant"
+          "doc": "fix-bugs-or-build-features",
+          "quote": "Wait for the user's choice"
         },
         {
           "lane": 3,
@@ -157,10 +157,10 @@
         },
         {
           "lane": 2,
-          "who": "factory",
+          "who": "fix-bugs-or-build-features",
           "text": { "zh": "跑到 Prove 為止，不進 Deliver", "en": "Runs up to Prove, does not enter Deliver" },
-          "doc": "factory",
-          "quote": "stops this playbook after Prove"
+          "doc": "fix-bugs-or-build-features",
+          "quote": "return the proof to it for review and delivery"
         },
         {
           "lane": 4,
@@ -174,21 +174,21 @@
           "who": "ship",
           "text": { "zh": "檢查證明涵蓋整個 diff", "en": "Checks that the proof covers the whole diff" },
           "doc": "ship",
-          "quote": "Check the proof."
+          "quote": "Check coverage"
         },
         {
           "lane": 1,
           "who": "ship → review-loop",
           "text": { "zh": "請其他模型 review", "en": "Asks other models to review" },
           "doc": "ship",
-          "quote": "Get a review"
+          "quote": "Review with review-loop"
         },
         {
           "lane": 4,
           "who": "file-pr",
           "text": { "zh": "開 PR，加上 Risk 行", "en": "Opens a PR with a Risk line" },
           "doc": "ship",
-          "quote": "File the PR"
+          "quote": "Open the PR"
         },
         {
           "lane": 4,
@@ -203,7 +203,7 @@
           "who": "ship",
           "text": { "zh": "改版的版本是靠喜好挑的，所以不 merge：PR 停在可以 merge 的狀態，問你要哪一版", "en": "Taste alone picked this redesign, so it does not merge: the PR stops ready and asks you which version" },
           "doc": "ship",
-          "quote": "or only taste picked the prototype variant, stop with the PR ready and ask"
+          "quote": "For high risk or a taste-only decision"
         },
         {
           "lane": 0,
@@ -236,7 +236,7 @@
     {
       "id": "E",
       "label": { "zh": "E · 實驗", "en": "E · Experiment" },
-      "intro": { "zh": "你問「改用整數分計價會不會比較好？」。factory 不確定你要改還是要答案，選 Experiment。", "en": "You ask \"would pricing in integer cents be better?\". factory cannot tell whether you want a change or an answer, so it picks Experiment." },
+      "intro": { "zh": "你問「改用整數分計價會不會比較好？」。fix-bugs-or-build-features 不確定你要改還是要答案，選 Experiment。", "en": "You ask \"would pricing in integer cents be better?\". fix-bugs-or-build-features cannot tell whether you want a change or an answer, so it picks Experiment." },
       "rows": [
         {
           "lane": 0,
@@ -244,16 +244,16 @@
         },
         {
           "lane": 2,
-          "who": "factory",
+          "who": "fix-bugs-or-build-features",
           "text": { "zh": "Experiment playbook：丟棄式嘗試，不 commit", "en": "Experiment playbook: a throwaway try, no commit" },
-          "doc": "factory",
+          "doc": "fix-bugs-or-build-features",
           "quote": "Pin the question"
         },
         {
           "lane": 2,
-          "who": "factory",
+          "who": "fix-bugs-or-build-features",
           "text": { "zh": "回報證據和建議；值得改就問你要不要走 Feature", "en": "Reports evidence and a recommendation; if worth it, asks whether to go Feature" },
-          "doc": "factory",
+          "doc": "fix-bugs-or-build-features",
           "quote": "When the findings point to a change worth making"
         },
         {
@@ -264,24 +264,24 @@
     },
     {
       "id": "F",
-      "label": { "zh": "F · 點名 diagnose", "en": "F · Ask for diagnose by name" },
-      "intro": { "zh": "你直接說「用 diagnose 查一下」。你選了不走 factory，所以 prove-it 不會把變更導回 Deliver。", "en": "You say \"use diagnose to look into it\". You chose not to go through factory, so prove-it does not route the change back to Deliver." },
+      "label": { "zh": "F · 只在本機診斷", "en": "F · Ask for a local diagnosis" },
+      "intro": { "zh": "你只要在本機找出原因並修好，驗證後就停下來。", "en": "You ask for a local diagnosis and fix. Work stops after verification." },
       "rows": [
         {
           "lane": 0,
-          "text": { "zh": "「用 diagnose 查為什麼折扣碼不見」", "en": "\"Use diagnose to find why the discount code disappears\"" }
+          "text": { "zh": "「幫我診斷折扣碼為什麼不見，在本機修好就好」", "en": "\"Diagnose why the discount disappears and keep the fix local\"" }
         },
         {
           "lane": 3,
-          "who": { "zh": "diagnose（獨立 skill）", "en": "diagnose (standalone skill)" },
+          "who": { "zh": "diagnose-locally（獨立 skill）", "en": "diagnose-locally (standalone skill)" },
           "text": { "zh": "重現、找根因、修", "en": "Reproduces, finds the root cause, fixes" },
-          "doc": "diagnose",
+          "doc": "diagnose-locally",
           "quote": "Get a red loop"
         },
         {
           "lane": 4,
           "who": "prove-it",
-          "text": { "zh": "說完成前先證明；你選了 factory 以外的路，所以不交付", "en": "Proves before saying done; you chose a path outside factory, so it does not deliver" },
+          "text": { "zh": "說完成前先證明；你選了 fix-bugs-or-build-features 以外的路，所以不交付", "en": "Proves before saying done; you chose a path outside fix-bugs-or-build-features, so it does not deliver" },
           "doc": "prove-it",
           "quote": "Skip this when the user chose to work outside"
         },

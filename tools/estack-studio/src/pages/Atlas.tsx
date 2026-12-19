@@ -21,7 +21,7 @@ import type { DocEntry, Handoff } from "../types.ts";
 import { SkillIcon } from "./Navigation.tsx";
 
 const tones: Record<string, string> = {
-  factory: "blue",
+  "fix-bugs-or-build-features": "blue",
   "prove-it": "green",
   "review-loop": "purple",
   council: "rose",
@@ -30,10 +30,10 @@ const tones: Record<string, string> = {
   recap: "mint",
   ship: "orange",
   explain: "purple",
-  interrogate: "rose",
-  "factory-init": "mint",
+  "adversarial-review": "rose",
+  "setup-pr-template-and-ci": "mint",
   "leaving-pr-comments": "purple",
-  diagnose: "rose",
+  "diagnose-locally": "rose",
   prototype: "gold",
   statechart: "sky",
 };
