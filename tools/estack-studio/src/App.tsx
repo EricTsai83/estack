@@ -486,7 +486,7 @@ export function App() {
     } else {
       // The closed draft's text box takes focus with it; land on the notes tab instead of the page.
       requestAnimationFrame(() => {
-        if (document.activeElement === document.body) document.querySelector<HTMLElement>(".panel [role=tab][aria-selected=true]")?.focus();
+        if (document.activeElement === document.body) document.querySelector<HTMLElement>(".panel [role=tab][aria-selected=true], .panel .notes-heading")?.focus();
       });
     }
   };
@@ -531,7 +531,7 @@ export function App() {
             onClick={(e) => {
               e.preventDefault();
               setSheetOpen(true);
-              requestAnimationFrame(() => document.querySelector<HTMLElement>(".panel [role=tab][aria-selected=true]")?.focus());
+              requestAnimationFrame(() => document.querySelector<HTMLElement>(".panel [role=tab][aria-selected=true], .panel .notes-heading")?.focus());
             }}
           >
             Skip to notes

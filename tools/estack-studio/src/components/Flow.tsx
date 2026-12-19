@@ -37,12 +37,13 @@ export function Flow({ onIssue }: { onIssue: (id: number) => void }) {
         <span>{text(r.text)}</span>
       </>
     );
-    const issue = r.issue && (
+    const review = studio.snap.issues?.find((i) => i.id === r.issue);
+    const issue = review && (
       <button
-        className={`ipill ${studio.snap.issues.find((i) => i.id === r.issue)?.sev ?? "low"}`}
-        title={text(studio.snap.issues.find((i) => i.id === r.issue)?.title)}
-        aria-label={`Review #${r.issue}: ${text(studio.snap.issues.find((i) => i.id === r.issue)?.title)}`}
-        onClick={() => onIssue(r.issue!)}
+        className={`ipill ${review.sev ?? "low"}`}
+        title={text(review.title)}
+        aria-label={`Review #${r.issue}: ${text(review.title)}`}
+        onClick={() => onIssue(review.id)}
       >
         #{r.issue}
       </button>

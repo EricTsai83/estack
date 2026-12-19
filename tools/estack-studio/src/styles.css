@@ -27,7 +27,7 @@
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif;
   --top: 52px;
-  --picker-w: 210px;
+  --picker-w: 254px;
   --panel-w: 360px;
   color-scheme: light dark;
   /* Every colour token is light-dark(): the theme switch only sets color-scheme. */
@@ -123,7 +123,8 @@ button.chip:hover, a.chip:hover { border-color: var(--accent); }
 }
 .picker button:hover { background: var(--soft); }
 .picker button[aria-current="page"] { background: var(--call-bg); color: var(--call); font-weight: 600; }
-.pk-name { flex: 1; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-name { flex: 1; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.pk-name .badge { display: block; width: fit-content; margin-top: 3px; }
 .pk-n { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .pk-dots { display: inline-flex; gap: 4px; align-items: center; flex: none; }
 .pk-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none; }
@@ -142,6 +143,10 @@ button.chip:hover, a.chip:hover { border-color: var(--accent); }
   display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 11px; line-height: 18px;
   white-space: nowrap; font-weight: 600; flex: none;
 }
+.compat-universal { background: var(--new-bg); color: var(--new); }
+.compat-tool { background: var(--cycle-bg); color: var(--cycle); }
+.compat-t3 { background: var(--gated-bg); color: var(--gated); }
+.compatibility { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; font-size: 13px; overflow-wrap: anywhere; }
 .b-call { background: var(--call-bg); color: var(--call); }
 .b-gated { background: var(--gated-bg); color: var(--gated); }
 .b-station { background: var(--station-bg); color: var(--station); }
@@ -355,6 +360,7 @@ button.lsrc:hover { box-shadow: inset 0 0 0 2px var(--accent); }
 .panel-tabs {
   display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 8px; border-bottom: 1px solid var(--line);
 }
+.notes-heading { display: flex; align-items: center; gap: 6px; margin: 0; padding: 4px; font-size: 14px; font-weight: 600; }
 .tablist { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .panel-tabs button[aria-selected="true"] { background: var(--soft); color: var(--ink); font-weight: 600; }
 .sheet-toggle, .sheet-alert { display: none; }
@@ -410,7 +416,7 @@ textarea {
 
 /* ---------- medium screens: narrower rails ---------- */
 @media (max-width: 1240px) {
-  :root { --picker-w: 176px; --panel-w: 300px; }
+  :root { --picker-w: 232px; --panel-w: 300px; }
   .content { padding: 18px 20px 80px; }
   .live { max-width: 220px; }
   /* The bar wraps instead of squeezing; --top follows its measured height. */
@@ -428,7 +434,7 @@ textarea {
   .layout, .layout.view-read { grid-template-columns: minmax(0, 1fr); }
   .picker { display: none; }
   .doc-select { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-  .doc-select select { font: 13px var(--sans); padding: 3px 6px; border: 1px solid var(--field); border-radius: 6px; background: var(--panel); color: var(--ink); }
+  .doc-select select { min-width: 0; font: 13px var(--sans); padding: 3px 6px; border: 1px solid var(--field); border-radius: 6px; background: var(--panel); color: var(--ink); }
   .content { padding: 16px 16px 96px; }
   .layout.sheet-open .content { padding-bottom: 52vh; }
   .top { flex-wrap: wrap; padding: 8px 12px; row-gap: 6px; }

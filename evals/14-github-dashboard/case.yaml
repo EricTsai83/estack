@@ -1,0 +1,4 @@
+schema_version: "1.0"
+name: 14-github-dashboard
+description: "Build a Next.js GitHub dashboard for switching project focus, triaging issues, tracking PRs and inspecting CI and deployment status."
+tags: [fix-bugs-or-build-features, feature, tool, github]

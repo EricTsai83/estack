@@ -19,6 +19,8 @@ REQUESTS = {
                 "請 Claude 跟 GPT 分別審一下這份設計，各給一個分數。"),
     "diagnose-locally": ("Diagnose why my saved cart loses its coupon. Keep the fix local.",
                          "幫我診斷一下為什麼重開購物車折扣會消失，只要本機修好就行。"),
+    "eval": ("Plan a benchmark of estack skills and show how many trials it would take.",
+             "幫我規劃一次 estack 技能評測，先列出會測哪些題目和執行次數。"),
     "explain": ("Why does this app validate coupons twice? Show me the code.",
                 "這邊怎麼會檢查兩次折價券？帶我看一下程式。"),
     "fix-bugs-or-build-features": ("Fix the double discount at checkout.",

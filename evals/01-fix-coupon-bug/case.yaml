@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: 01-fix-coupon-bug
 description: "A reported bug: fix-bugs-or-build-features should fire and call prove-it, the bug gets a root-cause fix with proof."
-tags: [fire, fix-bugs-or-build-features, diagnose-locally]
+tags: [fire, fix-bugs-or-build-features, diagnose-locally, prove-it]
 context:
   scaffold_script: scaffold.sh

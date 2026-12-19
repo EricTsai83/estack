@@ -1,0 +1,4 @@
+schema_version: "1.0"
+name: 15-profile-site
+description: "Design and build Eric Tsai’s portfolio with Vite from a fixed copy of his GitHub profile."
+tags: [fix-bugs-or-build-features, ui, portfolio]

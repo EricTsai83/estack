@@ -6,8 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "export": "tsc --noEmit && vite build && node scripts/export-static.ts",
-    "build:vercel": "npm run build -- --mode vercel && node scripts/export-static.ts --hosted",
+    "build:vercel": "npm run build -- --mode vercel --outDir dist-static",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

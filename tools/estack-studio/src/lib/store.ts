@@ -4,11 +4,10 @@ import type { Annotation, Snapshot } from "../types.ts";
 declare global {
   interface Window {
     __STUDIO_SNAPSHOT__?: Snapshot;
-    __STUDIO_TRANSLATION__?: boolean;
   }
 }
 
-/** A static export carries its snapshot inline and has no server to talk to. */
+/** The hosted reader embeds its snapshot. Only the local editor serves /api/snapshot. */
 export const isStatic = typeof window !== "undefined" && Boolean(window.__STUDIO_SNAPSHOT__);
 
 export function useSnapshot(baseRef: string) {
@@ -86,7 +85,7 @@ export type SaveState = "loading" | "idle" | "saving" | "saved" | "error" | "loa
 /** The notes as stored, and a version that changes whenever any tab writes them. */
 type Stored = { items: Annotation[]; version: string | null };
 
-/** A static export keeps notes in localStorage; its version is a hash of the stored text. */
+/** The hosted reader versions browser notes by hashing the stored text. */
 const textVersion = (text: string) => {
   let h = 0;
   for (let i = 0; i < text.length; i++) h = (Math.imul(h, 31) + text.charCodeAt(i)) | 0;

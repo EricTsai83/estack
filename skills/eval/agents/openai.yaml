@@ -1,0 +1,4 @@
+interface:
+  display_name: "Eval"
+  short_description: "Run estack evaluations and explain changes in results"
+  default_prompt: "Use $eval to evaluate factory-v1 and report regressions."

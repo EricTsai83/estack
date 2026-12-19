@@ -20,7 +20,13 @@ calls, select a line number to compare the conditions. Jump to the passage
 or open the linked skill. The Map and List controls switch how you browse
 the same connections. Press ⌘K, Ctrl+K, or / to find a skill or passage.
 On smaller screens, use Sections to jump to a heading or return to the map.
-Open Notes to review issues and compose a prompt alongside the source.
+Open Notes to compose a prompt alongside the source. Review issues and their
+scenario links are available only in local development.
+
+The picker and reader show each skill's core requirements. **Universal** uses
+the host's ordinary capabilities, **Tool required** needs an additional tool
+or service, and **T3 Code** relies on T3 Code orchestration. The reader lists
+the details. Station files inherit their calling context.
 
 ## Views
 
@@ -67,7 +73,7 @@ new phrasing is not picked up, extend the patterns there.
    on the focused passage; when a passage has several notes, each press opens
    the next one. On a generated station copy, a selection that mixes
    generator text with station text is refused before you comment.
-2. Or open Issues (`review/issues.json`) and add an issue as a note; an
+2. In local development, open Issues (`review/issues.json`) and add an issue as a note; an
    issue with no anchor becomes a note about the design as a whole.
 3. Press Generate prompt. The prompt lists each note with its file and line, the
    handoffs out of that text and into its section, the callers of each file
@@ -79,8 +85,8 @@ new phrasing is not picked up, extend the patterns there.
 5. When the agent edits a skill, the page updates. A note whose quote is gone
    shows Source changed; clear those once you have checked the result.
 
-Notes and saved prompts live in `.studio/`, which is not committed (in a
-static export, notes stay in that browser and the page does not update). The panel
+Notes and saved prompts live in `.studio/`, which is not committed (in the
+hosted reader, notes stay in that browser and the page does not update). The panel
 shows when a save fails, with a retry. Two open tabs do not overwrite each
 other: a save based on an older version merges the other tab's notes first. Deleted notes and a discarded draft can
 be restored for a few seconds (Undo, or <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Z</kbd>
@@ -92,31 +98,15 @@ the system setting until you choose a theme. The interface and generated
 prompt are always in English. Translation applies only to skill content
 and is available independently in the reader and preview.
 
-## Static export
-
-```sh
-npm run export [-- <base-ref>]   # dist-static/estack-studio.html
-```
-
-One self-contained HTML file with the current skills inlined, for reading
-without a server. Notes in that file are kept in the browser's local storage.
-The branch menu shows the commit it was read at, and a prompt made from it names
-that commit, so the agent checks each quote against its own checkout first. The
-prompt can be copied or downloaded as a `.md` file; there is no server to save
-it to. The Changes view and its marks are left out when nothing differs from
-the base. The snapshot holds no local paths, so it can be published.
-
-
 ## Hosted Studio on Vercel
 
 Import the repository with its **root directory set to the repository root**.
 The root `vercel.json` builds an English snapshot for the reader and packages
 `/api/translate` as a Node.js Function. Use Node.js 24 or later for the build.
-Hosted notes stay in the reader's browser, as in the static export.
+Hosted notes stay in the reader's browser.
 
 Enable Web Analytics in the Vercel project's **Analytics** tab before deploying.
-Only `npm run build:vercel` includes the analytics script loader. Local development
-and standalone HTML exports omit it.
+Only `npm run build:vercel` includes the analytics script loader. Local development omits it.
 
 For on-demand translations, add `GEMINI_API_KEY` in the Vercel project's
 **Settings → Environment Variables**, mark it Sensitive, and redeploy the
@@ -150,7 +140,7 @@ retains the limit in the current process.
 
 If the service stays unavailable, completed translations remain readable and
 the remaining passages stay in English. **Resume translation** picks up from
-the browser cache. The standalone HTML export keeps its English reader.
+the browser cache.
 
 Run the translation checks with `node --test tools/estack-studio/tests/*.test.mjs`
 from the repository root.

@@ -64,7 +64,8 @@ export interface Snapshot {
   groups: string[];
   docs: DocEntry[];
   evals: EvalCase[];
-  issues: Issue[];
+  /** Only the local editor includes review notes. */
+  issues?: Issue[];
   lanes: Text[];
   scenarios: Scenario[];
 }

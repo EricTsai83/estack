@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Eric Tsai — Full-stack Web Developer</title>
+    <meta name="description" content="I’m Eric Tsai, a full-stack web developer based in Taipei, Taiwan. Explore my web apps, AI tools, and blogs." />
+    <link rel="icon" href="/art/ghost.png" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body id="top">
+    <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
+      <symbol id="github" viewBox="0 0 16 16">
+        <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-1.08-2.7-1.08-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.82 1.23.82.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82A7.65 7.65 0 0 1 8 3.72c.68 0 1.36.09 2 .27 1.52-1.04 2.19-.82 2.19-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.74.54 1.5v2.32c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/>
+      </symbol>
+    </svg>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#top"><img src="/art/ghost.png" width="36" height="32" alt="" />Eric Tsai</a>
+        <nav aria-label="Main">
+          <a href="#projects">Projects</a>
+          <a href="https://ericts.com">Blog <i data-lucide="arrow-up-right"></i></a>
+          <a href="https://ericts-techblog.vercel.app">Tech Blog <i data-lucide="arrow-up-right"></i></a>
+        </nav>
+        <div class="theme" hidden>
+          <button aria-label="Dark mode" aria-pressed="false" title="Toggle color theme">
+            <i data-lucide="moon"></i><i data-lucide="sun"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <section class="hero" aria-labelledby="introduction">
+        <div>
+          <div class="location"><i data-lucide="map-pin"></i>Taipei, Taiwan <time></time></div>
+          <h1 id="introduction">Hi, I’m Eric Tsai<span>.</span></h1>
+          <p>I’m a full-stack web developer building<br class="wide" /> web apps and AI tools.</p>
+          <div class="actions">
+            <a class="button primary" href="#projects">View projects <i data-lucide="arrow-down"></i></a>
+            <a class="button" href="https://github.com/EricTsai83"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+          </div>
+        </div>
+        <img class="desktop" width="468" height="318" src="/art/desktop.png" alt="Pixel art of a smiling lavender computer next to a potted plant." />
+      </section>
+      <section id="projects" aria-labelledby="selected">
+        <div class="section-bar">
+          <h2 id="selected">Selected projects</h2>
+          <div class="view" role="group" aria-label="Project layout" hidden>
+            <button aria-label="Grid view" aria-pressed="true" data-layout="grid" title="Grid view"><i data-lucide="layout-grid"></i></button>
+            <button aria-label="List view" aria-pressed="false" data-layout="list" title="List view"><i data-lucide="list"></i></button>
+          </div>
+        </div>
+        <ul class="projects" role="list">
+          <li>
+            <div class="art coral"><img src="/art/recordstuff.png" alt="" /></div>
+            <div class="details">
+              <h3><a href="https://record.ericts.com">recordstuff <i data-lucide="arrow-up-right"></i></a></h3>
+              <p>Record your screen, audio, and camera, then edit and export to MP4. Everything stays on your device.</p>
+              <a href="https://github.com/EricTsai83/recordstuff" aria-label="Source code for recordstuff"><svg aria-hidden="true"><use href="#github"/></svg>Source code</a>
+            </div>
+          </li>
+          <li>
+            <div class="art butter"><img src="/art/drawstuff.png" alt="" /></div>
+            <div class="details">
+              <h3><a href="https://draw.ericts.com">drawstuff <i data-lucide="arrow-up-right"></i></a></h3>
+              <p>A cloud-synced whiteboard built on Excalidraw with end-to-end encrypted sharing and workspaces.</p>
+              <a href="https://github.com/EricTsai83/drawstuff" aria-label="Source code for drawstuff"><svg aria-hidden="true"><use href="#github"/></svg>Source code</a>
+            </div>
+          </li>
+          <li>
+            <div class="art lavender"><img src="/art/ericts-ui.png" alt="" /></div>
+            <div class="details">
+              <h3><a href="https://ui.ericts.com">ericts/ui <i data-lucide="arrow-up-right"></i></a></h3>
+              <p>A collection of animated UI components and hooks for adding motion to web interfaces.</p>
+              <a href="https://github.com/EricTsai83/ericts-ui" aria-label="Source code for ericts/ui"><svg aria-hidden="true"><use href="#github"/></svg>Source code</a>
+            </div>
+          </li>
+          <li>
+            <div class="art mint"><img src="/art/prompt-profile.png" alt="" /></div>
+            <div class="details">
+              <h3><a href="https://erictsai83.github.io/prompt-profile/demo/full/report.html" aria-label="prompt-profile demo report">prompt-profile <i data-lucide="arrow-up-right"></i></a></h3>
+              <p>Turn your past Claude Code and Codex prompts into a personal profile with local analysis.</p>
+              <a href="https://github.com/EricTsai83/prompt-profile" aria-label="Source code for prompt-profile"><svg aria-hidden="true"><use href="#github"/></svg>Source code</a>
+            </div>
+          </li>
+          <li>
+            <div class="art sky"><img src="/art/systify.png" alt="" /></div>
+            <div class="details">
+              <h3><a href="https://github.com/EricTsai83/systify">Systify <i data-lucide="arrow-up-right"></i></a></h3>
+              <p>An open-source tool that analyzes a repository to help you understand an unfamiliar codebase.</p>
+              <span><svg aria-hidden="true"><use href="#github"/></svg>View on GitHub</span>
+            </div>
+          </li>
+          <li>
+            <div class="art peach"><img src="/art/optstuff.png" alt="" /></div>
+            <div class="details">
+              <h3><a href="https://optstuff.vercel.app">OptStuff <i data-lucide="arrow-up-right"></i></a></h3>
+              <p>Optimize images in real time. Resize, convert formats, and adjust quality with URL parameters.</p>
+              <a href="https://github.com/EricTsai83/optstuff" aria-label="Source code for OptStuff"><svg aria-hidden="true"><use href="#github"/></svg>Source code</a>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a href="https://github.com/EricTsai83"><svg aria-hidden="true"><use href="#github"/></svg>EricTsai83</a>
+      <a href="#top">Back to top <i data-lucide="arrow-up"></i></a>
+    </footer>
+  </body>
+</html>
