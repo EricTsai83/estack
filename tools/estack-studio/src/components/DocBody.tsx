@@ -1,24 +1,21 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { Braces, PanelRightOpen } from "lucide-react";
+import { useMemo, type ReactNode } from "react";
 import type { useTranslation } from "./Translation.tsx";
 import { useStudio } from "../context.ts";
 import { sourceMap } from "../lib/generated.ts";
 import { kindLabel } from "../lib/handoffs.ts";
-import { tr } from "../lib/i18n.ts";
 import { inlineHtml, parseBlocks, plain, sectionRange, unitsOf } from "../lib/markdown.ts";
 import type { Handoff } from "../types.ts";
 
 interface Props {
   docKey: string;
   section?: string;
-  /** Documents already open above this one, outermost first. */
-  ancestors: string[];
+  onPreview: (handoff: Handoff) => void;
   top: boolean;
   translation?: Pick<ReturnType<typeof useTranslation>, "lookup" | "language">;
 }
 
-const MAX_DEPTH = 6;
-
-export function DocBody({ docKey, section, ancestors, top, translation }: Props) {
+export function DocBody({ docKey, section, onPreview, top, translation }: Props) {
   const studio = useStudio();
   const doc = studio.docs.get(docKey);
   const blocks = useMemo(() => (doc ? parseBlocks(doc.text) : []), [doc]);
@@ -34,7 +31,7 @@ export function DocBody({ docKey, section, ancestors, top, translation }: Props)
     if (!doc || doc.base == null || doc.base === doc.text) return null;
     return new Set(unitsOf(parseBlocks(doc.base)).map((u) => u.plain));
   }, [doc]);
-  if (!doc) return <div className="muted">{tr(`找不到 ${docKey}`, `${docKey} not found`)}</div>;
+  if (!doc) return <div className="muted">{`${docKey} not found`}</div>;
 
   const range = (section && sectionRange(blocks, section)) || [1, Number.MAX_SAFE_INTEGER];
   const handoffs = studio.handoffs.get(docKey) ?? [];
@@ -81,48 +78,142 @@ export function DocBody({ docKey, section, ancestors, top, translation }: Props)
       "data-drafting": studio.drafting?.doc === docKey && studio.drafting.start === start ? "" : undefined,
     };
   };
-  const boxes = (start: number, end: number) =>
-    handoffs.filter((h) => h.line >= start && h.line <= end).map((h, k) => <HandoffBox key={`${h.line}-${h.target}-${k}`} h={h} ancestors={ancestors} />);
+  const previewLink = (h: Handoff, token?: string) => {
+    const name = (studio.docs.get(h.target)?.title ?? h.target) + (h.section ? " § " + h.section : "");
+    return (
+      <button
+        key={`${h.line}-${h.target}-${h.section ?? ""}`}
+        type="button"
+        data-ui={token ? undefined : ""}
+        aria-haspopup="dialog"
+        className={`preview-link k-${h.kind}`}
+        title={`Preview ${name} · ${kindLabel(h.kind)}`}
+        aria-label={`Preview ${name}`}
+        onClick={() => onPreview(h)}
+      >
+        {token ?? name}
+        <PanelRightOpen size={13} />
+      </button>
+    );
+  };
 
   const passage = (english: string, start: number, column?: number) => {
     const translated = translation?.lookup(start, column);
-    return translated
-      ? <span data-ui="" lang={translation?.language} dir="auto" dangerouslySetInnerHTML={{ __html: inlineHtml(translated) }} />
-      : <span dangerouslySetInnerHTML={{ __html: inlineHtml(english) }} />;
+    const text = translated ?? english;
+    const attrs = translated ? { "data-ui": "", lang: translation?.language, dir: "auto" } : {};
+    const calls = column === undefined ? handoffs.filter((h) => h.line === start) : [];
+    if (!calls.length) return <span {...attrs} dangerouslySetInnerHTML={{ __html: inlineHtml(text) }} />;
+
+    // Use the original code token as the button so selecting the passage keeps its exact wording.
+    // Translations that omit the token still get a separate, non-quotable link.
+    const tokens = text.split("`");
+    const buttons = new Map<number, Handoff>();
+    const fallback: Handoff[] = [];
+    for (const h of calls) {
+      const title = studio.docs.get(h.target)?.title ?? h.target;
+      const index = tokens.findLastIndex(
+        (token, i) =>
+          i % 2 === 1 && (h.kind === "station" ? token === title + ".md" || token.endsWith("/" + title + ".md") : token === title),
+      );
+      if (index < 0 || buttons.has(index)) fallback.push(h);
+      else buttons.set(index, h);
+    }
+    return (
+      <span {...attrs}>
+        {tokens.map((token, i) => {
+          const h = buttons.get(i);
+          if (h) return previewLink(h, token);
+          if (i % 2)
+            return (
+              <code key={i} className={token.length <= 24 ? "nw" : undefined}>
+                {token}
+              </code>
+            );
+          return <span key={i} dangerouslySetInnerHTML={{ __html: inlineHtml(token) }} />;
+        })}
+        {fallback.map((h) => previewLink(h))}
+      </span>
+    );
   };
   const out: ReactNode[] = [];
-  for (const b of blocks) {
+  // Lead with the document title and its description. Passage anchors still use source lines.
+  const displayBlocks =
+    blocks[0]?.type === "front" && blocks[1]?.type === "h" ? [blocks[1], blocks[0], ...blocks.slice(2)] : blocks;
+  for (const b of displayBlocks) {
     if (b.end < range[0] || b.start > range[1]) continue;
     const key = `${docKey}-${b.type}-${b.start}`; // never reused across files
     switch (b.type) {
-      case "front":
+      case "front": {
+        const description = b.fields.find(([key]) => key === "description")?.[1];
+        if (description) {
+          out.push(
+            <div key={key} {...unitProps(b.start, b.end, b.fields.map(([k, v]) => k + ": " + v).join(" "))}>
+              <div className="atlas-intro">
+                <div className="front-field">{passage(description, b.start)}</div>
+                <details data-ui>
+                  <summary>
+                    <Braces size={14} />
+                    Properties
+                  </summary>
+                  {b.fields
+                    .filter(([k]) => k !== "description")
+                    .map(([k, v]) => (
+                      <div key={k}>
+                        <code>{k}</code> {v}
+                      </div>
+                    ))}
+                </details>
+              </div>
+            </div>,
+          );
+          break;
+        }
         out.push(
           <div key={key} {...unitProps(b.start, b.end, b.fields.map(([k, v]) => `${k}: ${v}`).join(" "))}>
             <div className="front">
-              <div className="front-note">{tr("frontmatter：description 一直都在 context 裡，決定這個 skill 什麼時候觸發", "frontmatter: the description is always in context and decides when this skill triggers")}</div>
+              <div className="front-note" title="The description stays in context and determines when this skill triggers.">
+                <span aria-hidden>{"{ }"}</span> Frontmatter
+              </div>
               {b.fields.map(([k, v]) => (
                 <div key={k} className="front-field">
-                  <span className="front-k">{k}:</span> {k === "description" ? passage(v, b.start) : <span dangerouslySetInnerHTML={{ __html: inlineHtml(v) }} />}
+                  <span className="front-k">{k}:</span>{" "}
+                  {k === "description" ? passage(v, b.start) : <span dangerouslySetInnerHTML={{ __html: inlineHtml(v) }} />}
                 </div>
               ))}
             </div>
           </div>,
         );
         break;
+      }
       case "h": {
-        const Tag = (`h${Math.min(b.level + 1, 5)}`) as "h2";
-        out.push(<Tag key={key} {...unitProps(b.start, b.end, b.text)}>{passage(b.text, b.start)}</Tag>);
+        const Tag = `h${Math.min(b.level + 1, 5)}` as "h2";
+        out.push(
+          <Tag key={key} {...unitProps(b.start, b.end, b.text)}>
+            {passage(b.text, b.start)}
+          </Tag>,
+        );
         break;
       }
       case "code":
-        out.push(<pre key={key} {...unitProps(b.start, b.end, b.text)}><code>{b.text}</code></pre>);
+        out.push(
+          <pre key={key} {...unitProps(b.start, b.end, b.text)}>
+            <code>{b.text}</code>
+          </pre>,
+        );
         break;
       case "quote":
-        out.push(<blockquote key={key} {...unitProps(b.start, b.end, b.text)}>{passage(b.text, b.start)}</blockquote>);
+        out.push(
+          <blockquote key={key} {...unitProps(b.start, b.end, b.text)}>
+            {passage(b.text, b.start)}
+          </blockquote>,
+        );
         break;
       case "p":
-        out.push(<p key={key} {...unitProps(b.start, b.end, b.text)}>{passage(b.text, b.start)}</p>);
-        out.push(...boxes(b.start, b.end));
+        out.push(
+          <p key={key} {...unitProps(b.start, b.end, b.text)}>
+            {passage(b.text, b.start)}
+          </p>,
+        );
         break;
       case "table":
         out.push(
@@ -138,7 +229,7 @@ export function DocBody({ docKey, section, ancestors, top, translation }: Props)
             </table>
           </div>,
         );
-        out.push(...boxes(b.start, b.end));
+        out.push(...handoffs.filter((h) => h.line >= b.start && h.line <= b.end).map((h) => previewLink(h)));
         break;
       case "list":
         out.push(
@@ -147,11 +238,12 @@ export function DocBody({ docKey, section, ancestors, top, translation }: Props)
               <div key={it.line}>
                 <div {...unitProps(it.line, it.endLine, it.text)} style={{ marginLeft: `${(it.indent / 2) * 1.2}em` }}>
                   <div className="li">
-                    <span className="bl" aria-hidden>{/\d/.test(it.mark) ? it.mark : "•"}</span>
+                    <span className="bl" aria-hidden>
+                      {/\d/.test(it.mark) ? it.mark : "•"}
+                    </span>
                     {passage(it.text, it.line)}
                   </div>
                 </div>
-                {boxes(it.line, it.endLine)}
               </div>
             ))}
           </div>,
@@ -159,68 +251,5 @@ export function DocBody({ docKey, section, ancestors, top, translation }: Props)
         break;
     }
   }
-  // The skills are written in English inside a Chinese page; screen readers switch voice here.
-  return <div className="md" lang="en">{out}</div>;
-}
-
-/** Boxes the reader opened, so leaving a document and coming back (or going back) keeps them open. */
-const openBoxes = new Set<string>();
-
-function HandoffBox({ h, ancestors }: { h: Handoff; ancestors: string[] }) {
-  const studio = useStudio();
-  const id = `${ancestors.join(">")}|${h.line}|${h.target}|${h.section ?? ""}`;
-  const [open, setOpenState] = useState(() => openBoxes.has(id));
-  const setOpen = (v: boolean) => {
-    if (v) openBoxes.add(id);
-    else openBoxes.delete(id);
-    setOpenState(v);
-  };
-  const target = studio.docs.get(h.target);
-  const name = (target?.title ?? h.target) + (h.section ? ` § ${h.section}` : "");
-  const cycle = ancestors.includes(h.target);
-  const cycleLine = cycle && target && h.section ? sectionRange(parseBlocks(target.text), h.section)?.[0] : undefined;
-  return (
-    <details className={`handoff k-${h.kind}`} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
-      {/* The sentence is printed just above the box, so the box names only the target. */}
-      <summary title={h.sentence}>
-        <span className="tw" aria-hidden>▸</span>
-        <span className={`badge b-${h.kind}`}>{kindLabel(h.kind)}</span>
-        <span className="nm">{name}</span>
-        {cycle && <span className="badge b-cycle">{tr("迴圈", "loop")}</span>}
-        <span className="muted small">{open ? tr("收起", "Collapse") : tr("就地展開", "Expand here")}</span>
-      </summary>
-      {open && (
-        <div className="nested">
-          {cycle ? (
-            <div className="cycle-note">
-              <b>{target?.title}</b>
-              {tr(" 已經在上層展開，這裡形成迴圈：", " is already expanded above; this is a loop: ")}
-              {[...ancestors, h.target].map((a) => studio.docs.get(a)?.title ?? a).join(" → ")}
-              {h.section ? tr(`（§ ${h.section}）`, ` (§ ${h.section})`) : ""}
-              {tr("。", ". ")}
-              <button className="link" onClick={() => studio.openDoc(h.target, cycleLine)}>
-                {tr("跳到", "Go to")}
-                {h.section ? ` § ${h.section}` : ` ${target?.title}`}
-              </button>
-            </div>
-          ) : ancestors.length >= MAX_DEPTH ? (
-            <div className="cycle-note">
-              {tr(`已經展開 ${MAX_DEPTH} 層。`, `Already ${MAX_DEPTH} levels deep. `)}
-              <button className="link" onClick={() => studio.openDoc(h.target)}>
-                {tr(`單獨打開 ${target?.title}`, `Open ${target?.title} on its own`)}
-              </button>
-            </div>
-          ) : (
-            <>
-              <div className="nested-head">
-                <span>{target?.path}{h.section ? tr(` · 只顯示 § ${h.section}`, ` · only § ${h.section}`) : ""}</span>
-                <button className="link" onClick={() => studio.openDoc(h.target)}>{tr("單獨打開", "Open on its own")}</button>
-              </div>
-              <DocBody docKey={h.target} section={h.section} ancestors={[...ancestors, h.target]} top={false} />
-            </>
-          )}
-        </div>
-      )}
-    </details>
-  );
+  return <div className="md">{out}</div>;
 }

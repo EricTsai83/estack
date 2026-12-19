@@ -1,4 +1,3 @@
-import { tr } from "./i18n.ts";
 import type { DocEntry, Handoff, HandoffKind } from "../types.ts";
 import { parseBlocks, unitsOf, plain } from "./markdown.ts";
 
@@ -122,7 +121,7 @@ export function diffHandoffs(before: Handoff[], now: Handoff[]): HandoffDelta {
 }
 
 export function kindLabel(kind: HandoffKind): string {
-  if (kind === "call") return tr("呼叫", "calls");
-  if (kind === "gated") return tr("點名才跑", "only when asked");
-  return tr("打開 station", "opens station");
+  if (kind === "call") return "calls";
+  if (kind === "gated") return "only when asked";
+  return "opens station";
 }

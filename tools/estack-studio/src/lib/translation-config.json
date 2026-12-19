@@ -3,19 +3,19 @@
   "maxBatchSize": 24,
   "maxBatchChars": 8000,
   "languages": {
-    "zh-TW": "繁體中文（台灣）",
-    "zh-CN": "简体中文",
-    "ja": "日本語",
-    "ko": "한국어",
-    "es": "Español",
-    "fr": "Français",
-    "de": "Deutsch",
-    "it": "Italiano",
-    "pt-BR": "Português (Brasil)",
-    "ar": "العربية",
-    "hi": "हिन्दी",
-    "id": "Bahasa Indonesia",
-    "vi": "Tiếng Việt",
-    "th": "ไทย"
+    "zh-TW": "Chinese (Traditional, Taiwan)",
+    "zh-CN": "Chinese (Simplified)",
+    "ja": "Japanese",
+    "ko": "Korean",
+    "es": "Spanish",
+    "fr": "French",
+    "de": "German",
+    "it": "Italian",
+    "pt-BR": "Portuguese (Brazil)",
+    "ar": "Arabic",
+    "hi": "Hindi",
+    "id": "Indonesian",
+    "vi": "Vietnamese",
+    "th": "Thai"
   }
 }

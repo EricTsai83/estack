@@ -96,13 +96,12 @@ button.chip:hover, a.chip:hover { border-color: var(--accent); }
 .live.err i { background: var(--bad); }
 .live.pulse { color: var(--new); }
 .live.pulse i { box-shadow: 0 0 0 4px var(--new-bg); }
-.lang, .theme {
+.theme {
   flex: none; min-width: 30px; height: 28px; padding: 0 6px; border: 1px solid var(--line); border-radius: 8px;
   background: var(--soft); color: var(--muted); font-size: 14px; line-height: 1; cursor: pointer;
 }
-.lang { margin-left: auto; font-size: 12px; font-weight: 600; }
 .theme { margin-left: 6px; padding: 0; }
-.lang:hover, .theme:hover { color: var(--ink); }
+.theme:hover { color: var(--ink); }
 
 /* ---------- layout ---------- */
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--panel-w); gap: 0; align-items: start; }
@@ -179,12 +178,10 @@ button.chip:hover, a.chip:hover { border-color: var(--accent); }
 .gen-note .link { margin-left: 8px; }
 .gen-note code { overflow-wrap: anywhere; }
 .doc-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
-.hint { font-size: 12px; margin-left: auto; }
-.incoming { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; font-size: 13px; }
 
 .md { font-size: 15px; }
 /* Prose keeps a readable measure; tables and code may use the full width. */
-.reader .md p, .reader .md .li, .reader .md .list .unit, .reader .md blockquote, .reader details.handoff { max-width: 76ch; }
+.reader .md p, .reader .md .li, .reader .md .list .unit, .reader .md blockquote { max-width: 76ch; }
 .md h2, .md h3, .md h4, .md h5 { margin: 22px 0 6px; line-height: 1.35; }
 .md h2 { font-size: 18px; }
 .md h3 { font-size: 16px; }
@@ -244,12 +241,7 @@ tr.unit.chg > :first-child { box-shadow: inset 3px 0 0 var(--chg-bar); }
 }
 .float-comment.no { background: var(--bad-bg); color: var(--bad); cursor: default; }
 
-/* handoff boxes */
-details.handoff { margin: 4px 0 8px 1.6em; border-left: 3px solid var(--call); border-radius: 0 6px 6px 0; background: var(--panel); }
-.nested details.handoff { margin-left: 0.4em; }
-details.handoff.k-gated { border-left-color: var(--gated); }
-details.handoff.k-station { border-left-color: var(--station); }
-details.handoff > summary, summary.node {
+summary.node {
   list-style: none; display: flex; align-items: baseline; gap: 6px; padding: 4px 8px; cursor: pointer; flex-wrap: wrap;
 }
 details > summary::-webkit-details-marker { display: none; }
@@ -257,14 +249,6 @@ details > summary::-webkit-details-marker { display: none; }
 details[open] > summary .tw { transform: rotate(90deg); }
 .nm { font-weight: 600; font-size: 13px; }
 .cond { color: var(--muted); font-size: 12px; flex-basis: 100%; padding-left: 18px; }
-.nested { padding: 4px 10px 10px; border-top: 1px dashed var(--line); }
-.nested-head {
-  display: flex; gap: 4px 10px; justify-content: space-between; flex-wrap: wrap;
-  font-size: 12px; color: var(--muted); font-family: var(--mono); margin: 4px 0; overflow-wrap: anywhere;
-}
-.nested .md { font-size: 14px; }
-.cycle-note { font-size: 13px; color: var(--cycle); background: var(--cycle-bg); padding: 6px 10px; border-radius: 6px; margin: 6px 0; }
-
 /* ---------- outline ---------- */
 .outline { max-width: 980px; }
 .tree-root { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 10px; padding: 4px 6px; }
@@ -436,7 +420,7 @@ textarea {
 
 /* Touch screens have no keys: the J / K / C hints would only be noise. */
 @media (hover: none) {
-  .hint, .keys, .float-comment kbd { display: none; }
+  .float-comment kbd { display: none; }
 }
 
 /* ---------- narrow screens: one column, file menu, notes as a bottom sheet ---------- */
@@ -466,7 +450,7 @@ textarea {
 /* A short landscape sheet has no room for pinned rows: the head and the prompt row scroll with the notes. */
 @media (max-width: 1000px) and (max-height: 520px) {
   .panel-head, .panel-foot { position: static; }
-  /* …except while a save is failing: 存檔失敗 and 重試 must stay on screen. */
+  /* …except while a save is failing: Save failed and Retry must stay on screen. */
   .panel.failed .panel-head { position: sticky; }
   .panel.open.failed { max-height: 72vh; }
 }

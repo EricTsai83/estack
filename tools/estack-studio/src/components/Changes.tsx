@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useStudio } from "../context.ts";
 import { diffLines, hunks, type DiffOp } from "../lib/diff.ts";
 import { diffHandoffs, kindLabel } from "../lib/handoffs.ts";
-import { plural, tr } from "../lib/i18n.ts";
+import { plural } from "../lib/i18n.ts";
 import { parseBlocks, unitsOf } from "../lib/markdown.ts";
 import type { Handoff } from "../types.ts";
 
@@ -14,18 +14,18 @@ export function Changes() {
   if (!snap.baseOk || !changed.length)
     return (
       <div className="changes">
-        <h1 className="sr-only">{tr("變更", "Changes")}</h1>
+        <h1 className="sr-only">Changes</h1>
         {!snap.baseOk ? (
           <p className="muted">
-            {tr("找不到比較基準 ", "Comparison base ")}
+            {"Comparison base "}
             <code>{snap.baseRef}</code>
-            {tr("。在上方換一個分支或 commit。", " not found. Pick another branch or commit above.")}
+            {" not found. Pick another branch or commit above."}
           </p>
         ) : (
           <p className="muted">
-            {tr("所有 skill 都跟 ", "Every skill matches ")}
+            {"Every skill matches "}
             <code>{snap.baseRef}</code>
-            {tr(" 一樣。", ".")}
+            .
           </p>
         )}
       </div>
@@ -40,24 +40,21 @@ export function Changes() {
     removed += x.removed.length;
     reworded += x.reworded.length;
   }
-  const summary = tr(
-    `${changed.length} 個檔案不同；交接點${added + removed === 0 ? "連接本身沒有增減" : `新增 ${added} 個、移除 ${removed} 個連接`}${reworded ? `，${reworded} 個的條件或措辭改了` : ""}。新增的連接要確認對方接得住，移除的要確認沒有人還在等它，改了條件的要確認兩邊說的是同一件事。點新行號會跳到原文那一行。`,
-    `${plural(changed.length, "file differs", "files differ")}; handoffs: ${added + removed === 0 ? "none added or removed" : `${added} added, ${removed} removed`}${reworded ? `, ${reworded} with changed conditions or wording` : ""}. For an added handoff, check the other side can take it; for a removed one, that nobody still waits on it; for a changed condition, that both sides say the same thing. Click a new line number to jump to that line in the source.`,
-  );
+  const summary = `${plural(changed.length, "file differs", "files differ")}; handoffs: ${added + removed === 0 ? "none added or removed" : `${added} added, ${removed} removed`}${reworded ? `, ${reworded} with changed conditions or wording` : ""}. For an added handoff, check the other side can take it; for a removed one, that nobody still waits on it; for a changed condition, that both sides say the same thing. Click a new line number to jump to that line in the source.`;
 
   return (
     <div className="changes">
-      <h1 className="sr-only">{tr("變更", "Changes")}</h1>
+      <h1 className="sr-only">Changes</h1>
       <p className="muted">
-        {tr("跟 ", "Compared with ")}
+        {"Compared with "}
         <code>{snap.baseRef}</code>
-        {tr(" 相比，", ", ")}
+        {", "}
         {summary}
       </p>
       {changed.map((d) => {
         const delta = deltas.get(d.key)!;
         const ops = diffLines(d.base ?? "", d.text);
-        // Lines that belong to a rendered passage; a blank line or a fence has nowhere to land in 原文.
+        // Lines that belong to a rendered passage; a blank line or a fence has nowhere to land in Source.
         const shown = new Set(unitsOf(parseBlocks(d.text)).flatMap((u) => Array.from({ length: u.end - u.start + 1 }, (_, i) => u.start + i)));
         const firstNew = ops.find((o) => o.type === "add" && shown.has(o.newLine!))?.newLine;
         return (
@@ -65,10 +62,10 @@ export function Changes() {
             <div className="change-head">
               <h2 className="change-title">{d.title}</h2>
               <span className="path">{d.path}</span>
-              {d.base === null && <span className="badge b-new">{tr("新檔案", "New file")}</span>}
+              {d.base === null && <span className="badge b-new">New file</span>}
               <span className="sp" />
               <button className="btn" onClick={() => studio.openDoc(d.key, firstNew)}>
-                {tr("在原文中看第一處修改", "See the first change in the source")}
+                See the first change in the source
               </button>
             </div>
             {(delta.added.length > 0 || delta.removed.length > 0 || delta.reworded.length > 0) && (
@@ -94,7 +91,7 @@ export function Changes() {
                       {op.type === "del" || !shown.has(op.newLine!) ? (
                         <span className="ln">{op.type === "del" ? "" : op.newLine}</span>
                       ) : (
-                        <button className="ln lnbtn" onClick={() => studio.openDoc(d.key, op.newLine)} title={tr("在原文中看這一行", "See this line in the source")}>
+                        <button className="ln lnbtn" onClick={() => studio.openDoc(d.key, op.newLine)} title="See this line in the source">
                           {op.newLine}
                         </button>
                       )}
@@ -118,7 +115,7 @@ function DeltaRow({ h, sign, before }: { h: Handoff; sign: "+" | "−" | "~"; be
   const cls = sign === "+" ? "add" : sign === "−" ? "del" : "mod";
   return (
     <div className={`delta ${cls}`}>
-      <span className="sg" aria-label={sign === "+" ? tr("新增", "added") : sign === "−" ? tr("移除", "removed") : tr("改了措辭", "reworded")}>
+      <span className="sg" aria-label={sign === "+" ? "added" : sign === "−" ? "removed" : "reworded"}>
         {sign}
       </span>
       <span className={`badge b-${h.kind}`}>{kindLabel(h.kind)}</span>
@@ -126,15 +123,15 @@ function DeltaRow({ h, sign, before }: { h: Handoff; sign: "+" | "−" | "~"; be
         {target?.title ?? h.target}
         {h.section ? ` § ${h.section}` : ""}
       </span>
-      {sign === "~" && <span className="muted small">{tr("條件或措辭改了", "condition or wording changed")}</span>}
+      {sign === "~" && <span className="muted small">condition or wording changed</span>}
       {before && (
         <span className="cond was">
-          {tr(`原本第 ${before.line} 行：`, `Was line ${before.line}: `)}
+          {`Was line ${before.line}: `}
           {before.sentence}
         </span>
       )}
       <span className="cond">
-        {sign === "~" ? tr(`現在第 ${h.line} 行：`, `Now line ${h.line}: `) : tr(`第 ${h.line} 行：`, `Line ${h.line}: `)}
+        {sign === "~" ? `Now line ${h.line}: ` : `Line ${h.line}: `}
         {h.sentence}
       </span>
     </div>
@@ -147,5 +144,5 @@ function Gap({ before, after }: { before: DiffOp[]; after: DiffOp[] }) {
   const first = after.find((o) => o.newLine)?.newLine;
   if (!last || !first || first - last < 2) return null;
   const range = first - 1 > last + 1 ? `${last + 1}–${first - 1}` : `${last + 1}`;
-  return <div className="gap muted">⋯ {first - 1 > last + 1 ? tr(`第 ${range} 行沒變`, `lines ${range} unchanged`) : tr(`第 ${range} 行沒變`, `line ${range} unchanged`)}</div>;
+  return <div className="gap muted">⋯ {first - 1 > last + 1 ? `lines ${range} unchanged` : `line ${range} unchanged`}</div>;
 }

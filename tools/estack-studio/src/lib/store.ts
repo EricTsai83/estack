@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Annotation, Snapshot } from "../types.ts";
-import { tr } from "./i18n.ts";
 
 declare global {
   interface Window {
@@ -154,7 +153,7 @@ export function mergeNotes(base: Annotation[], mine: Annotation[], theirs: Annot
       let id: string;
       do id = `${a.id}-other-${Math.random().toString(36).slice(2, 7)}`;
       while (b.has(id) || m.has(id) || t.has(id));
-      out.push(here, { ...a, id, comment: tr(`（另一個分頁的版本）${a.comment}`, `(Other tab's version) ${a.comment}`) });
+      out.push(here, { ...a, id, comment: `(Other tab's version) ${a.comment}` });
     }
   }
   for (const a of mine) {
@@ -185,7 +184,7 @@ export function useAnnotations() {
   const readable = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  // 已存檔 is a moment, not a state to keep on screen.
+  // Saved is a moment, not a state to keep on screen.
   useEffect(() => {
     if (state !== "saved") return;
     const t = setTimeout(() => setState((s) => (s === "saved" ? "idle" : s)), 2000);
@@ -212,11 +211,8 @@ export function useAnnotations() {
         setItems(next);
         setMerged({
           text: clashes
-            ? tr(
-                `另一個分頁也改了評論，已合併；其中 ${clashes} 則兩邊都改了，兩個版本都留著（另一個標成「另一個分頁的版本」）。`,
-                `Another tab also changed notes; merged. ${clashes} changed on both sides; both versions are kept (the other marked "Other tab's version").`,
-              )
-            : tr("另一個分頁也改了評論，已合併，沒有蓋掉任何一邊。", "Another tab also changed notes; merged without overwriting either side."),
+            ? `Another tab also changed notes; merged. ${clashes} changed on both sides; both versions are kept (the other marked "Other tab's version").`
+            : "Another tab also changed notes; merged without overwriting either side.",
           nonce: Date.now(),
         });
         writing.current = false;
@@ -286,7 +282,7 @@ export function useAnnotations() {
         base.current = now.items;
         version.current = now.version;
         setItems(now.items);
-        setMerged({ text: tr("已載入另一個分頁存的評論。", "Loaded notes saved in another tab."), nonce: Date.now() });
+        setMerged({ text: "Loaded notes saved in another tab.", nonce: Date.now() });
         // The note being edited may have been deleted there: keep focus on the page's controls.
         requestAnimationFrame(() => {
           if (had && !had.isConnected) document.querySelector<HTMLElement>(".panel [role=tab][aria-selected=true]")?.focus();

@@ -4,6 +4,7 @@
   "installCommand": "npm ci --prefix tools/estack-studio",
   "buildCommand": "npm --prefix tools/estack-studio run build:vercel",
   "outputDirectory": "tools/estack-studio/dist-static",
+  "rewrites": [{ "source": "/:legacy([1-5])", "destination": "/index.html" }],
   "functions": {
     "api/translate.mjs": { "includeFiles": "skills/**/*.md", "maxDuration": 30 }
   }

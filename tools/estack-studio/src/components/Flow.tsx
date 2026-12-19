@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useStudio } from "../context.ts";
-import { getLang, pick as text, tr } from "../lib/i18n.ts";
+import { pick as text } from "../lib/i18n.ts";
 import type { ScenarioRow } from "../types.ts";
 
 const LANE_CLASS = ["lane-you", "lane-entry", "lane-factory", "lane-station", "lane-exit"];
@@ -25,7 +25,7 @@ export function Flow({ onIssue }: { onIssue: (id: number) => void }) {
       /* storage unavailable */
     }
   };
-  if (!scenarios.length) return <p className="muted">{tr("tools/estack-studio/review/scenarios.json 裡還沒有情境。", "No scenarios yet in tools/estack-studio/review/scenarios.json.")}</p>;
+  if (!scenarios.length) return <p className="muted">No scenarios yet in tools/estack-studio/review/scenarios.json.</p>;
   const s = scenarios[Math.min(pick, scenarios.length - 1)];
   const L = lanes.length;
   let prev: number | null = null;
@@ -41,7 +41,7 @@ export function Flow({ onIssue }: { onIssue: (id: number) => void }) {
       <button
         className={`ipill ${studio.snap.issues.find((i) => i.id === r.issue)?.sev ?? "low"}`}
         title={text(studio.snap.issues.find((i) => i.id === r.issue)?.title)}
-        aria-label={`Review #${r.issue}${tr("：", ": ")}${text(studio.snap.issues.find((i) => i.id === r.issue)?.title)}`}
+        aria-label={`Review #${r.issue}: ${text(studio.snap.issues.find((i) => i.id === r.issue)?.title)}`}
         onClick={() => onIssue(r.issue!)}
       >
         #{r.issue}
@@ -66,19 +66,13 @@ export function Flow({ onIssue }: { onIssue: (id: number) => void }) {
 
   return (
     <div className="flow">
-      <h1 className="sr-only">{tr("情境流程", "Scenarios")}</h1>
-      {getLang() === "en" ? (
-        <p className="muted">
-          One table per scenario, read top to bottom in time order. A card's column is the layer that owns that step; arrows show which way the handoff goes. Cards with ↗ jump to that passage in the source. Scenarios are written by hand in{" "}
-          <code>review/scenarios.json</code>; update them when a skill changes.
-        </p>
-      ) : (
-        <p className="muted">
-          一個情境一張表，由上往下是時間順序。卡片在哪一欄，那一步就由哪一層負責；箭頭是交接的方向。有 ↗ 的卡片會跳到原文的那一段。情境是手寫的，放在{" "}
-          <code>review/scenarios.json</code>，skill 改了要記得一起更新。
-        </p>
-      )}
-      <div className="pills" role="group" aria-label={tr("情境", "Scenarios")}>
+      <h1 className="sr-only">Scenarios</h1>
+      <p className="muted">
+        One table per scenario, read top to bottom in time order. A card's column is the layer that owns that step; arrows show which way
+        the handoff goes. Cards with ↗ jump to that passage in the source. Scenarios are written by hand in{" "}
+        <code>review/scenarios.json</code>; update them when a skill changes.
+      </p>
+      <div className="pills" role="group" aria-label="Scenarios">
         {scenarios.map((x, i) => (
           <button key={x.id} aria-pressed={i === pick} onClick={() => setPick(i)}>
             {text(x.label)}

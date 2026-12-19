@@ -1,3 +1,9 @@
+import { topBar } from "./lib/selection.ts";
+import { BookOpen, FileDiff, GitFork, MessageSquare, Moon, Route, Sun } from "lucide-react";
+import { Branch, Menu } from "./pages/Menu.tsx";
+import { AtlasSearch } from "./pages/Atlas.tsx";
+import { Logo } from "./pages/Artwork.tsx";
+import { ReadingProgress } from "./pages/Navigation.tsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Changes } from "./components/Changes.tsx";
 import { Flow } from "./components/Flow.tsx";
@@ -12,15 +18,14 @@ import { focusAtEnd, keepInPanel, onScreen, revealInPanel } from "./lib/dom.ts";
 import { remapToSource } from "./lib/generated.ts";
 import { buildPrompt, draftNote, resolveNote } from "./lib/prompt.ts";
 import { isStatic, useAnnotations, useSnapshot } from "./lib/store.ts";
-import { getLang, LANG_KEY, locale, setLang, tr, type Lang } from "./lib/i18n.ts";
 import type { Annotation, Handoff } from "./types.ts";
 
 type View = "read" | "outline" | "flow" | "changes";
-const VIEWS: { id: View; label: () => string }[] = [
-  { id: "read", label: () => tr("原文", "Source") },
-  { id: "outline", label: () => tr("呼叫大綱", "Call outline") },
-  { id: "flow", label: () => tr("情境流程", "Scenarios") },
-  { id: "changes", label: () => tr("變更", "Changes") },
+const VIEWS: { id: View; label: string }[] = [
+  { id: "read", label: "Skills" },
+  { id: "outline", label: "Call outline" },
+  { id: "flow", label: "Scenarios" },
+  { id: "changes", label: "Changes" },
 ];
 
 interface NavState {
@@ -102,8 +107,7 @@ type Theme = "light" | "dark";
 const asTheme = (v: string | null): Theme | null => (v === "light" || v === "dark" ? v : null);
 const darkQuery = () => window.matchMedia("(prefers-color-scheme: dark)");
 
-/** One button flips light and dark. Until it is pressed the page follows the system; the choice is
- *  remembered, and index.html applies it before paint. */
+/** Follow the system theme until the reader chooses one. */
 function ThemeSwitch() {
   const [choice, setChoice] = useState<Theme | null>(() => asTheme(stored("fs-theme", "")));
   const [systemDark, setSystemDark] = useState(() => darkQuery().matches);
@@ -126,40 +130,17 @@ function ThemeSwitch() {
       window.removeEventListener("storage", onStorage);
     };
   }, []);
-  const next = theme === "dark" ? tr("切換成淺色", "Switch to light") : tr("切換成深色", "Switch to dark");
+  const next = theme === "dark" ? "Switch to light" : "Switch to dark";
   return (
     <button className="theme" aria-label={next} title={next} onClick={() => setChoice(theme === "dark" ? "light" : "dark")}>
-      <span aria-hidden="true">{theme === "dark" ? "☀" : "☾"}</span>
+      {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
     </button>
   );
 }
-const hhmm = (d: Date) => d.toLocaleTimeString(locale(), { hour12: false, hour: "2-digit", minute: "2-digit" });
-const short = (files: string[]) => files.map((f) => f.split("/").slice(-2).join("/")).join(tr("、", ", "));
-
-/** 中 / EN: the interface language. The skills themselves stay as written. */
-function LangSwitch({ lang, onChange }: { lang: Lang; onChange: (l: Lang) => void }) {
-  const next: Lang = lang === "zh" ? "en" : "zh";
-  return (
-    <button className="lang" lang={next === "zh" ? "zh-Hant" : "en"} aria-label={next === "zh" ? "切換成繁體中文" : "Switch to English"} title={next === "zh" ? "切換成繁體中文" : "Switch to English"} onClick={() => onChange(next)}>
-      {next === "zh" ? "中" : "EN"}
-    </button>
-  );
-}
+const hhmm = (d: Date) => d.toLocaleTimeString("en-US", { hour12: false, hour: "2-digit", minute: "2-digit" });
+const short = (files: string[]) => files.map((f) => f.split("/").slice(-2).join("/")).join(", ");
 
 export function App() {
-  const [lang, setLangState] = useState<Lang>(getLang);
-  const changeLang = (l: Lang, remember = true) => {
-    setLang(l, remember);
-    setLangState(l);
-  };
-  // Another open tab switched language: follow.
-  useEffect(() => {
-    const on = (e: StorageEvent) => {
-      if (e.key === LANG_KEY && (e.newValue === "zh" || e.newValue === "en")) changeLang(e.newValue, false);
-    };
-    window.addEventListener("storage", on);
-    return () => window.removeEventListener("storage", on);
-  }, []);
   const [view, setViewState] = useState<View>(() => linked?.view ?? stored<View>("fs-view", "read"));
   const [docKey, setDocKey] = useState<string>(() => linked?.doc ?? stored("fs-doc", "ship"));
   const [depth, setDepth] = useState(0);
@@ -180,7 +161,24 @@ export function App() {
   const [prompt, setPrompt] = useState<string | null>(null);
   const [pulse, setPulse] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetOpen, setSheetOpenState] = useState(false);
+  // Keep the selected or focused passage in place as a panel changes the column width.
+  const preserveReadingPosition = (passage?: HTMLElement | null) => {
+    if (view !== "read" || window.scrollY === 0) return;
+    const anchor =
+      passage && onScreen(passage) ? passage : [...document.querySelectorAll<HTMLElement>(".doc-body [data-top]")].find(onScreen);
+    if (!anchor) return;
+    const offset = anchor.getBoundingClientRect().top;
+    requestAnimationFrame(() => {
+      if (anchor.isConnected && anchor.offsetParent) window.scrollBy(0, anchor.getBoundingClientRect().top - offset);
+    });
+  };
+  const setSheetOpen = (open: boolean, passage?: HTMLElement | null) => {
+    if (open !== sheetOpen && matchMedia("(min-width:1001px)").matches) {
+      preserveReadingPosition(passage ?? document.querySelector(".doc-body [data-drafting], .doc-body .unit:focus"));
+    }
+    setSheetOpenState(open);
+  };
   const viewScroll = useRef<Partial<Record<View, number>>>({});
   /** The passage the open draft is about; focus goes back to it when the draft closes. */
   const draftFrom = useRef<{ el: HTMLElement; doc?: string; start?: string } | null>(null);
@@ -247,9 +245,9 @@ export function App() {
   // Each history entry gets a name of its own (the browser's back menu, window switchers).
   const docTitle = snap?.docs.find((d) => d.key === docKey)?.title;
   useEffect(() => {
-    const label = VIEWS.find((v) => v.id === view)?.label();
+    const label = VIEWS.find((v) => v.id === view)?.label;
     document.title = view === "read" && docTitle ? `${docTitle} · ${label} · estack Studio` : `${label} · estack Studio`;
-  }, [view, docTitle, lang]);
+  }, [view, docTitle]);
 
   // Keep the current history entry's scroll position up to date, so Forward lands where you left, not at the top.
   useEffect(() => {
@@ -383,7 +381,7 @@ export function App() {
     if (pending?.text.trim() && pending !== next) {
       const draft = pending;
       notes.update((list) => [...list, toNote(draft)]);
-      notices.push(tr("上一則還沒儲存的草稿已經存成評論。", "Your unsaved draft was saved as a note."));
+      notices.push("Your unsaved draft was saved as a note.");
     }
     setNotice(notices.length ? notices.join(" ") : null);
     draftFrom.current = el ? { el, doc: el.dataset.doc, start: el.dataset.start } : null;
@@ -391,7 +389,7 @@ export function App() {
     setDraftAt(el?.dataset.doc && el.dataset.start ? { doc: el.dataset.doc, start: Number(el.dataset.start) } : null);
     setPending({ ...next, id: newId() });
     setTab("notes");
-    setSheetOpen(true);
+    setSheetOpen(true, el);
   };
 
   const onQuote = (q: { doc: string; quote: string; line: number; endLine: number }, el?: HTMLElement) => {
@@ -405,10 +403,7 @@ export function App() {
       const r = remapToSource(d.text, source.text, q);
       if (r.kind === "mixed") {
         setNotice(
-          tr(
-            `選取同時包含產生器加上的文字和 ${source.path} 的文字，兩邊要改的檔案不同；請分開選取評論。`,
-            `The selection mixes text the generator adds with text from ${source.path}; they are changed in different files, so comment on them separately.`,
-          ),
+          `The selection mixes text the generator adds with text from ${source.path}; they are changed in different files, so comment on them separately.`,
         );
         setTab("notes");
         setSheetOpen(true);
@@ -416,20 +411,14 @@ export function App() {
       }
       if (r.kind === "generator-only") {
         notices.push(
-          tr(
-            `這段只在自動產生的 ${d.path} 裡，是 scripts/sync-stations.py 加上的；要改它得改產生器。`,
-            `This passage exists only in the generated ${d.path}; scripts/sync-stations.py adds it, so change the generator to change it.`,
-          ),
+          `This passage exists only in the generated ${d.path}; scripts/sync-stations.py adds it, so change the generator to change it.`,
         );
       } else {
         next = { ...next, doc: source.key, quote: r.quote, line: r.line, endLine: r.endLine };
         notices.push(
           r.kind === "exact"
-            ? tr(`這段在自動產生的 ${d.path}，評論改掛到原檔 ${source.path}。`, `This passage is in the generated ${d.path}; the note is attached to the source, ${source.path}.`)
-            : tr(
-                `這段在產生時改寫過，評論改掛到原檔 ${source.path} 對應的整段。`,
-                `This passage was rewritten during generation; the note is attached to the matching passage in the source, ${source.path}.`,
-              ),
+            ? `This passage is in the generated ${d.path}; the note is attached to the source, ${source.path}.`
+            : `This passage was rewritten during generation; the note is attached to the matching passage in the source, ${source.path}.`,
         );
       }
     }
@@ -442,7 +431,7 @@ export function App() {
     if (!matchMedia("(max-width: 1000px)").matches) return;
     requestAnimationFrame(() => {
       const sheet = document.querySelector(".panel")?.getBoundingClientRect().top ?? innerHeight;
-      const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--top")) || 0;
+      const bar = topBar();
       const r = el.getBoundingClientRect();
       if (r.bottom > sheet - 8 || r.top < bar) window.scrollBy({ top: r.top - bar - 12 });
     });
@@ -458,7 +447,7 @@ export function App() {
     lastOpened.current = { key, turn };
     setTab("notes");
     setSheetOpen(true);
-    // The passage it was opened from: the same file can be shown several times (inside handoff boxes).
+    // The passage it was opened from: use the currently visible copy if available.
     const passage =
       from ??
       document.querySelector<HTMLElement>(`.doc-body [data-note-doc="${doc}"][data-note-start="${start}"]`) ??
@@ -503,9 +492,9 @@ export function App() {
   };
 
   if (!studio) {
-    return <div className="boot">{error ? tr(`讀取失敗：${error}`, `Could not load: ${error}`) : tr("讀取 skill 中…", "Loading skills…")}</div>;
+    return <div className="boot">{error ? `Could not load: ${error}` : "Loading skills…"}</div>;
   }
-  const doc = studio.docs.has(docKey) ? docKey : studio.snap.docs[0]?.key ?? "";
+  const doc = studio.docs.has(docKey) ? docKey : (studio.snap.docs[0]?.key ?? "");
   const changedCount = studio.snap.baseOk ? studio.snap.docs.filter((d) => d.base !== d.text).length : 0;
   const views = showChanges ? VIEWS : VIEWS.filter((v) => v.id !== "changes");
   const commit = studio.snap.commit?.slice(0, 7);
@@ -516,178 +505,224 @@ export function App() {
   const baseBad = (!studio.snap.baseOk && !baseEdited && !loading) || (baseFailed && !baseEdited);
 
   let live: string;
-  if (isStatic) live = tr("靜態快照 · ", "Static snapshot · ") + new Date(studio.snap.generatedAt).toLocaleString(locale(), { hour12: false });
-  else if (!connected) live = tr("連線中斷：skill 改了不會自動更新", "Disconnected: skill edits will not show up");
-  else if (error) live = tr("讀取失敗：顯示的是上一次讀到的內容", "Could not load: showing what was last read");
-  else if (updatedAt) live = tr(`即時同步 · ${hhmm(updatedAt)} 更新了 ${short(lastFiles)}`, `Live · ${short(lastFiles)} updated at ${hhmm(updatedAt)}`);
-  else live = tr("即時同步中", "Live");
+  if (isStatic) live = "Static snapshot · " + new Date(studio.snap.generatedAt).toLocaleString("en-US", { hour12: false });
+  else if (!connected) live = "Disconnected: skill edits will not show up";
+  else if (error) live = "Could not load: showing what was last read";
+  else if (updatedAt) live = `Live · ${short(lastFiles)} updated at ${hhmm(updatedAt)}`;
+  else live = "Live";
 
   return (
     <StudioContext.Provider value={studio}>
-      <header className="top" ref={headerRef}>
-        <a className="skip" href="#content" onClick={(e) => { e.preventDefault(); document.getElementById("content")?.focus(); }}>
-          {tr("跳到內文", "Skip to content")}
-        </a>
-        <a
-          className="skip"
-          href="#tab-notes"
-          onClick={(e) => {
-            e.preventDefault();
-            document.querySelector<HTMLElement>(".panel [role=tab][aria-selected=true]")?.focus();
-          }}
-        >
-          {tr("跳到評論", "Skip to notes")}
-        </a>
-        <div className="brand">estack Studio</div>
-        <span className="chip mono branch" title={tr(`目前分支：${studio.snap.branch}`, `Current branch: ${studio.snap.branch}`)}>{studio.snap.branch}</span>
-        {isStatic && commit && (
-          studio.snap.repoUrl ? (
-            <a className="chip mono" href={`${studio.snap.repoUrl}/commit/${studio.snap.commit}`} target="_blank" rel="noreferrer" title={tr("這份快照讀的是這個 commit 的 skill", "The skills in this snapshot are read at this commit")}>
-              {commit}
-            </a>
-          ) : (
-            <span className="chip mono">{commit}</span>
-          )
-        )}
-        {!isStatic ? (
-          <form
-            className="base"
-            onSubmit={(e) => {
+      <div className="studio">
+        <header className="top" ref={headerRef}>
+          <a
+            className="skip"
+            href="#content"
+            onClick={(e) => {
               e.preventDefault();
-              applyBase();
+              document.getElementById("content")?.focus();
             }}
           >
-            <label htmlFor="base">{tr("比較基準", "Compare with")}</label>
-            <input
-              id="base"
-              className={`mono ${baseBad ? "err" : ""}`}
-              value={baseInput}
-              aria-invalid={baseBad}
-              aria-describedby="base-state"
-              onChange={(e) => setBaseInput(e.target.value)}
-              onBlur={applyBase}
-            />
-            <span id="base-state" className={`base-state ${baseBad ? "bad" : ""}`} role="status">
-              {loading ? (
-                tr("比較中…", "Comparing…")
-              ) : baseEdited ? (
-                tr("按 Enter 套用", "Press Enter to apply")
-              ) : baseFailed ? (
-                <>
-                  {tr(`比較 ${baseRef} 失敗，目前仍顯示 ${studio.snap.baseRef}`, `Could not compare with ${baseRef}; still showing ${studio.snap.baseRef}`)} ·{" "}
-                  <button type="button" className="link" onClick={retry}>
-                    {tr("重試", "Retry")}
-                  </button>
-                </>
-              ) : baseBad ? (
-                tr(`找不到 ${studio.snap.baseRef}，目前不標示變更`, `${studio.snap.baseRef} not found; changes are not marked`)
-              ) : (
-                ""
-              )}
+            Skip to content
+          </a>
+          <a
+            className="skip"
+            href="#tab-notes"
+            onClick={(e) => {
+              e.preventDefault();
+              setSheetOpen(true);
+              requestAnimationFrame(() => document.querySelector<HTMLElement>(".panel [role=tab][aria-selected=true]")?.focus());
+            }}
+          >
+            Skip to notes
+          </a>
+          <div className="brand">
+            <Logo />
+            estack <span>Studio</span>
+          </div>
+          <AtlasSearch />
+          <Menu kind="repo" trigger={<Branch name={studio.snap.branch} />} label="Branch and comparison" alert={baseBad}>
+            <span className="chip mono branch" title={`Current branch: ${studio.snap.branch}`}>
+              {studio.snap.branch}
             </span>
-          </form>
-        ) : (
-          views.some((v) => v.id === "changes") && <span className="muted small">{tr("比較基準", "Compared with")} {studio.snap.baseRef}</span>
-        )}
-        <nav className="views" aria-label={tr("檢視", "Views")}>
-          {views.map((v) => (
-            <button key={v.id} aria-pressed={view === v.id} onClick={() => setView(v.id)}>
-              {v.label()}
-              {v.id === "changes" && changedCount > 0 && <span className="count">{changedCount}</span>}
+            {isStatic &&
+              commit &&
+              (studio.snap.repoUrl ? (
+                <a
+                  className="chip mono"
+                  href={`${studio.snap.repoUrl}/commit/${studio.snap.commit}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  title="The skills in this snapshot are read at this commit"
+                >
+                  {commit}
+                </a>
+              ) : (
+                <span className="chip mono">{commit}</span>
+              ))}
+            {!isStatic ? (
+              <form
+                className="base"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  applyBase();
+                }}
+              >
+                <label htmlFor="base">Compare with</label>
+                <input
+                  id="base"
+                  className={`mono ${baseBad ? "err" : ""}`}
+                  value={baseInput}
+                  aria-invalid={baseBad}
+                  aria-describedby="base-state"
+                  onChange={(e) => setBaseInput(e.target.value)}
+                  onBlur={applyBase}
+                />
+                <span id="base-state" className={`base-state ${baseBad ? "bad" : ""}`} role="status">
+                  {loading ? (
+                    "Comparing…"
+                  ) : baseEdited ? (
+                    "Press Enter to apply"
+                  ) : baseFailed ? (
+                    <>
+                      {`Could not compare with ${baseRef}; still showing ${studio.snap.baseRef}`} ·{" "}
+                      <button type="button" className="link" onClick={retry}>
+                        Retry
+                      </button>
+                    </>
+                  ) : baseBad ? (
+                    `${studio.snap.baseRef} not found; changes are not marked`
+                  ) : (
+                    ""
+                  )}
+                </span>
+              </form>
+            ) : (
+              views.some((v) => v.id === "changes") && <span className="muted small">Compared with {studio.snap.baseRef}</span>
+            )}
+          </Menu>
+          <nav className="views" aria-label="Views">
+            {views.map((v) => (
+              <button key={v.id} aria-pressed={view === v.id} onClick={() => setView(v.id)}>
+                {{ read: <BookOpen />, outline: <GitFork />, flow: <Route />, changes: <FileDiff /> }[v.id]}
+                {v.label}
+                {v.id === "changes" && changedCount > 0 && <span className="count">{changedCount}</span>}
+              </button>
+            ))}
+          </nav>
+          {depth > 0 && (
+            <button
+              className="btn back"
+              onClick={() => history.back()}
+              title="Back to where you jumped from (the browser's Back works too)"
+            >
+              ← Back
             </button>
-          ))}
-        </nav>
-        {depth > 0 && (
-          <button className="btn back" onClick={() => history.back()} title={tr("回到跳轉前的位置（瀏覽器的上一頁也可以）", "Back to where you jumped from (the browser's Back works too)")}>
-            {tr("← 返回", "← Back")}
+          )}
+          <span className="sp" />
+          <button className="btn notes-toggle" onClick={() => setSheetOpen(!sheetOpen)} aria-expanded={sheetOpen}>
+            <MessageSquare size={16} />
+            Notes {notes.items.length || ""}
+            {pending?.text.trim() && " •"}
           </button>
-        )}
-        <span className="sp" />
-        <span className={`live ${!connected || error ? "err" : ""} ${pulse ? "pulse" : ""}`} title={error ?? lastFiles.join("\n")} role="status">
-          <i />
-          {live}
-        </span>
-        <LangSwitch lang={lang} onChange={changeLang} />
-        <ThemeSwitch />
-      </header>
-      <div className={`layout view-${view} ${sheetOpen ? "sheet-open" : ""}`}>
-        {view === "read" && <Picker docKey={doc} onPick={(k) => openDoc(k)} />}
-        <main className="content" id="content" tabIndex={-1}>
-          <div hidden={view !== "read"}>
-            <DocSelect docKey={doc} onPick={(k) => openDoc(k)} />
-            <Reader docKey={doc} focus={focus} onQuote={onQuote} onOpenNote={openNote} />
-          </div>
-          <div hidden={view !== "outline"}>
-            <Outline />
-          </div>
-          <div hidden={view !== "flow"}>
-            <Flow
-              onIssue={(id) => {
-                setTab("issues");
-                setIssueHi({ id, nonce: Date.now() });
-                setSheetOpen(true);
-              }}
-            />
-          </div>
-          <div hidden={view !== "changes"}>
-            <Changes />
-          </div>
-        </main>
-        <SidePanel
-          tab={tab}
-          setTab={(t) => {
-            setTab(t);
-            setSheetOpen(true);
-          }}
-          pending={pending}
-          setPending={setPending}
-          notes={notes}
-          notice={notice}
-          highlightIssue={issueHi}
-          synced={!!notice && notice === notes.merged?.text}
-          sheetOpen={sheetOpen}
-          setSheetOpen={setSheetOpen}
-          onSaveDraft={(draft) => {
-            const note = toNote(draft);
-            notes.update((list) => [...list, note]);
-            setPending(null);
-            returnFocus();
-            // The saved note takes the composer's place; bring it fully into the panel's view.
-            requestAnimationFrame(() => {
-              const card = document.getElementById(`note-${note.id}`);
-              if (!card) return;
-              revealInPanel(card);
-              const box = card.querySelector("textarea");
-              if (box) keepInPanel(box);
-            });
-          }}
-          onDraftClosed={returnFocus}
-          onRestoreDraft={(d) => replaceDraft(d, document.querySelector<HTMLElement>(`.doc-body [data-doc="${d.doc}"][data-start="${d.line}"]`))}
-          onPrompt={() => {
-            // A typed draft is part of what you meant to send: save it and include it.
-            let annotations = notes.items;
-            if (pending?.text.trim()) {
-              const note = toNote(pending);
-              if (pending.doc === "" || resolveNote(draftNote(pending), studio.docs)) {
-                annotations = [...annotations, note];
-                notes.update((list) => [...list, note]);
-                setPending(null);
-                setNotice(tr("草稿已轉成評論，並加入 prompt。", "The draft was saved as a note and added to the prompt."));
-              } else {
-                setNotice(tr("草稿對不到原文（原文已改），沒有放進 prompt；草稿還留在上面。", "The draft no longer matches the source (it changed), so it is not in the prompt; the draft is still above."));
-              }
+          <span className={`live ${!connected || error ? "err" : ""} ${pulse ? "pulse" : ""}`} title={error ?? live} role="status">
+            <i />
+            <span>{live}</span>
+          </span>
+
+          <ThemeSwitch />
+          <ReadingProgress />
+        </header>
+        <div className={`layout view-${view} ${sheetOpen ? "sheet-open" : ""}`}>
+          {view === "read" && <Picker docKey={doc} onPick={(k) => openDoc(k)} />}
+          <main className="content" id="content" tabIndex={-1}>
+            <div hidden={view !== "read"}>
+              <DocSelect docKey={doc} onPick={(k) => openDoc(k)} />
+              <Reader docKey={doc} focus={focus} onQuote={onQuote} onOpenNote={openNote} />
+            </div>
+            <div hidden={view !== "outline"}>
+              <Outline />
+            </div>
+            <div hidden={view !== "flow"}>
+              <Flow
+                onIssue={(id) => {
+                  setTab("issues");
+                  setIssueHi({ id, nonce: Date.now() });
+                  setSheetOpen(true);
+                }}
+              />
+            </div>
+            <div hidden={view !== "changes"}>
+              <Changes />
+            </div>
+          </main>
+          <SidePanel
+            onGeneralNote={() => replaceDraft({ doc: "", quote: "", line: 0, endLine: 0, text: "", id: "" }, null)}
+            tab={tab}
+            setTab={(t) => {
+              setTab(t);
+              setSheetOpen(true);
+            }}
+            pending={pending}
+            setPending={setPending}
+            notes={notes}
+            notice={notice}
+            highlightIssue={issueHi}
+            synced={!!notice && notice === notes.merged?.text}
+            sheetOpen={sheetOpen}
+            setSheetOpen={setSheetOpen}
+            onSaveDraft={(draft) => {
+              const note = toNote(draft);
+              notes.update((list) => [...list, note]);
+              setPending(null);
+              returnFocus();
+              // The saved note takes the composer's place; bring it fully into the panel's view.
+              requestAnimationFrame(() => {
+                const card = document.getElementById(`note-${note.id}`);
+                if (!card) return;
+                revealInPanel(card);
+                const box = card.querySelector("textarea");
+                if (box) keepInPanel(box);
+              });
+            }}
+            onDraftClosed={returnFocus}
+            onRestoreDraft={(d) =>
+              replaceDraft(d, document.querySelector<HTMLElement>(`.doc-body [data-doc="${d.doc}"][data-start="${d.line}"]`))
             }
-            const { commit: sha, repoUrl } = studio.snap;
-            const source = isStatic && sha ? { commit: sha, repoUrl } : undefined;
-            setPrompt(buildPrompt({ annotations, docs: studio.docs, handoffs: studio.handoffs, evals: studio.snap.evals, source }));
-          }}
-        />
+            onPrompt={() => {
+              // A typed draft is part of what you meant to send: save it and include it.
+              let annotations = notes.items;
+              if (pending?.text.trim()) {
+                const note = toNote(pending);
+                if (pending.doc === "" || resolveNote(draftNote(pending), studio.docs)) {
+                  annotations = [...annotations, note];
+                  notes.update((list) => [...list, note]);
+                  setPending(null);
+                  setNotice("The draft was saved as a note and added to the prompt.");
+                } else {
+                  setNotice("The draft no longer matches the source (it changed), so it is not in the prompt; the draft is still above.");
+                }
+              }
+              const { commit: sha, repoUrl } = studio.snap;
+              const source = isStatic && sha ? { commit: sha, repoUrl } : undefined;
+              setPrompt(buildPrompt({ annotations, docs: studio.docs, handoffs: studio.handoffs, evals: studio.snap.evals, source }));
+            }}
+          />
+        </div>
+        {prompt !== null && <PromptDialog prompt={prompt} onClose={() => setPrompt(null)} />}
       </div>
-      {prompt !== null && <PromptDialog prompt={prompt} onClose={() => setPrompt(null)} />}
     </StudioContext.Provider>
   );
 }
 
 function toNote(d: Draft): Annotation {
-  return { id: newId(), doc: d.doc, quote: d.quote, line: d.line, endLine: d.endLine, comment: d.text.trim(), createdAt: new Date().toISOString() };
+  return {
+    id: newId(),
+    doc: d.doc,
+    quote: d.quote,
+    line: d.line,
+    endLine: d.endLine,
+    comment: d.text.trim(),
+    createdAt: new Date().toISOString(),
+  };
 }
