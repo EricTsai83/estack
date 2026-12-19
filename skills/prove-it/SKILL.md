@@ -1,6 +1,6 @@
 ---
 name: prove-it
-description: Choose and run the checks that prove a change works, then report what was and was not verified. Use before saying a change is done, before committing or filing a PR, and when deciding which tests to run.
+description: Run checks and report gaps when verifying changes, before claiming success, committing or opening a PR.
 ---
 
 # Prove It
@@ -49,6 +49,6 @@ Stop when the selected checks pass, unless a new edit, a failure, or a concrete 
 
 ## 5. Hand back
 
-You report; you never deliver. Return the report to the skill that called you: `factory` continues at its Deliver step, `ship` at its next step.
+You report; you never deliver. Return the report to the skill that called you: `fix-bugs-or-build-features` continues at its Deliver step, `ship` at its next step.
 
-When no skill called you (you ran on your own before saying done) and the user asked for a change to the repository, the change skipped the route. Call the Skill tool with `factory` and continue at its Deliver step, so every change leaves the same way. Skip this when the user chose to work outside `factory` (by naming a skill such as `diagnose`) or asked to keep it local.
+When no skill called you (you ran on your own before saying done) and the user asked for a change to the repository, the change skipped the route. Call the Skill tool with `fix-bugs-or-build-features` and continue at its Deliver step, so every change leaves the same way. Skip this when the user chose to work outside `fix-bugs-or-build-features` (such as a standalone diagnosis) or asked to keep it local.

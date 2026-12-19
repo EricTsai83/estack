@@ -1,6 +1,6 @@
 ---
 name: to-html
-description: Write a standalone HTML article that teaches a durable pattern, design, or engineering choice, using this project as the worked example, saved in the project's docs to learn from or share. Use when the user asks for an article or HTML write-up, or asks to record a pattern or explanation from the current work.
+description: Turn an explanation or engineering pattern into a standalone HTML article, even if the source needs clarification.
 ---
 
 # To HTML
@@ -9,7 +9,7 @@ Create a self-contained HTML knowledge article from durable ideas in the current
 
 ## Workflow
 
-1. Identify the reader, the durable subject, and what the reader should understand afterward.
+1. Identify the reader, the durable subject, and what the reader should understand afterward. If the referenced explanation is missing, ask for it before drafting.
 2. Extract useful explanations, examples, tradeoffs, caveats, code, links, and decisions. Omit conversation history, acknowledgements, tool logs, and one-time task details.
 3. For an explanatory article, follow `General Design-Pattern Method` below.
 4. Supply all background and terminology required by a reader who has not seen the conversation or repository.

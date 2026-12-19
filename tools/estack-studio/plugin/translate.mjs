@@ -8,7 +8,7 @@ async function documentLines(root, doc) {
   if (typeof doc !== "string" || !/^(station:)?[a-z0-9-]+$/.test(doc)) return null;
   const name = doc.replace(/^station:/, "");
   const file = doc.startsWith("station:")
-    ? `skills/factory/stations/${name === "statechart" ? "statechart/statechart" : name}.md`
+    ? `skills/fix-bugs-or-build-features/stations/${name === "statechart" ? "statechart/statechart" : name}.md`
     : `skills/${name}/SKILL.md`;
   try {
     return (await readFile(path.join(root, file), "utf8")).split("\n");

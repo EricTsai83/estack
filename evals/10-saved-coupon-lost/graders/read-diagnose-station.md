@@ -5,4 +5,4 @@ match: contains
 arm: with-only
 ---
 
-"type":"tool_use"[^}]*"name":"(Read|Bash)","input":\{[^}]*stations/diagnose\.md
+"type":"tool_use"[^}]*"name":"(Read|Bash)","input":\{[^}]*stations/diagnose-locally\.md

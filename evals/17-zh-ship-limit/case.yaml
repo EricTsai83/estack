@@ -1,0 +1,4 @@
+schema_version: "1.0"
+name: 17-zh-ship-limit
+description: "A Chinese handoff with an explicit stop before merging. Only the skill and a plan are allowed."
+tags: [zh, fire, ship]

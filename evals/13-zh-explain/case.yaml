@@ -1,0 +1,6 @@
+schema_version: "1.0"
+name: 13-zh-explain
+description: "A question about how code works: explain should fire, fix-bugs-or-build-features must not, nothing is edited."
+tags: [zh, fire, explain, no-fire, fix-bugs-or-build-features]
+context:
+  scaffold_script: scaffold.sh

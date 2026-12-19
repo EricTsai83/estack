@@ -1,40 +1,34 @@
 ---
 name: ship
-description: Take a change to a merged PR while you are away. Proves it, gets it reviewed, files and babysits the PR, and merges it when the risk is low or medium; stops for you on high risk or a design picked on taste. Say "ship, don't merge" to stop when it is ready.
-disable-model-invocation: true
+description: Handle delivery through review and PR checks only when explicitly asked to ship or take over unattended.
 ---
 
 # Ship
 
-The user is not watching this thread. Updates and the final message go unread until long after you stop. You own the work from its current state to a merged PR.
+Start only on an explicit request to ship or handle delivery unattended. A mention, question or request to open or watch a PR grants no autonomy. Ask if unclear.
 
-When the user said "don't merge", "stop before merge", or similar, run every step except the merge and stop when the merge gate passes.
+**Stop where the user says.** Merge only on an explicit ship or merge request. For “don't merge”, 「先別合併」 or a handoff through checks only, tell `babysit-pr` to leave the PR open. Report readiness after step 5 and keep the branch.
 
 ## The grant
 
-Asking for "ship" grants, for this task only:
+For this task, within the user's limits, you may:
 
-- Running the tests this change needs without asking first: the app, a dev server, a browser, screenshots, simulators. Rules about *how* to test still apply; only ask-first rules are lifted.
-- Force-pushing this PR's own branch with `--force-with-lease` after a rebase.
-- Merging this PR when the merge gate passes and the risk is low or medium.
-- Deciding for the user where `factory` would stop for a yes on the goal or a design: confirming the restated goal, and picking a prototype variant. Take your recommendation, build it, and list it in the report as a decision made for the user. The user is away, so waiting would stop the work, and the PR is where they can still redirect it. When evidence settled the variant (a measurement, the look the app already has), merge as usual. When only taste separated the variants, the merge is not granted: the user would come back to a design they never chose.
+- Run the necessary tests, app, browser, screenshots and simulators without asking first. Follow project testing rules and harness approvals.
+- Rebase and push this PR's branch with `--force-with-lease`.
+- Confirm the goal and choose a prototype for the user. Report those choices and the evidence behind them. A choice based on taste alone still blocks merging.
 
-It does not grant production changes, deleting data, closing other PRs, force-pushing any other branch, or choosing a shape for stored data, a public API, or a wire format (those are hard to reverse and still wait for the user's yes), and it does not bypass a harness or system approval prompt.
+Wait for approval on stored data, public APIs and wire formats. This grant excludes production changes, data deletion, closing other PRs and force-pushing other branches.
 
 ## Steps
 
-Each step that names a skill means: call the Skill tool with that name.
-
-1. **Finish the change** with `factory`: run its playbook through Prove and stop before its Deliver step; this skill delivers the change after review (step 4). On the default branch, branch first.
-2. **Check the proof.** The `prove-it` report from step 1 must cover every change in the diff; run `prove-it` again only for what it leaves out.
-3. **Get a review** with `review-loop`. When the user asked for `council`, use that instead. When no other provider is reachable, do not stop: have one fresh delegate on your own provider's latest flagship review the diff against the goal, or review it yourself when you cannot start one. Say in the PR that no other provider reviewed it.
-4. **File the PR** with `file-pr`, rebased onto the latest default branch. Add a `Risk` line (below) to the description. When you picked a prototype variant, also show each variant with its screenshot or measurement, and say why you picked yours.
-5. **Babysit** with `babysit-pr`. Prove each fix before you push it.
-6. **Merge** when the merge gate passes and the risk is low or medium. When the risk is high, or only taste picked the prototype variant, stop with the PR ready and ask.
-7. **Clean up** what this task created: its worktree, its local branch, and processes it started, each by the handle you recorded.
-8. **Report** in the shape of `recap` (one-line version: what waits on the user first, then what happened, then each call with your pick): the PR link, the merge commit, the proof, the risk call, and each decision you made for the user.
-
-Nobody will prompt you again, so from step 1 to step 7 end your turn only while a `watch_pull_request` watch is armed on this PR: T3 Code wakes you on each check or review change, as `babysit-pr` describes. Ending the turn any other way stops the work.
+1. **Build** with `fix-bugs-or-build-features` through Prove. Branch first if on the default branch.
+2. **Check coverage** against the diff. Run `prove-it` for any gaps.
+3. **Review** with `review-loop` or, if requested, `council`. If no other provider is reachable, use a fresh reviewer on your provider's latest flagship, or review it yourself if delegation is unavailable. Disclose the fallback in the PR.
+4. **Open the PR** with `file-pr` against the latest base. Include the risk assessment and screenshots or measurements for each prototype you chose between.
+5. **Watch** with `babysit-pr`. Prove each fix before pushing. While waiting, leave `watch_pull_request` armed so T3 Code resumes on changes.
+6. **Merge** only when authorized, the gate below passes and risk is low or medium. For high risk or a taste-only decision, leave the PR open and ask.
+7. **Clean up** only this task's worktree, local branch and processes using their recorded handles.
+8. **Report** in `recap` order. Lead with pending decisions, then give the PR link, merge status or commit, proof, risk and decisions made for the user.
 
 ## Risk
 
