@@ -1,10 +1,12 @@
+import { CircleDot, MessageSquare, Plus, SquareTerminal } from "lucide-react";
+import { Stationery } from "../pages/Artwork.tsx";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useStudio } from "../context.ts";
 import { focusAtEnd, keepInPanel, onScreen, revealInPanel } from "../lib/dom.ts";
 import { locate, parseBlocks, unitsOf } from "../lib/markdown.ts";
 import { draftNote, readingOrder, resolveNote } from "../lib/prompt.ts";
 import { isStatic, type SaveState } from "../lib/store.ts";
-import { pick, plural, tr } from "../lib/i18n.ts";
+import { pick, plural } from "../lib/i18n.ts";
 import type { Annotation, Issue } from "../types.ts";
 
 /** A comment being written: the passage it is about and the text so far. */
@@ -26,6 +28,7 @@ interface Notes {
 }
 
 interface Props {
+  onGeneralNote: () => void;
   tab: "notes" | "issues";
   setTab: (t: "notes" | "issues") => void;
   pending: Draft | null;
@@ -55,15 +58,15 @@ export const docLabel = (doc: { kind: string; title: string } | undefined, fallb
 let shownDraft = "";
 
 function saveText(state: SaveState): string {
-  if (state === "loading") return tr("讀取評論中…", "Loading notes…");
-  if (state === "saving") return tr("儲存中…", "Saving…");
-  if (state === "saved") return tr("已存檔", "Saved");
-  if (state === "error") return tr("存檔失敗，評論還在這頁上", "Could not save; your notes are still on this page");
-  if (state === "load-error") return tr("讀不到已存的評論；在讀到之前，新評論不會寫進檔案", "Could not read saved notes; new notes are not written to the file until they load");
+  if (state === "loading") return "Loading notes…";
+  if (state === "saving") return "Saving…";
+  if (state === "saved") return "Saved";
+  if (state === "error") return "Could not save; your notes are still on this page";
+  if (state === "load-error") return "Could not read saved notes; new notes are not written to the file until they load";
   return "";
 }
 
-/** Notes removed together, each with the place it had in the list, so 復原 puts it back there. */
+/** Notes removed together, each with the place it had in the list, so Undo puts it back there. */
 type Removed = { a: Annotation; at: number }[];
 
 function useNarrow() {
@@ -78,15 +81,31 @@ function useNarrow() {
   return narrow;
 }
 
-export function SidePanel({ tab, setTab, pending, setPending, notes, notice, onSaveDraft, onDraftClosed, onRestoreDraft, onPrompt, highlightIssue, synced, sheetOpen, setSheetOpen }: Props) {
+export function SidePanel({
+  onGeneralNote,
+  tab,
+  setTab,
+  pending,
+  setPending,
+  notes,
+  notice,
+  onSaveDraft,
+  onDraftClosed,
+  onRestoreDraft,
+  onPrompt,
+  highlightIssue,
+  synced,
+  sheetOpen,
+  setSheetOpen,
+}: Props) {
   const studio = useStudio();
-  /** Every delete still undoable, oldest first; 復原 and ⌘/Ctrl+Z take back the newest. */
+  /** Every delete still undoable, oldest first; Undo and ⌘/Ctrl+Z take back the newest. */
   const [removed, setRemoved] = useState<Removed[]>([]);
   const removedCount = removed.reduce((n, b) => n + b.length, 0);
   const [discarded, setDiscarded] = useState<Draft | null>(null);
   /** Which undo came last, so ⌘/Ctrl+Z takes back the most recent action first. */
   const lastUndo = useRef<"notes" | "draft">("notes");
-  /** 重試 disappears once the save works; focus then lands on the current tab instead of the page. */
+  /** Retry disappears once the save works; focus then lands on the current tab instead of the page. */
   const retried = useRef(false);
   const panelRef = useRef<HTMLElement>(null);
   /** Each tab keeps its own scroll position, so switching back lands where you were. */
@@ -118,11 +137,11 @@ export function SidePanel({ tab, setTab, pending, setPending, notes, notice, onS
   const loud = failed;
   const quiet = notes.state === "saving" || notes.state === "saved" || notes.state === "loading";
   const attention = failed
-    ? { text: tr("存檔失敗", "Save failed"), bad: true }
+    ? { text: "Save failed", bad: true }
     : removed.length || discarded
-      ? { text: tr("可復原", "Undo available"), bad: false }
+      ? { text: "Undo available", bad: false }
       : synced
-        ? { text: tr("已同步", "Synced"), bad: false }
+        ? { text: "Synced", bad: false }
         : null;
   const { items, update } = notes;
   const resolvedLine = (a: Annotation) => (studio.annotations.get(a.doc) ?? []).find((r) => r.ann.id === a.id)?.unit?.start;
@@ -134,7 +153,6 @@ export function SidePanel({ tab, setTab, pending, setPending, notes, notice, onS
   const draftStale = !!pending && pending.doc !== "" && !resolveNote(draftNote(pending), studio.docs);
   const draftReady = !!pending?.text.trim() && !draftStale;
   const draftUnsaved = !!pending?.text.trim();
-
 
   // Undo links stay while you are on them: when the time is up, focus or the pointer in the status area
   // keeps them a little longer, so the link never vanishes from under the keyboard.
@@ -211,7 +229,7 @@ export function SidePanel({ tab, setTab, pending, setPending, notes, notice, onS
     setRemoved((prev) => [...prev, batch]);
     lastUndo.current = "notes";
     update((all) => all.filter((a) => !ids.has(a.id)));
-    // The deleted card took focus with it; land on 復原, the one thing you may want next.
+    // The deleted card took focus with it; land on Undo, the one thing you may want next.
     requestAnimationFrame(() => panelRef.current?.querySelector<HTMLElement>("[data-undo='notes']")?.focus());
   };
 
@@ -235,152 +253,139 @@ export function SidePanel({ tab, setTab, pending, setPending, notes, notice, onS
     <aside
       ref={panelRef}
       className={`panel ${sheetOpen ? "open" : ""} ${pending ? "composing" : ""} ${failed ? "failed" : ""}`}
-      aria-label={tr("評論與 review 問題", "Notes and review issues")}
+      aria-label="Notes and review issues"
       onScroll={(e) => (tabScroll.current[shownTab.current] = e.currentTarget.scrollTop)}
     >
       <div className="panel-head">
-      <div className="panel-tabs">
-        <div className="tablist" role="tablist" aria-label={tr("評論與 review 問題", "Notes and review issues")} onKeyDown={onTabKey}>
-          <button
-            role="tab"
-            id="tab-notes"
-            aria-selected={tab === "notes"}
-            aria-controls={tab === "notes" ? "panel-notes" : undefined}
-            tabIndex={tab === "notes" ? 0 : -1}
-            onClick={() => showTab("notes")}
-          >
-            {tr("我的評論", "My notes")} <span className="count">{items.length}</span>
-            {draftUnsaved && (tab !== "notes" || collapsed) && <span className="draft-dot">{tr("草稿未存", "Unsaved draft")}</span>}
-          </button>
-          <button
-            role="tab"
-            id="tab-issues"
-            aria-selected={tab === "issues"}
-            aria-controls={tab === "issues" ? "panel-issues" : undefined}
-            tabIndex={tab === "issues" ? 0 : -1}
-            onClick={() => showTab("issues")}
-          >
-            {tr("Review 問題", "Review issues")} <span className="count">{studio.snap.issues.length}</span>
+        <div className="panel-tabs">
+          <div className="tablist" role="tablist" aria-label="Notes and review issues" onKeyDown={onTabKey}>
+            <button
+              role="tab"
+              id="tab-notes"
+              aria-selected={tab === "notes"}
+              aria-controls={tab === "notes" ? "panel-notes" : undefined}
+              tabIndex={tab === "notes" ? 0 : -1}
+              onClick={() => showTab("notes")}
+            >
+              <MessageSquare size={15} />
+              Notes <span className="count">{items.length}</span>
+              {draftUnsaved && (tab !== "notes" || collapsed) && <span className="draft-dot">Unsaved draft</span>}
+            </button>
+            <button
+              role="tab"
+              id="tab-issues"
+              aria-selected={tab === "issues"}
+              aria-controls={tab === "issues" ? "panel-issues" : undefined}
+              tabIndex={tab === "issues" ? 0 : -1}
+              onClick={() => showTab("issues")}
+            >
+              <CircleDot size={15} />
+              Issues <span className="count">{studio.snap.issues.length}</span>
+            </button>
+          </div>
+          <span className="sp" />
+          {collapsed && attention && (
+            <button
+              className={`btn sheet-alert ${attention.bad ? "bad" : ""}`}
+              onClick={() => {
+                setSheetOpen(true);
+                // The chip disappears with the opened sheet; focus the action it stood for (Retry or Undo).
+                requestAnimationFrame(() => panelRef.current?.querySelector<HTMLElement>(".panel-status button")?.focus());
+              }}
+            >
+              {attention.text}
+            </button>
+          )}
+          <button ref={toggleRef} className="sheet-toggle btn" aria-expanded={sheetOpen} onClick={() => setSheetOpen(!sheetOpen)}>
+            {sheetOpen ? "Collapse" : "Expand"}
           </button>
         </div>
-        <span className="sp" />
-        {collapsed && attention && (
-          <button
-            className={`btn sheet-alert ${attention.bad ? "bad" : ""}`}
-            onClick={() => {
-              setSheetOpen(true);
-              // The chip disappears with the opened sheet; focus the action it stood for (重試 or 復原).
-              requestAnimationFrame(() => panelRef.current?.querySelector<HTMLElement>(".panel-status button")?.focus());
-            }}
-          >
-            {attention.text}
-          </button>
+        {(loud || notice || removed.length > 0 || discarded) && (
+          <div className="panel-status" role="status" inert={collapsed}>
+            {loud && (
+              <span className="bad">
+                {saveText(notes.state)}
+                {(notes.state === "error" || notes.state === "load-error") && (
+                  <>
+                    {" · "}
+                    <button
+                      className="link"
+                      onClick={() => {
+                        retried.current = true;
+                        notes.retry();
+                      }}
+                    >
+                      Retry
+                    </button>
+                  </>
+                )}
+              </span>
+            )}
+            {removed.length > 0 && (
+              <span>
+                {`Deleted ${plural(removedCount, "note", "notes")}`} ·{" "}
+                <button
+                  data-undo="notes"
+                  className="link"
+                  onClick={() => {
+                    const back = removed[removed.length - 1];
+                    restore(back);
+                    setRemoved((r) => r.slice(0, -1));
+                    // The note comes back in Notes, and focus follows it there.
+                    showTab("notes");
+                    requestAnimationFrame(() => {
+                      const box = document.getElementById(`note-${back[0].a.id}`)?.querySelector("textarea");
+                      if (box && !box.closest("[inert]")) {
+                        keepInPanel(box);
+                        focusAtEnd(box);
+                      } else if (document.activeElement === document.body) toggleRef.current?.focus();
+                    });
+                  }}
+                >
+                  {removed.length > 1 ? `Undo the last ${removed[removed.length - 1].length}` : "Undo"}
+                </button>
+              </span>
+            )}
+            {discarded && (
+              <span>
+                Discarded a draft ·{" "}
+                <button
+                  data-undo="draft"
+                  className="link"
+                  onClick={() => {
+                    onRestoreDraft(discarded);
+                    setDiscarded(null);
+                  }}
+                >
+                  Undo
+                </button>
+              </span>
+            )}
+            {notice && <span className="notice">{notice}</span>}
+          </div>
         )}
-        <button ref={toggleRef} className="sheet-toggle btn" aria-expanded={sheetOpen} onClick={() => setSheetOpen(!sheetOpen)}>
-          {sheetOpen ? tr("收起", "Collapse") : tr("展開", "Expand")}
-        </button>
-      </div>
-      {(loud || notice || removed.length > 0 || discarded) && (
-        <div
-          className="panel-status"
-          role="status"
-          inert={collapsed}
-        >
-          {loud && (
-            <span className="bad">
-              {saveText(notes.state)}
-              {(notes.state === "error" || notes.state === "load-error") && (
-                <>
-                  {" · "}
-                  <button
-                    className="link"
-                    onClick={() => {
-                      retried.current = true;
-                      notes.retry();
-                    }}
-                  >
-                    {tr("重試", "Retry")}
-                  </button>
-                </>
-              )}
-            </span>
-          )}
-          {removed.length > 0 && (
-            <span>
-              {tr(`已刪除 ${removedCount} 則評論`, `Deleted ${plural(removedCount, "note", "notes")}`)} ·{" "}
-              <button
-                data-undo="notes"
-                className="link"
-                onClick={() => {
-                  const back = removed[removed.length - 1];
-                  restore(back);
-                  setRemoved((r) => r.slice(0, -1));
-                  // The note comes back in 我的評論, and focus follows it there.
-                  showTab("notes");
-                  requestAnimationFrame(() => {
-                    const box = document.getElementById(`note-${back[0].a.id}`)?.querySelector("textarea");
-                    if (box && !box.closest("[inert]")) {
-                      keepInPanel(box);
-                      focusAtEnd(box);
-                    } else if (document.activeElement === document.body) toggleRef.current?.focus();
-                  });
-                }}
-              >
-                {removed.length > 1
-                  ? tr(`復原最近 ${removed[removed.length - 1].length} 則`, `Undo the last ${removed[removed.length - 1].length}`)
-                  : tr("復原", "Undo")}
-              </button>
-            </span>
-          )}
-          {discarded && (
-            <span>
-              {tr("已放棄一則草稿", "Discarded a draft")} ·{" "}
-              <button
-                data-undo="draft"
-                className="link"
-                onClick={() => {
-                  onRestoreDraft(discarded);
-                  setDiscarded(null);
-                }}
-              >
-                {tr("復原", "Undo")}
-              </button>
-            </span>
-          )}
-          {notice && <span className="notice">{notice}</span>}
-        </div>
-      )}
       </div>
       {tab === "notes" ? (
         <div className="panel-body" id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" inert={collapsed}>
           {pending && (
-            <Composer
-              draft={pending}
-              onChange={setPending}
-              onSave={() => onSaveDraft(pending)}
-              onCancel={cancel}
-              stale={draftStale}
-            />
+            <Composer draft={pending} onChange={setPending} onSave={() => onSaveDraft(pending)} onCancel={cancel} stale={draftStale} />
           )}
           {!items.length && !pending && (
-            <p className="muted small">
-              {tr("在原文裡選取一段文字，按「評論這段」", "Select a passage in the source and press \"Comment\"")}
-              <span className="keys">
-                {tr("（或按 ", " (or ")}
-                <kbd>C</kbd>
-                {tr("）", ")")}
-              </span>
-              {tr("。", ". ")}
-              {isStatic ? (
-                tr("這是靜態快照，評論只存在這個瀏覽器裡", "This is a static snapshot; notes live only in this browser")
-              ) : (
-                <>
-                  {tr("評論存在 ", "Notes are kept in ")}
-                  <code>tools/estack-studio/.studio/</code>
-                </>
-              )}
-              {tr("，累積好了再一次產生 prompt。", "; generate one prompt once you have collected them.")}
-            </p>
+            <div className="empty">
+              <Stationery />
+              <strong>No notes yet</strong>
+              <p>Select text in the source and click Comment to leave a note.</p>
+              <button className="btn" onClick={onGeneralNote}>
+                <Plus size={15} />
+                Add general note
+              </button>
+            </div>
+          )}
+          {!!items.length && !pending && (
+            <button className="btn" onClick={onGeneralNote}>
+              <Plus size={14} />
+              Add general note
+            </button>
           )}
           {/* Listed in the same order the prompt numbers them. */}
           {[...items].sort(readingOrder(studio.docs)).map((a) => (
@@ -388,24 +393,20 @@ export function SidePanel({ tab, setTab, pending, setPending, notes, notice, onS
           ))}
           <div className="panel-foot">
             <button className="btn primary" disabled={!ready && !draftReady} onClick={onPrompt}>
-              {tr(
-                `產生 prompt（${ready + (draftReady ? 1 : 0)} 則${draftReady ? "，含草稿" : ""}）`,
-                `Generate prompt (${ready + (draftReady ? 1 : 0)}${draftReady ? ", with draft" : ""})`,
-              )}
+              <SquareTerminal size={16} />
+              {`Generate prompt (${ready + (draftReady ? 1 : 0)}${draftReady ? ", with draft" : ""})`}
             </button>
             {/* Routine save progress sits here, in a slot of its own, so it never moves anything. Not announced:
                 it changes at every pause in typing; failures are announced by the status row. */}
             <span className="save-mark muted">
-              {quiet ? saveText(notes.state) : ""}
+              {quiet ? saveText(notes.state) : isStatic ? "Notes saved in this browser" : "Notes saved locally"}
             </span>
-            {empty > 0 && <div className="muted small">{tr(`${empty} 則評論是空的，不會放進 prompt。`, `${plural(empty, "note is", "notes are")} empty and left out of the prompt.`)}</div>}
+            {empty > 0 && <div className="muted small">{`${plural(empty, "note is", "notes are")} empty and left out of the prompt.`}</div>}
             {stale.length > 0 && (
               <div className="row small">
-                <span className="muted">
-                  {tr(`${stale.length} 則的原文已經改掉，不會放進 prompt。`, `The source of ${plural(stale.length, "note", "notes")} changed; left out of the prompt.`)}
-                </span>
+                <span className="muted">{`The source of ${plural(stale.length, "note", "notes")} changed; left out of the prompt.`}</span>
                 <button className="link" onClick={() => remove(stale)}>
-                  {tr(`清掉這 ${stale.length} 則`, `Clear ${stale.length === 1 ? "it" : `these ${stale.length}`}`)}
+                  {`Clear ${stale.length === 1 ? "it" : `these ${stale.length}`}`}
                 </button>
               </div>
             )}
@@ -414,15 +415,18 @@ export function SidePanel({ tab, setTab, pending, setPending, notes, notice, onS
       ) : (
         <div className="panel-body" id="panel-issues" role="tabpanel" aria-labelledby="tab-issues" inert={collapsed}>
           <p className="muted small">
-            {tr("review 時整理出的問題，放在 ", "Issues collected during review, kept in ")}
+            {"Issues collected during review, kept in "}
             <code>review/issues.json</code>
-            {tr(
-              "。「加入評論」會把它變成一則評論，跟你的評論一起產生 prompt。",
-              ". \"Add as note\" turns one into a note that goes into the prompt with yours.",
-            )}
+            {'. "Add as note" turns one into a note that goes into the prompt with yours.'}
           </p>
           {studio.snap.issues.map((i) => (
-            <IssueCard key={i.id} issue={i} highlight={highlightIssue?.id === i.id ? highlightIssue.nonce : 0} items={items} update={update} />
+            <IssueCard
+              key={i.id}
+              issue={i}
+              highlight={highlightIssue?.id === i.id ? highlightIssue.nonce : 0}
+              items={items}
+              update={update}
+            />
           ))}
         </div>
       )}
@@ -430,7 +434,19 @@ export function SidePanel({ tab, setTab, pending, setPending, notes, notice, onS
   );
 }
 
-function Composer({ draft, onChange, onSave, onCancel, stale }: { draft: Draft; onChange: (d: Draft) => void; onSave: () => void; onCancel: () => void; stale: boolean }) {
+function Composer({
+  draft,
+  onChange,
+  onSave,
+  onCancel,
+  stale,
+}: {
+  draft: Draft;
+  onChange: (d: Draft) => void;
+  onSave: () => void;
+  onCancel: () => void;
+  stale: boolean;
+}) {
   const studio = useStudio();
   const ref = useRef<HTMLTextAreaElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -451,23 +467,20 @@ function Composer({ draft, onChange, onSave, onCancel, stale }: { draft: Draft; 
   return (
     <div className="composer" ref={box}>
       <div className="note-doc">
-        {docLabel(doc, draft.doc)}:{draft.line}
+        {draft.doc ? `${docLabel(doc, draft.doc)}:${draft.line}` : "General note"}
         {draft.endLine > draft.line ? `–${draft.endLine}` : ""}
       </div>
-      <blockquote lang="en">{draft.quote}</blockquote>
+      {draft.quote && <blockquote lang="en">{draft.quote}</blockquote>}
       {stale && (
         <div className="small bad">
-          {tr(
-            "原文已經改了，這段對不到；這則草稿不會放進 prompt。可以複製文字後重新選取。",
-            "The source changed and this passage is gone; the draft stays out of the prompt. Copy your text and select again.",
-          )}
+          The source changed and this passage is gone; the draft stays out of the prompt. Copy your text and select again.
         </div>
       )}
       <textarea
         ref={ref}
-        aria-label={tr(`新評論 ${docLabel(doc, draft.doc)}:${draft.line}`, `New note ${docLabel(doc, draft.doc)}:${draft.line}`)}
+        aria-label={!draft.doc ? "New general note" : `New note ${docLabel(doc, draft.doc)}:${draft.line}`}
         value={draft.text}
-        placeholder={tr("想怎麼改？為什麼？（⌘/Ctrl + Enter 儲存）", "What should change, and why? (⌘/Ctrl + Enter to save)")}
+        placeholder="What should change, and why? (⌘/Ctrl + Enter to save)"
         onChange={(e) => onChange({ ...draft, text: e.target.value })}
         onKeyDown={(e) => {
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && canSave) onSave();
@@ -477,17 +490,27 @@ function Composer({ draft, onChange, onSave, onCancel, stale }: { draft: Draft; 
       />
       <div className="row">
         <button className="btn primary" disabled={!canSave} onClick={onSave}>
-          {tr("儲存評論", "Save note")}
+          Save note
         </button>
         <button className="btn" onClick={onCancel}>
-          {tr("放棄", "Discard")}
+          Discard
         </button>
       </div>
     </div>
   );
 }
 
-function NoteCard({ a, line, update, onRemove }: { a: Annotation; line: number | undefined; update: Notes["update"]; onRemove: () => void }) {
+function NoteCard({
+  a,
+  line,
+  update,
+  onRemove,
+}: {
+  a: Annotation;
+  line: number | undefined;
+  update: Notes["update"];
+  onRemove: () => void;
+}) {
   const studio = useStudio();
   const doc = studio.docs.get(a.doc);
   const general = a.doc === "";
@@ -496,27 +519,27 @@ function NoteCard({ a, line, update, onRemove }: { a: Annotation; line: number |
     <div className={`note ${stale ? "stale" : ""}`} id={`note-${a.id}`}>
       <div className="note-top">
         {general ? (
-          <span className="b">{tr("整體評論", "General note")}</span>
+          <span className="b">General note</span>
         ) : (
           <button className="link mono" onClick={() => studio.openDoc(a.doc, line)}>
             {docLabel(doc, a.doc)}
             {line ? `:${line}` : ""}
           </button>
         )}
-        {stale ? <span className="badge b-done">{tr("原文已改", "Source changed")}</span> : <span className="badge b-open">{tr("未處理", "Open")}</span>}
+        {stale ? <span className="badge b-done">Source changed</span> : <span className="badge b-open">Open</span>}
         <span className="sp" />
         <button className="link danger" onClick={onRemove}>
-          {tr("刪除", "Delete")}
+          Delete
         </button>
       </div>
       {a.quote && <blockquote lang="en">{a.quote}</blockquote>}
-      {!a.comment.trim() && <div className="small bad">{tr("評論是空的，不會放進 prompt", "Empty note; left out of the prompt")}</div>}
+      {!a.comment.trim() && <div className="small bad">Empty note; left out of the prompt</div>}
       <textarea
-        aria-label={general ? tr("整體評論", "General note") : `${tr("評論", "Note")} ${docLabel(doc, a.doc)}${line ? `:${line}` : ""}`}
+        aria-label={general ? "General note" : `Note ${docLabel(doc, a.doc)}${line ? `:${line}` : ""}`}
         onKeyDown={(e) => {
           // Esc goes back to the passage, when it is on screen; otherwise focus stays here.
           if (e.key !== "Escape" || !line) return;
-          // The same passage can be shown more than once (inside handoff boxes): take the one on screen.
+          // Find the passage on screen, including a generated copy.
           const passage = [
             ...document.querySelectorAll<HTMLElement>(`.doc-body [data-note-doc="${a.doc}"][data-note-start="${line}"]`),
             ...document.querySelectorAll<HTMLElement>(`.doc-body [data-doc="${a.doc}"][data-start="${line}"]`),
@@ -524,7 +547,7 @@ function NoteCard({ a, line, update, onRemove }: { a: Annotation; line: number |
           passage?.focus({ preventScroll: true });
         }}
         value={a.comment}
-        placeholder={tr("評論", "Note")}
+        placeholder="Note"
         onChange={(e) => {
           const comment = e.target.value;
           update((list) => list.map((x) => (x.id === a.id ? { ...x, comment } : x)));
@@ -551,8 +574,8 @@ function IssueCard({ issue, highlight, items, update }: { issue: Issue; highligh
       ref.current.focus({ preventScroll: true });
     });
   }, [highlight]);
-  const sev = { high: tr("高", "High"), mid: tr("中", "Mid"), low: tr("低", "Low") }[issue.sev];
-  const comment = tr(`Review #${issue.id}「${pick(issue.title)}」：${pick(issue.body)}`, `Review #${issue.id} "${pick(issue.title)}": ${pick(issue.body)}`);
+  const sev = { high: "High", mid: "Mid", low: "Low" }[issue.sev];
+  const comment = `Review #${issue.id} "${pick(issue.title)}": ${pick(issue.body)}`;
   const add = (doc: string, quote: string, line?: number, endLine?: number) =>
     update((list) => [...list, { id: newId(), doc, quote, line, endLine, comment, issue: issue.id, createdAt: new Date().toISOString() }]);
   // Matched by issue number, so editing the added note's text does not offer the same issue again.
@@ -566,13 +589,13 @@ function IssueCard({ issue, highlight, items, update }: { issue: Issue; highligh
           #{issue.id} {pick(issue.title)}
         </b>
       </div>
-      {issue.status === "draft" && <span className="badge b-chg issue-badge">{tr("修改稿在工作區", "Draft fix in working tree")}</span>}
+      {issue.status === "draft" && <span className="badge b-chg issue-badge">Draft fix in working tree</span>}
       <p>{pick(issue.body)}</p>
       {issue.anchors.length === 0 && (
         <div className="anchor">
-          <span className="muted">{tr("整體問題，不指向某一段", "General issue, not about one passage")}</span>
+          <span className="muted">General issue, not about one passage</span>
           <button className="link" aria-disabled={has("", "")} onClick={() => !has("", "") && add("", "")}>
-            {has("", "") ? tr("已加入 ✓", "Added ✓") : tr("加入為整體評論", "Add as general note")}
+            {has("", "") ? "Added ✓" : "Add as general note"}
           </button>
         </div>
       )}
@@ -584,11 +607,16 @@ function IssueCard({ issue, highlight, items, update }: { issue: Issue; highligh
           <div key={k} className="anchor">
             <button className="link mono" disabled={!unit} onClick={() => unit && studio.openDoc(an.doc, unit.start)}>
               {docLabel(doc, an.doc)}
-              {unit ? `:${unit.start}` : tr("（原文已改）", " (source changed)")}
+              {unit ? `:${unit.start}` : " (source changed)"}
             </button>
             {/* aria-disabled, not disabled: a button that disables itself under focus drops focus to the page. */}
-            <button className="link" disabled={!unit} aria-disabled={added} onClick={() => unit && !added && add(an.doc, an.quote, unit.start, unit.end)}>
-              {added ? tr("已加入 ✓", "Added ✓") : tr("加入評論", "Add as note")}
+            <button
+              className="link"
+              disabled={!unit}
+              aria-disabled={added}
+              onClick={() => unit && !added && add(an.doc, an.quote, unit.start, unit.end)}
+            >
+              {added ? "Added ✓" : "Add as note"}
             </button>
           </div>
         );

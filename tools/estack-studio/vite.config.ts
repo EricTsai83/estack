@@ -17,5 +17,5 @@ export default defineConfig({
   },
   // Scan only the app entry, not the exported single-file HTML.
   optimizeDeps: { entries: ["index.html"] },
-  build: { cssCodeSplit: false },
+  build: { cssCodeSplit: false, assetsInlineLimit: 120_000 },
 });

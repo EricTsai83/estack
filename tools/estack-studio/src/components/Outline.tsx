@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useStudio } from "../context.ts";
 import { kindLabel } from "../lib/handoffs.ts";
-import { getLang, groupLabel, tr } from "../lib/i18n.ts";
+import { groupLabel } from "../lib/i18n.ts";
 import { headingAt, parseBlocks, sectionRange } from "../lib/markdown.ts";
 import type { Handoff } from "../types.ts";
 
@@ -9,28 +9,24 @@ import type { Handoff } from "../types.ts";
 export function Outline() {
   const studio = useStudio();
   const roots = useMemo(
-    () =>
-      studio.snap.docs.filter(
-        (d) => d.kind === "skill" && !d.generated && (studio.handoffs.get(d.key) ?? []).length > 0,
-      ),
+    () => studio.snap.docs.filter((d) => d.kind === "skill" && !d.generated && (studio.handoffs.get(d.key) ?? []).length > 0),
     [studio],
   );
   const [allOpen, setAllOpen] = useState<number>(0);
   return (
     <div className="outline">
-      <h1 className="sr-only">{tr("呼叫大綱", "Call outline")}</h1>
-      {getLang() === "en" ? (
-        <p className="muted">
-          One tree per skill that hands off. The trees come straight from the skills' own wording: phrases like "call the Skill tool with" and "read <code>stations/…</code>". The grey text is that sentence; each row's location (↗) jumps to it in the source.
-        </p>
-      ) : (
-        <p className="muted">
-          每個有往下交接的 skill 一棵樹。樹直接從 skill 的原文抽出來：「call the Skill tool with」、「read <code>stations/…</code>」這類寫法。灰字是原文的那一句，每列的位置（↗）點了會跳到原文那一句。
-        </p>
-      )}
+      <h1 className="sr-only">Call outline</h1>
+      <p className="muted">
+        One tree per skill that hands off. The trees come straight from the skills' own wording: phrases like "call the Skill tool with" and
+        "read <code>stations/…</code>". The grey text is that sentence; each row's location (↗) jumps to it in the source.
+      </p>
       <div className="doc-tools">
-        <button className="btn" onClick={() => setAllOpen((n) => Math.abs(n) + 1)}>{tr("展開第一層", "Expand first level")}</button>
-        <button className="btn" onClick={() => setAllOpen((n) => -(Math.abs(n) + 1))}>{tr("全部收合", "Collapse all")}</button>
+        <button className="btn" onClick={() => setAllOpen((n) => Math.abs(n) + 1)}>
+          Expand first level
+        </button>
+        <button className="btn" onClick={() => setAllOpen((n) => -(Math.abs(n) + 1))}>
+          Collapse all
+        </button>
       </div>
       {roots.map((d, k) => (
         <div key={d.key} className="tree-root">
@@ -41,7 +37,21 @@ export function Outline() {
   );
 }
 
-function DocNode({ docKey, section, ancestors, defaultOpen, signal, root }: { docKey: string; section?: string; ancestors: string[]; defaultOpen: boolean; signal: number; root?: boolean }) {
+function DocNode({
+  docKey,
+  section,
+  ancestors,
+  defaultOpen,
+  signal,
+  root,
+}: {
+  docKey: string;
+  section?: string;
+  ancestors: string[];
+  defaultOpen: boolean;
+  signal: number;
+  root?: boolean;
+}) {
   const studio = useStudio();
   const doc = studio.docs.get(docKey);
   const [open, setOpen] = useState(defaultOpen);
@@ -71,15 +81,15 @@ function DocNode({ docKey, section, ancestors, defaultOpen, signal, root }: { do
     <div className="kids">
       {groups.map((g) => (
         <div key={g.heading || "(top)"} className="section">
-          <div className="section-h">{g.heading || tr("（開頭）", "(top)")}</div>
-          {g.items.map((h, k) => <HandoffNode key={`${h.line}-${h.target}-${k}`} h={h} ancestors={ancestors} />)}
+          <div className="section-h">{g.heading || "(top)"}</div>
+          {g.items.map((h, k) => (
+            <HandoffNode key={`${h.line}-${h.target}-${k}`} h={h} ancestors={ancestors} />
+          ))}
         </div>
       ))}
     </div>
   ) : (
-    <div className="kids muted small">
-      {section ? tr(`§ ${section} 裡沒有再往下交接。`, `No further handoffs in § ${section}.`) : tr("這裡沒有再往下交接。", "No further handoffs here.")}
-    </div>
+    <div className="kids muted small">{section ? `No further handoffs in § ${section}.` : "No further handoffs here."}</div>
   );
 
   if (!root) return body;
@@ -88,16 +98,20 @@ function DocNode({ docKey, section, ancestors, defaultOpen, signal, root }: { do
     <div className="node-wrap" style={srcRoom(src)}>
       <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
         <summary className="node">
-          <span className="tw" aria-hidden>▸</span>
+          <span className="tw" aria-hidden>
+            ▸
+          </span>
           <span className="lbl">{doc.title}</span>
           <span className="badge b-entry">{groupLabel(doc.group)}</span>
           {!(studio.incoming.get(docKey) ?? []).length && (
-            <span className="muted small">{tr("沒有其他 skill 呼叫它，從使用者開始", "No other skill calls it; it starts from the user")}</span>
+            <span className="muted small">No other skill calls it; it starts from the user</span>
           )}
         </summary>
         {open && body}
       </details>
-      <button className="srcbtn" title={tr("打開這個檔案", "Open this file")} onClick={() => studio.openDoc(docKey)}>{src}</button>
+      <button className="srcbtn" title="Open this file" onClick={() => studio.openDoc(docKey)}>
+        {src}
+      </button>
     </div>
   );
 }
@@ -110,14 +124,21 @@ function HandoffNode({ h, ancestors }: { h: Handoff; ancestors: string[] }) {
   const cycle = ancestors.includes(h.target);
   const src = `${from?.path.replace(/^skills\//, "")}:${h.line} ↗`;
   const srcBtn = (
-    <button className="srcbtn" title={tr("在原文中看這一句", "See this sentence in the source")} onClick={() => studio.openDoc(h.from, h.line)}>{src}</button>
+    <button className="srcbtn" title="See this sentence in the source" onClick={() => studio.openDoc(h.from, h.line)}>
+      {src}
+    </button>
   );
   const row = (
     <>
-      <span className="tw" aria-hidden>{cycle ? "↩" : "▸"}</span>
+      <span className="tw" aria-hidden>
+        {cycle ? "↩" : "▸"}
+      </span>
       <span className={`badge b-${h.kind}`}>{kindLabel(h.kind)}</span>
-      <span className="lbl">{target?.title ?? h.target}{h.section ? ` § ${h.section}` : ""}</span>
-      {cycle && <span className="badge b-cycle">{tr("迴圈", "loop")}</span>}
+      <span className="lbl">
+        {target?.title ?? h.target}
+        {h.section ? ` § ${h.section}` : ""}
+      </span>
+      {cycle && <span className="badge b-cycle">loop</span>}
       <span className="cond">{h.sentence}</span>
     </>
   );
