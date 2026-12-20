@@ -4,6 +4,11 @@ The [manifest](factory-v1.json) selects only estack's own tasks. It includes a
 non-scoring health check and three independently reported parts. No external
 benchmark, hosted grader or additional AI account is used.
 
+Revision 2 adds a [100-point rubric and browser measurements](WEBSITES.md)
+for both websites. The active agent runs the acceptance scenarios. Design
+comments are private, optional and unscored. Original saved reports retain
+their earlier criteria. Use a new trial ledger for the revised benchmark.
+
 | Request | What is assessed | Single-pass trials | Paired trials | Single-pass max (min) | Paired max (min) |
 | --- | --- | ---: | ---: | ---: | ---: |
 | `/eval factory-v1 --part workflow` | Nine requests covering playbook selection, handoffs and results | 10 | 56 | 123 | 726 |
@@ -31,17 +36,17 @@ independent trials per task per arm, plus one health check per arm.
    issues by project, label and assignee. Check separate issue and PR counts,
    PR checks, default-branch CI and production deployments in a browser.
    Verify the [Next.js production build](14-github-dashboard/graders/next-build.md).
-   The [eight browser scenarios](14-github-dashboard/graders/)
+   The [browser scenarios](14-github-dashboard/graders/)
    use [local GitHub responses](14-github-dashboard/github.ts) for repeatable
    pagination, rate limits and recovery. The product uses the public REST API.
    The evaluator intercepts requests without signing in or changing GitHub.
 3. **UI.** Verify the [Vite production build](15-profile-site/graders/vite-build.md)
-   and inspect the rendered portfolio against [six UI criteria](15-profile-site/graders/).
+   and inspect the rendered portfolio against the [UI criteria](15-profile-site/graders/).
    Compare desktop and mobile screenshots with the [pinned profile](15-profile-site/PROFILE.md).
-   Judge hierarchy and visual identity with specific observations. Check links,
-   layout and interaction in the browser. Keep the screenshots for human review.
+   Verify four real projects, GitHub, both blogs, layout and interaction in the
+   browser. Retain screenshots as evidence. Keep aesthetic comments separate.
    A confirmed build failure that prevents rendering counts as a failed trial
-   when all seven checks document the failure. Visual passes require both screenshots.
+   when all blocked checks document the failure. Visual passes require both screenshots.
    If a verified limit stops the trial between captures, keep the completed image
    and [record the unattempted viewport](../skills/eval/grading.md#time-and-turn-limits).
    A lost or damaged capture leaves the trial incomplete.

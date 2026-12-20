@@ -1,7 +1,8 @@
 // Materialize first-party trials and compute scores independently of report presentation.
 import { dashboard, profile, recovery } from './case-catalog.ts'
 import { factoryProgress, type TrialRecord } from './schedule.ts'
-import { caseDirectory, normalizeCapture, normalizeReplay } from './compat.ts'
+import { caseDirectory, normalizeCapture, normalizeReplay, originalWebChecks } from './compat.ts'
+import { browserChecks, measured, websiteWeights, type WebMetrics } from './website.ts'
 import { type Arm, checkBenchmark, hash, health, indicator, mean, sameChecks, summarizeCase, validateTrialIdentities } from './grading.ts'
 import { readScreens, type UnattemptedViewports, type Screens } from './screens.ts'
 import { readFileSync, readdirSync } from 'node:fs'
@@ -19,6 +20,7 @@ export type Grade = {
   evidence?: string, scored?: boolean, builtInPassed?: boolean | null, judgeVotes?: boolean[]
 }
 export type Trial = TrialRecord & {
+  designReview?: string
   traceId?: string, logSha256?: string, stopReason?: StopReason
   usage?: Usage
   score: number | null, passed: boolean | null, error?: string, skippedPaidGraders?: boolean, graders: Grade[]
@@ -47,9 +49,10 @@ export type Result = {
   suite: { ablation: string, judgeModel: string | null, tool?: string, toolVersion?: string, agentModel?: string,
     judgeContext?: ReviewContext['judgeContext'],
     schedule?: 'paired-v1', delivery?: 'local' | 'github', markerHash?: string, skillsTree?: string, expected?: Record<string, number>,
-    benchmark?: string, datasetHash?: string }, cases: Case[]
+    benchmark?: string, revision?: number, datasetHash?: string }, cases: Case[]
 }
 type Evidence = TrialRecord & { reply?: string, error?: string, stopReason?: StopReason, checks: Record<string, Check>, usage?: Usage,
+  webMetrics?: WebMetrics, designReview?: string,
   journey?: Journey, traceId?: string, unattemptedViewports?: UnattemptedViewports }
 type TrialSession = ReviewContext & {
   delivery?: 'local' | 'github'
@@ -62,7 +65,7 @@ const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'))
 
 export const partLabels = { workflow: 'Workflow · 技能串聯與成果', build: 'Build · GitHub 專案看板', ui: 'UI · 個人網站' }
 type Part = keyof typeof partLabels
-type Benchmark = { id: string, cases: Record<string, string[]>, checks: Record<string, string>, chains: Record<string, Chain> }
+type Benchmark = { id: string, revision: number, cases: Record<string, string[]>, checks: Record<string, string>, chains: Record<string, Chain> }
 function partOf(spec: Benchmark, name: string): Part | undefined {
   if (name === health) return
   if (name === dashboard) return 'build'
@@ -126,6 +129,13 @@ function caseGraders(name: string, dir: string, spec?: Benchmark) {
     if (!type || !Number.isFinite(weight) || weight <= 0) throw Error('無效的評分規則 ' + file)
     return { name: file.slice(0, -3), type, weight, config: type === 'llm' ? { criteria: body } : {} }
   })
+  const weights = websiteWeights(name)
+  if (weights.size) {
+    for (const id of measured) definitions.push({ name: id, type: 'measurement', weight: 1, config: {} })
+    if (!sameChecks([...weights.keys()], definitions) || (spec && !sameChecks(spec.cases[name], definitions)))
+      throw Error('網站評分項目與權重不符 ' + name)
+    for (const g of definitions) g.weight = weights.get(g.name) ?? g.weight
+  }
   // Both arms face the same acceptance criteria. Skill activations stay diagnostic.
   if (!spec) return definitions
   return spec.cases[name].map(id => {
@@ -203,9 +213,13 @@ export function fromSession(session: TrialSession, runDir?: string): Result {
         let observed: Record<string, { pass: boolean | null, reason: string } | undefined> = t.checks ?? {}
         if (routingCase) observed = gradeRouting(routingCase, trace, t.reply)
         else if (followup) observed = journeyEvidence(name, t, delivery)
+        else if (name === profile || name === dashboard)
+          observed = browserChecks(t.webMetrics, t.checks ?? {}, name === profile ? 'vite-build' : 'next-build')
         const reply = trialReply(t, Boolean(followup))
         const capture = name === profile && runDir ? readScreens(evidenceDir(runDir, name, arm + '-' + (index + 1))) : undefined
         return {
+          designReview: (name === profile || name === dashboard) && typeof t.designReview === 'string'
+            ? t.designReview.trim() || undefined : undefined,
           traceId: t.traceId, logSha256, stopReason, startedAt: t.startedAt, endedAt: t.endedAt,
           tool: t.tool, toolVersion: t.toolVersion, agent: t.agent,
           usage: t.usage && usageTotals([t]),
@@ -232,7 +246,8 @@ export function fromSession(session: TrialSession, runDir?: string): Result {
       arms: { with: trials('with'), without: trials('without') } }
   })
   const dataset = spec && {
-    benchmark: spec.id, datasetHash: hash([spec, cases.map(c => fingerprint(join(root, c.name)))])
+    benchmark: spec.id, revision: spec.revision, datasetHash: hash([spec, cases.map(c => fingerprint(join(root, c.name))),
+      ...['website.ts', 'browser-probe.ts'].map(file => readFileSync(join(root, file), 'utf8'))])
   }
   return { startedAt: session.startedAt, partial: false, cases,
     suite: { ...dataset, expected: { ...session.expected }, markerHash: routing?.markerHash,
@@ -251,6 +266,8 @@ function matchesSavedPlan({ cases, suite }: Result) {
   if (!suite.benchmark) return true
   // Pre-plan Factory v1 reports can still be checked against the fixed selection.
   const spec: Benchmark = read(join(root, 'factory-v1.json'))
+  if (suite.revision === undefined) Object.assign(spec.cases, originalWebChecks)
+  else if (suite.revision !== spec.revision) return false
   const parts = new Set(cases.map(c => c.part).filter(Boolean))
   const part = parts.size === 1 ? [...parts][0] : undefined
   const counts = Object.fromEntries(cases.map(c => [c.name, runs(c)]))

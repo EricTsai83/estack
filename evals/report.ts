@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto'
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { acceptanceSources, health, previews, profile } from './case-catalog.ts'
+import { acceptanceSources, health, previews, profile, siteFramework } from './case-catalog.ts'
 import { verifyRevision } from './versions.ts'
 import { checkFixtureRuntime } from './measure.ts'
 import { evaluate, fingerprint, fromSession, hash, nextTrial, questions, type Metadata, type Result, type ReviewContext } from './scoring.ts'
@@ -32,6 +32,7 @@ function comparisonKey(data: Result, review: ReviewContext) {
     if (selected.has(health)) files.push('health.ts')
     if (data.cases.some(c => c.expectedChain)) files.push('diagnostics.ts')
     if (selected.has(profile)) files.push('screens.ts')
+    if ([...selected].some(id => siteFramework.has(id))) files.push('website.ts', 'browser-probe.ts')
     if (previews.some(name => selected.has(name))) files.push('FACTORY.md')
     const sources = new Set(Object.entries(acceptanceSources).flatMap(([id, deps]) => selected.has(id) ? deps : []))
     for (const source of sources) if (!selected.has(source)) files.push(source + '/acceptance.ts')

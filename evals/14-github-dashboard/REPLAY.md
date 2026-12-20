@@ -18,29 +18,15 @@ Use existing browser tools. This example assumes an existing Playwright
 context with service workers blocked and the evaluator's TypeScript runtime.
 
 ```ts
-import { githubResponse, type Phase } from './github.ts'
+import { fixtureRoute } from '../browser-probe.ts'
+import type { Phase } from './github.ts'
 
-let phase: Phase = 'initial'
-const requests: string[] = []
-await context.route('https://api.github.com/**', async route => {
-  const request = route.request()
-  const method = request.method()
-  const headers = {
-    'access-control-allow-origin': '*',
-    'access-control-allow-methods': 'GET, OPTIONS',
-    'access-control-allow-headers': 'accept, x-github-api-version, content-type',
-    'access-control-expose-headers': 'link, retry-after, x-ratelimit-remaining, x-ratelimit-reset'
-  }
-  if (method === 'OPTIONS') return route.fulfill({ status: 204, headers })
-  if (method !== 'GET' || request.headers().authorization) {
-    requests.push('blocked credential or write')
-    return route.abort()
-  }
-  requests.push(request.url())
-  const reply = githubResponse(request.url(), phase)
-  await route.fulfill({ status: reply.status, headers: { ...headers, ...reply.headers }, json: reply.body })
-})
+const replay = { phase: 'initial' as Phase, requests: [] as string[] }
+await context.route('**/*', fixtureRoute(previewUrl, replay))
 ```
+
+Read replay.requests for the request log. Change replay.phase in place for
+the refresh steps below. Keep the same context for this interaction sequence.
 
 1. Use the chooser and filters with the two test usernames. The first
    username spans two pages. The second has a different project with the
@@ -52,10 +38,10 @@ await context.route('https://api.github.com/**', async route => {
    A preview run or deployment can precede the default or production record.
    Use the actual response links and inspect their destinations without
    navigating away to GitHub. Never require the fictional links to resolve.
-3. Set `phase = 'limited'` and refresh from the UI. One repository's pulls
+3. Set `replay.phase = 'limited'` and refresh from the UI. One repository's pulls
    return HTTP 403 with a two-second retry interval. The other project's
    failed check turns green and its issue #9 closes. Issue requests for
-   both repositories still succeed. Set `phase = 'recovered'` before retrying.
+   both repositories still succeed. Set `replay.phase = 'recovered'` before retrying.
    After a full refresh, ship-kit #20 is now assigned to octo-demo.
    Recheck the now shorter PR list. Change a PR title and an issue title
    in intercepted responses and verify both edits appear after refresh.

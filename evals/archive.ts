@@ -85,6 +85,7 @@ export function archive(run: string, base = join(import.meta.dirname, 'benchmark
           delete trial.traceId
           delete trial.logSha256
           delete trial.reply
+          delete trial.designReview
           delete trial.error
           if (trial.chain) trial.chain.reason = trial.chain.pass ? '通過' : '未通過'
           for (const g of trial.graders) {

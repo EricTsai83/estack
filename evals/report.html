@@ -77,6 +77,11 @@ h3 small{margin-left:auto;color:var(--muted);font-size:12px}
 .choice:focus-visible+label,summary:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 .check-count{margin-left:auto;font-size:13px;color:var(--text);font-weight:550}
 .answer,.grades{flex-basis:100%;position:relative}
+.scorecard,.design-note{padding:18px 0;border-bottom:1px solid var(--line);font-size:14px}
+.scorecard>div{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));margin-top:12px}
+.scorecard b{display:block;font-size:18px;margin:4px 0;font-variant-numeric:tabular-nums}
+.scorecard meter{width:100%}
+.design-note p{white-space:pre-wrap;overflow-wrap:anywhere}
 .screens{display:grid;grid-template-columns:2fr 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
 .screens figure{margin:0;overflow:auto;max-height:540px}.screens figcaption{font-size:13px;color:var(--muted);margin-bottom:8px}
 .screens img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px}

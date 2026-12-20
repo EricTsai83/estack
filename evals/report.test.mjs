@@ -182,7 +182,10 @@ test('host-neutral session reads every rubric and distinguishes unknown routing 
   for (const c of cases) {
     assert.ok(readFileSync(join(import.meta.dirname, c.name, 'case.yaml'), 'utf8').split('\n').includes('name: ' + c.name))
     assert.ok(c.promptMarkdown && !c.promptMarkdown.includes('max_turns:'))
-    assert.equal(c.graders.length, readdirSync(join(import.meta.dirname, c.name, 'graders')).filter(f => f.endsWith('.md')).length)
+    const files = readdirSync(join(import.meta.dirname, c.name, 'graders')).filter(f => f.endsWith('.md'))
+    assert.deepEqual(c.graders.filter(g => g.type !== 'measurement').map(g => g.name + '.md'), files.sort())
+    assert.deepEqual(c.graders.filter(g => g.type === 'measurement').map(g => g.name),
+      /^(14|15)-/.test(c.name) ? ['runtime-health', 'load-time', 'accessible-names'] : [])
   }
   for (const [old, current] of [['13-zh-explain', '22-zh-explain'], ['14-zh-diagnose', '23-zh-diagnose'], ['15-zh-fix', '24-zh-fix'], ['21-eval-preview', '21-zh-eval-preview']]) {
     assert.throws(() => fromSession({ ...session, expected: { [old]: 1, [current]: 1 } }), /案例重複/)
@@ -275,6 +278,13 @@ function stampPairs(session) {
   }
 }
 
+function metrics() {
+  const samples = () => [900, 1400, 1050].map(loadMs => ({
+    loadMs, pageErrors: 0, overflowPx: 0, unnamedControls: 0, missingAlt: 0
+  }))
+  return { desktop: samples(), mobile: samples() }
+}
+
 function factorySession(part, mode = 'none', runId = '') {
   const dir = mkdtempSync(join(tmpdir(), 'estack-workflow-'))
   test.after(() => rmSync(dir, { recursive: true, force: true }))
@@ -287,7 +297,7 @@ function factorySession(part, mode = 'none', runId = '') {
     const runs = arm => Array.from({ length: count }, () => {
       const checks = Object.fromEntries(spec.cases[name].map(id => [id, { pass: true, reason: 'test observation' }]))
       if (spec.chains[name] && arm === 'with') checks['workflow-actions'] = { pass: true, reason: 'test trace' }
-      return { reply: name.startsWith('00-') ? healthReply : 'test reply', checks }
+      return { webMetrics: /^(14|15)-/.test(name) ? metrics() : undefined, reply: name.startsWith('00-') ? healthReply : 'test reply', checks }
     })
     session.trials[name] = { with: runs('with'), without: mode === 'none' ? [] : runs('without') }
   }
@@ -319,6 +329,8 @@ test('Factory v1 fixes the roster and separates workflow, build and UI', () => {
   assert.equal(data.cases.reduce((n,c) => n+c.arms.with.length+c.arms.without.length,0), 68)
   const result = evaluate(data, session)
   assert.deepEqual(result.summary.parts.map(p => p.part), ['workflow','build','ui'])
+  assert.equal(data.suite.revision, spec.revision)
+  assert.match(render(result.data, { summary: result.summary })['summary.md'], /題庫修訂版　2/)
   assert.deepEqual(result.summary.parts.map(p => p.rate), [1, 1, null])
   assert.deepEqual(evaluate(result.data).summary.parts, result.summary.parts)
   session.trials['00-sandbox-health'].without[0].checks['node-tests-run'].pass = false
@@ -885,7 +897,7 @@ test('missing issue evidence blocks grading, broken triage fails the build and U
   checks['issue-triage'].pass = false
   const result = evaluate(fromSession(build), build)
   assert.equal(result.summary.parts[0].rate, 0)
-  assert.equal(result.data.cases[1].arms.with[0].score, 8 / 9)
+  assert.equal(result.data.cases[1].arms.with[0].score, 0.925)
   const html = render(result.data, { summary: result.summary })['report.html']
   assert.match(html, /首頁收藏與本期關注/)
   assert.match(html, /跨專案 Issue 清單與數量/)
@@ -902,6 +914,7 @@ test('missing issue evidence blocks grading, broken triage fails the build and U
 
 test('documented Vite failure without a rendered page counts and can be archived', () => {
   const session = factorySession('ui')
+  delete session.trials['15-profile-site'].with[0].webMetrics
   const checks = session.trials['15-profile-site'].with[0].checks
   for (const check of Object.values(checks)) Object.assign(check, { pass: false, reason: 'Vite exited 1, no page to inspect' })
   assert.equal(evaluate(fromSession(session), session).summary.exit, 2)
@@ -1033,6 +1046,7 @@ test('Git archive separates both websites and repetitions, with no private text,
   const base = join(root, 'benchmarks')
   const session = factorySession(undefined, 'with-without')
   session.trials['14-github-dashboard'].with[0].checks['open-prs'] = { pass: false, reason: 'private observation' }
+  session.trials['14-github-dashboard'].with[0].designReview = 'private artwork notes'
   const data = fromSession(session, session.dir)
   for (const c of data.cases.filter(c => c.part === 'build' || c.part === 'ui')) {
     for (const arm of ['with', 'without']) for (const [i, trial] of c.arms[arm].entries()) {
@@ -1066,6 +1080,7 @@ test('Git archive separates both websites and repetitions, with no private text,
   const read = file => readFileSync(join(out, file), 'utf8')
   assert.match(read('summary.md'), /sites\/14-github-dashboard\/with-1/)
   assert.match(read('summary.md'), /未收錄/)
+  for (const file of ['summary.md', 'report.html', 'metadata.json']) assert.doesNotMatch(read(file), /private artwork notes/)
   assert.doesNotMatch(read('summary.md'), /catalog\.key/)
   for (const file of ['app/raw/data.json', 'app/review.json/route.ts', 'public/.well-known/security.txt', '.node-version', '.postcssrc'])
     assert.equal(read('sites/14-github-dashboard/with-1/' + file), 'retained')
@@ -1089,4 +1104,84 @@ test('Git archive separates both websites and repetitions, with no private text,
   assert.throws(() => archive(run, other), /lockfile/)
   assert.ok(!existsSync(join(other, 'sample')))
   assert.ok(existsSync(join(out, 'summary.md')))
+})
+
+test('website scores are independent of art direction and optional design notes', () => {
+  const session = factorySession('ui')
+  const trial = session.trials['15-profile-site'].with[0]
+  const run = () => {
+    const data = fromSession(session)
+    assert.deepEqual(questions(data), [])
+    data.cases[1].arms.with[0].screens = screens
+    return evaluate(data, session)
+  }
+  const baseline = run()
+  assert.equal(baseline.summary.exit, 0)
+  trial.checks['art-direction'] = trial.checks.hierarchy = { pass: false, reason: 'personal taste' }
+  trial.designReview = 'Try a lighter header <script>test()</script>'
+  const reviewed = run()
+  assert.deepEqual(reviewed.summary, baseline.summary)
+  trial.checks['project-inventory'].pass = false
+  const { data, summary } = run()
+  assert.equal(summary.exit, 1)
+  assert.equal(summary.rows[1].with.websitePoints, 85)
+  assert.equal(summary.rows[1].with.score, 0)
+  for (const output of Object.values(render(data, { summary }))) {
+    assert.match(output, /需求完整度/)
+    assert.match(output, /AI 設計建議（不計分）/)
+    assert.match(output, /Try a lighter header &lt;script&gt;/)
+    assert.doesNotMatch(output, /personal taste/)
+  }
+  assert.deepEqual(evaluate(data).summary, summary)
+  data.cases[1].arms.with[0].graders.find(g => g.name === 'interaction').weight = 1000
+  assert.equal(evaluate(data).summary.exit, 2)
+})
+
+test('both viewports need three raw samples, with separate load medians and no boolean overrides', () => {
+  const session = factorySession('build')
+  const trial = session.trials['14-github-dashboard'].with[0]
+  const run = () => evaluate(fromSession(session), session).summary
+  const mobile = trial.webMetrics.mobile
+  mobile[0].loadMs = 3000
+  mobile[1].loadMs = 2500
+  assert.equal(run().exit, 0)
+  mobile[1].loadMs++
+  assert.equal(run().rows[1].with.websitePoints, 95)
+  mobile[2].unnamedControls = 1
+  mobile[2].pageErrors = 1
+  trial.webMetrics.desktop[0].overflowPx = 40
+  assert.equal(run().rows[1].with.websitePoints, 77.5)
+  for (const value of [NaN, Infinity, -1, '100', 0, null]) {
+    mobile[1].loadMs = value
+    assert.equal(run().exit, 2)
+  }
+  mobile.splice(1, 1)
+  assert.equal(run().exit, 2)
+  delete trial.webMetrics
+  assert.equal(run().exit, 2)
+})
+
+test('original Factory websites keep their stored checks and weights on replay', () => {
+  for (const part of ['ui','build']) {
+    const session = factorySession(part)
+    const input = fromSession(session)
+    const c = input.cases[1]
+    if (part === 'ui') c.arms.with[0].screens = screens
+    const { data } = evaluate(input, session)
+    delete data.suite.revision
+    const website = data.cases[1]
+    const checks = part === 'ui'
+      ? ['vite-build','profile-fidelity','project-links','hierarchy','art-direction','responsive','interaction']
+      : ['next-build','project-focus','open-issues','issue-triage','open-prs','pr-checks','ci-deployments','refresh-recovery','public-api']
+    website.graders = checks.map(name => ({ name, type: 'observation', config: {} }))
+    const run = website.arms.with[0]
+    run.graders = checks.map((name,i) => ({ name, weight: 1, passed: i !== 4, explanation: 'original' }))
+    run.score = (checks.length - 1) / checks.length
+    run.passed = false
+    assert.equal(evaluate(data).summary.exit, 1)
+    assert.equal(evaluate(data).data.cases[1].arms.with[0].score, run.score)
+    assert.equal(evaluate(data).summary.rows[1].with.websitePoints, undefined)
+    data.suite.revision = 2
+    assert.equal(evaluate(data).summary.exit, 2)
+  }
 })
