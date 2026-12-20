@@ -6,6 +6,7 @@ import { arms, health, indicator } from './grading.ts'
 import { partLabels, type Case, type Grade, type Metadata, type Result, type Summary, type Trial } from './scoring.ts'
 import { stopLabels } from './traces.ts'
 import { usageLabel } from './usage.ts'
+import { breakdown } from './website.ts'
 
 const md = (value: unknown) => esc(value).replace(/([\\|*_~\x60[\]()!])/g, '\\$1').replace(/[\r\n]+/g, ' ')
 const percent = (x?: number | null) => x == null ? '—' : Number((100 * x).toFixed(1)) + '%'
@@ -28,7 +29,17 @@ function gradeHtml(g: Grade) {
     <p>${esc(g.explanation || '未提供判定理由')}</p></div></li>`
 }
 
-function trialHtml(t: Trial, id: string) {
+function sitePoints(name: string, t: Trial) {
+  if (t.score == null || t.stopReason) return
+  return breakdown(name, t.graders)
+}
+
+function trialHtml(t: Trial, id: string, name: string) {
+  const points = sitePoints(name, t)
+  const card = points ? `<section class="scorecard"><h4>網站驗收 · ${Number((t.score! * 100).toFixed(1))} / 100</h4>
+    <div>${points.map(p => `<div>${p.label}<b>${p.earned ?? '—'} / ${p.points}</b>
+      <meter aria-label="${p.label}" min="0" max="${p.points}" value="${p.earned ?? 0}"></meter></div>`).join('')}</div></section>` : ''
+  const review = t.designReview ? '<aside class="design-note"><b>AI 設計建議（不計分）</b><p>' + esc(t.designReview) + '</p></aside>' : ''
   const scored = t.graders.filter(g => !indicator(g.name)).sort((a, b) => Number(a.passed) - Number(b.passed))
   const reply = t.reply ?? t.graders.find(g => g.evidence)?.evidence
   if (t.chain) scored.unshift({ name: 'skill-chain', explanation: t.chain.reason, passed: t.chain.pass, weight: 1 })
@@ -50,14 +61,14 @@ function trialHtml(t: Trial, id: string) {
     <label for="${id}-grades">${icon('checks')}評分明細</label>${answerTab}
     <div class="check-count">${count} / ${scored.length} 通過</div>
     <div class="grades">${t.error ? '<p class="alert">' + esc(t.error) + '</p>' : ''}${t.stopReason ? '<p class="alert">' + esc(stopLabels[t.stopReason]) + '，本次試驗未通過</p>' : ''}
-    ${usage ? '<p>' + esc(usage) + '</p>' : ''}${screenshots}<ul>${scored.map(gradeHtml).join('')}</ul></div>${answer}</div>`
+    ${usage ? '<p>' + esc(usage) + '</p>' : ''}${card}${screenshots}<ul>${scored.map(gradeHtml).join('')}</ul>${review}</div>${answer}</div>`
 }
 
 function caseHtml(c: Case, row: Summary['rows'][number], i: number) {
   const runs = arms.flatMap(arm => (c.arms[arm] ?? []).map((trial, j) => ({ trial, arm, j })))
   const single = runs.length === 1
   const trials = runs.map(({trial, arm, j}, k) => {
-    const content = trialHtml(trial, 'trial-' + i + '-' + k)
+    const content = trialHtml(trial, 'trial-' + i + '-' + k, c.name)
     if (single) return content
     const { passed, score } = trial
     return `<details class="trial" ${!passed && arm === 'with' ? 'open' : ''}><summary>
@@ -166,6 +177,7 @@ export function render(data: Result, meta: Metadata) {
       const label = usageLabel(meta.summary.usage?.[arm])
       return label ? [[arm === 'with' ? '有 estack 用量' : '無 estack 用量', label]] : []
     })),
+    ...(factory && data.suite.revision ? { 題庫修訂版: data.suite.revision } : {}),
     ...(factory ? { 題庫版本: data.suite.datasetHash ?? '未記錄' } : {}),
     執行工具: tool, 執行模型: model(meta.agent), 評分模型: model(meta.judge),
     測試時間: data.startedAt ?? '未記錄', 案例數: rows.length, 執行次數: count,
@@ -173,6 +185,8 @@ export function render(data: Result, meta: Metadata) {
     ...(meta.previous ? { 上次報告: meta.previous } : {})
   }
   const note = [
+    data.cases.some(c => c.graders.some(g => g.name === 'load-time')) ?
+      '網站得分按五個面向加權，必要項目全數通過才算成功。AI 設計建議不計分。' : '',
     factory ? 'Workflow 單題與歷史分數都要求技能串聯及成果通過。Build 和 UI 各自驗收。' : '',
     routing ? '正例須只載入預期技能並回傳識別文字，反例須未啟用任何技能。只測試本次工具與模型的選擇行為。' : '',
     routing ? '通過率按執行次數計算。達上限算失敗，不能據此判斷誤觸。' : score != null ? '各題等權，每次都通過才算整題通過。' : '',
@@ -200,6 +214,13 @@ export function render(data: Result, meta: Metadata) {
     ...(!routing && !single && score != null ? { 案例通過: passed + ' / ' + total } : {}),
     ...(baseline != null ? { '有 estack': percent(score), '無 estack': percent(baseline), 當次差異: delta(score, baseline) } : {}),
     ...(comparison ? { [historyLabel]: delta(score, comparison.score) } : {})
+  }
+  for (const row of rows) {
+    if (row.with?.websitePoints == null || (paired && row.without?.websitePoints == null)) continue
+    const format = (v: number) => Number(v.toFixed(1)) + ' / 100'
+    metrics[caseTitle(row.name) + ' · 平均得分'] = paired
+      ? '有 ' + format(row.with.websitePoints) + ' · 無 ' + format(row.without!.websitePoints!)
+      : format(row.with.websitePoints)
   }
   const lines = ['# ' + md(title), '', '**' + status + '**' + (score != null ? ' · ' + percent(score) : '') +
     ' · ' + mode + ' · ' + count + ' 次執行 · ' + source, '',
@@ -252,6 +273,16 @@ export function render(data: Result, meta: Metadata) {
       ${bar(row.with, withLabel)}${paired ? bar(row.without, '無 estack') + change('當次差異', difference) : ''}
       ${comparison ? change(historyLabel, history) : ''}${icon('down')}</summary>${content}</details>`
   })
+  const points: string[] = [], design: string[] = []
+  for (const c of data.cases) for (const arm of arms) for (const [i, t] of (c.arms[arm] ?? []).entries()) {
+    const label = md(c.name) + ' · ' + arm + '-' + (i + 1)
+    const groups = sitePoints(c.name, t)
+    if (groups) points.push('- ' + label + '　**' + Number((t.score! * 100).toFixed(1)) + '/100**　' +
+      groups.map(p => p.label + ' ' + (p.earned ?? '—') + '/' + p.points).join(' · '))
+    if (t.designReview) design.push('- ' + label + '　' + md(t.designReview))
+  }
+  if (points.length) lines.push('', '## 網站驗收', '', ...points)
+  if (design.length) lines.push('', '## AI 設計建議（不計分）', '', ...design)
   const stopped = data.cases.flatMap(c => arms.flatMap(arm => (c.arms[arm] ?? []).flatMap((t, i) =>
     t.stopReason ? ['- ' + md(c.name) + ' · ' + arm + '-' + (i + 1) + ' · ' + md(stopLabels[t.stopReason])] : [])))
   if (stopped.length) lines.push('', '## 到達執行上限', '', ...stopped)

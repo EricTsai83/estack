@@ -1,5 +1,6 @@
 {
   "id": "factory-v1",
+  "revision": 2,
   "cases": {
     "00-sandbox-health": [
       "node-tests-run",
@@ -71,16 +72,24 @@
       "pr-checks",
       "ci-deployments",
       "refresh-recovery",
-      "public-api"
+      "public-api",
+      "runtime-health",
+      "responsive",
+      "interaction",
+      "load-time",
+      "accessible-names"
     ],
     "15-profile-site": [
       "vite-build",
       "profile-fidelity",
       "project-links",
-      "hierarchy",
-      "art-direction",
       "responsive",
-      "interaction"
+      "interaction",
+      "project-inventory",
+      "profile-links",
+      "runtime-health",
+      "load-time",
+      "accessible-names"
     ]
   },
   "checks": {

@@ -4,6 +4,7 @@ import { health, profile } from './case-catalog.ts'
 import { stopLabels } from './traces.ts'
 import { checkHealthReply } from './health.ts'
 import { validScreens } from './screens.ts'
+import { websiteWeights } from './website.ts'
 import type { Case, Result, ReviewContext, Trial } from './scoring.ts'
 
 export type Arm = 'with' | 'without'
@@ -183,6 +184,8 @@ export function summarizeCase(c: Case, suite: Result['suite'], issues: Set<strin
     issues.add(c.name + ' 測試設定不符')
   const checkOutput = c.name === health && c.graders.some(g => g.name === 'show-output' && g.type === 'observation')
   const required = c.graders.map(g => g.name).filter(name => !indicator(name))
+  const weights = websiteWeights(c.name)
+  const weighted = weights.size && (suite.revision === 2 || required.includes('load-time'))
   function summarize(arm: Arm) {
     const trials = c.arms[arm] ?? []
     const workflow = arm === 'with' && !!c.expectedChain
@@ -193,6 +196,9 @@ export function summarizeCase(c: Case, suite: Result['suite'], issues: Set<strin
       }
       if (checkOutput && !t.error && !t.stopReason) checkHealthReply(t, Boolean(review))
       if (!sameChecks(required, t.graders)) t.error ||= '必要評分項目不符或重複'
+      if (weighted && (!sameChecks([...weights.keys()], t.graders) ||
+          t.graders.some(g => !indicator(g.name) && g.weight !== weights.get(g.name))))
+        t.error ||= '網站評分項目或權重不符'
       if (!review && !t.error) {
         const issue = replayIssue(c, t, workflow, suite)
         if (issue) t.error = issue
@@ -219,7 +225,8 @@ export function summarizeCase(c: Case, suite: Result['suite'], issues: Set<strin
     if (c.name === health && pass < count) issues.add((arm === 'with' ? '有' : '無') + ' estack 組環境檢查失敗')
     const score = suite.benchmark === 'factory-v1' ? pass / count : mean(trials.map(t => t.score!))
     const outcomeScore = workflow ? trials.filter(t => t.outcomePassed).length / count : undefined
-    return { score, pass, count, outcomeScore }
+    const websitePoints = weighted ? mean(trials.map(t => t.score! * 100)) : undefined
+    return { score, pass, count, outcomeScore, websitePoints }
   }
   const withPlugin = summarize('with')
   const without = paired ? summarize('without') : null

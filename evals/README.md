@@ -129,6 +129,9 @@ For the versioned copy see [Version control](#version-control).
   run-count override may be marked incomplete when trial counts differ.
 
 For [Factory](FACTORY.md), read the three pass rates independently.
+For Build and UI, [website scores](WEBSITES.md) also show average points
+out of 100 and a per-trial category breakdown. The active agent collects
+evidence without a human scoring step. Design advice stays in local reports.
 For general regressions, each scored check contributes its weight. Average trial scores
 within a case, then give each task equal weight. The health case gates the
 result and carries no task weight. The pass count requires every trial with

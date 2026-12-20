@@ -55,3 +55,10 @@ const renamedCases = new Map([
   ['15-zh-fix', '24-zh-fix']
 ])
 export const caseDirectory = (id: string) => renamedCases.get(id) ?? id
+
+// Keep the original website roster only for pre-revision saved Factory results.
+export const originalWebChecks: Record<string, string[]> = {
+  '14-github-dashboard': ['next-build', 'project-focus', 'open-issues', 'issue-triage', 'open-prs',
+    'pr-checks', 'ci-deployments', 'refresh-recovery', 'public-api'],
+  '15-profile-site': ['vite-build', 'profile-fidelity', 'project-links', 'hierarchy', 'art-direction', 'responsive', 'interaction']
+}

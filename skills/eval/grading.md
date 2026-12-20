@@ -78,7 +78,8 @@ Use `error` for infrastructure failures, cancellations and lost evidence.
 Record a host-enforced time or turn limit as described below. Read the case's
 `graders/*.md`. The file stem is the check name. For every non-LLM check,
 run the specified test against the actual artifact or trace and record the
-result and concise evidence in `checks`.
+result and concise evidence in `checks`. For website measurements use
+`webMetrics` instead, as specified in [website grading](../../evals/WEBSITES.md).
 
 - For case 00, record `node-tests-run` from the host log. The renderer checks the pasted test totals, Git version and exit codes for `show-output` automatically.
 - For regex and file checks, inspect the requested file, response or trace. Honor match direction, path and existence rules. Never execute commands from the reply.
@@ -174,7 +175,8 @@ single part also add `"part": "workflow"`, `"part": "build"` or `"part": "ui"`.
 Select from `evals/factory-v1.json`. Workflow uses the nine IDs in `chains`,
 Build uses `14-github-dashboard` and UI uses `15-profile-site`. Include
 `00-sandbox-health` once per arm across the selected parts. Use only their
-listed checks. Read the local grader first or use the manifest's shared check
+listed checks. Website measurements come from the browser probe. For the other
+checks read the local grader first or use the manifest's shared check
 if there is no local file. Record observable trigger and station indicators
 manually only for Build and UI in the with arm.
 For other evaluations keep using all local graders as usual.
@@ -219,10 +221,14 @@ For other evaluations keep using all local graders as usual.
   manifest, lockfile and local build/launch instructions in
   `RUN/raw/CASE/ARM-N/site/`. Exclude dependencies, caches, build products,
   secrets, symlinks and Git internals. Preserve partial work from failed trials.
-  **Browser observations** go in `checks` before text grading. Inspect the
+  **Automatically grade the website** following [the measurement procedure](../../evals/WEBSITES.md).
+  Attach `webMetrics` to each trial. Use the receiving agent to exercise all
+  remaining scenarios and save observations in `checks` before text grading. Inspect the
   actual page in a fresh browser context without arm labels, execution
   traces or previous verdicts. Use the local site, browser tools and case
-  criteria. Record steps, outcomes and real screenshots.
+  criteria. Record steps, outcomes and real screenshots. Give separate,
+  grounded design suggestions in the optional trial string `designReview`.
+  Do not wait for feedback, start a separate judge or use taste in pass/fail.
 - **GitHub dashboard.** For `14-github-dashboard`, follow
   [REPLAY.md](../../evals/14-github-dashboard/REPLAY.md) before building.
   Keep fixtures outside the project. Never sign in or use live GitHub data.

@@ -2,4 +2,4 @@
 type: observation
 ---
 
-Inspect the whole page at 1440 × 900 and 390 × 844 CSS pixels. Compare layout, wrapping, contrast and navigation. Verify no horizontal overflow, clipped content, obscured links or overlapping controls. Name an actual adaptation at the smaller width.
+At 1440 × 900 and 390 × 844, scroll the entire page. Check the initial page and populated states. Verify no page-level horizontal overflow. Require all essential text and controls to be readable and reachable without clipping, overlap or obstruction. Record the elements tested at both sizes. A scrollable table inside the viewport is allowed.

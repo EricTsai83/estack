@@ -44,7 +44,10 @@ usage, `--compare REF` or scripted follow-ups (18 and 19). Only 19 supports `--d
 
 ## Judge and report
 
-Use the browser for [website observations](grading.md#first-party-factory-benchmark).
+Run [website checks](grading.md#first-party-factory-benchmark) with the active
+agent and [browser measurements](../../evals/WEBSITES.md) on both layouts.
+Collect evidence automatically. Never wait for human grading. Keep any AI
+design advice separate from checks and finish even when it is unavailable.
 Only [written criteria](grading.md#judge-meaning) need a separate text judgment.
 Disclose self-assessment and whether grading shared the execution context.
 
