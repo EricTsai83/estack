@@ -4,14 +4,22 @@
 /benchmarks/**/.vite/
 /benchmarks/**/.turbo/
 /benchmarks/**/.vercel/
-/benchmarks/**/dist/
-/benchmarks/**/out/
-/benchmarks/**/coverage/
+# Only the website root contains generated output. Nested routes are source.
+/benchmarks/*/sites/*/*/build/
+/benchmarks/*/sites/*/*/dist/
+/benchmarks/*/sites/*/*/out/
+/benchmarks/*/sites/*/*/coverage/
 /benchmarks/**/.env*
 /benchmarks/**/.npmrc
 /benchmarks/**/*.log
 /benchmarks/**/*.tsbuildinfo
 /benchmarks/**/next-env.d.ts
-/benchmarks/**/raw/
-/benchmarks/**/review.json
+/benchmarks/*/raw/
+/benchmarks/*/review.json
+/benchmarks/*/sites/*/*/raw/
+/benchmarks/*/sites/*/*/review.json
+/benchmarks/**/*.key
+/benchmarks/**/*.pem
+/benchmarks/**/*.p12
+/benchmarks/**/*.pfx
 __pycache__/

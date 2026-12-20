@@ -1,0 +1,6 @@
+schema_version: "1.0"
+name: 24-zh-fix
+description: "Use diagnose-locally in the bug-fix playbook to reproduce the lost coupon before fixing it."
+tags: [zh, fire, fix-bugs-or-build-features, bug-fix, diagnose-locally]
+context:
+  scaffold_script: scaffold.sh

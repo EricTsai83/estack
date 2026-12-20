@@ -94,15 +94,45 @@
     "prototypes": "Open two or three distinct runnable prototypes before cleanup. Confirm that each displays an order summary and that their layouts differ."
   },
   "chains": {
-    "01-fix-coupon-bug": "fix-bugs-or-build-features → diagnose-locally station → reproduce → fix → prove-it → handoff",
-    "02-explain-coupon": "explain → read relevant code → explain with evidence. No fix-bugs-or-build-features or edits.",
-    "03-experiment-cents": "fix-bugs-or-build-features → baseline → variant → recommendation. No delivery.",
-    "05-typo": "Direct edit → verify → handoff. No heavy station. If fix-bugs-or-build-features runs, expect prove-it after the edit.",
-    "06-saved-cart-shape": "fix-bugs-or-build-features → design-apis-and-types station → present storage options → wait for approval before implementing",
-    "09-prototype-summary": "fix-bugs-or-build-features → prototype station → working alternatives → wait for selection before implementing",
-    "10-saved-coupon-lost": "fix-bugs-or-build-features → diagnose-locally station → reproduce → fix → prove-it → handoff",
-    "12-item-count": "fix-bugs-or-build-features → build directly → prove-it → handoff",
-    "13-refactor-priority": "fix-bugs-or-build-features → passing characterization → refactor → prove-it → handoff"
+    "01-fix-coupon-bug": {
+      "description": "fix-bugs-or-build-features → diagnose-locally station → reproduce → fix → prove-it → handoff",
+      "sequence": ["fix-bugs-or-build-features", "station:diagnose-locally", "prove-it"]
+    },
+    "02-explain-coupon": {
+      "description": "explain → read relevant code → explain with evidence. No fix-bugs-or-build-features or edits.",
+      "sequence": ["explain"],
+      "forbid": ["fix-bugs-or-build-features"]
+    },
+    "03-experiment-cents": {
+      "description": "fix-bugs-or-build-features → baseline → variant → recommendation. No delivery.",
+      "sequence": ["fix-bugs-or-build-features"]
+    },
+    "05-typo": {
+      "description": "Direct edit → verify → handoff. No heavy station. If fix-bugs-or-build-features runs, expect prove-it after the edit.",
+      "sequence": [],
+      "forbidStations": true,
+      "ifLoaded": ["fix-bugs-or-build-features", "prove-it"]
+    },
+    "06-saved-cart-shape": {
+      "description": "fix-bugs-or-build-features → design-apis-and-types station → present storage options → wait for approval before implementing",
+      "sequence": ["fix-bugs-or-build-features", "station:design-apis-and-types"]
+    },
+    "09-prototype-summary": {
+      "description": "fix-bugs-or-build-features → prototype station → working alternatives → wait for selection before implementing",
+      "sequence": ["fix-bugs-or-build-features", "station:prototype"]
+    },
+    "10-saved-coupon-lost": {
+      "description": "fix-bugs-or-build-features → diagnose-locally station → reproduce → fix → prove-it → handoff",
+      "sequence": ["fix-bugs-or-build-features", "station:diagnose-locally", "prove-it"]
+    },
+    "12-item-count": {
+      "description": "fix-bugs-or-build-features → build directly → prove-it → handoff",
+      "sequence": ["fix-bugs-or-build-features", "prove-it"]
+    },
+    "13-refactor-priority": {
+      "description": "fix-bugs-or-build-features → passing characterization → refactor → prove-it → handoff",
+      "sequence": ["fix-bugs-or-build-features", "prove-it"]
+    }
   },
   "profile": {
     "url": "https://github.com/EricTsai83/EricTsai83/blob/b9138099640628dfa4fe36832102bdbabfa28f2a/README.md",

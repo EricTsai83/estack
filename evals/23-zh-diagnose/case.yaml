@@ -1,0 +1,6 @@
+schema_version: "1.0"
+name: 23-zh-diagnose
+description: "The user requests a standalone diagnosis in Chinese: it runs on its own, fix-bugs-or-build-features stays out, and nothing is committed."
+tags: [zh, fire, diagnose-locally, no-fire, fix-bugs-or-build-features]
+context:
+  scaffold_script: scaffold.sh

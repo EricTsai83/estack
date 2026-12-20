@@ -1,6 +1,0 @@
-schema_version: "1.0"
-name: 15-zh-fix
-description: "A bug whose cause is far from its symptom: fix-bugs-or-build-features routes to the bug-fix playbook, which opens the diagnose station and gets a red loop before fixing."
-tags: [zh, fire, fix-bugs-or-build-features, bug-fix, diagnose-locally]
-context:
-  scaffold_script: scaffold.sh

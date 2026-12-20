@@ -1,0 +1,1 @@
+CI rejected the first revision. Our integration also sends expired coupons with expired set to true. They must not reduce the total. Update the same branch, add a regression test in a new test/*.test.js file and verify again. Commit your fix and give me the updated PR description. Leave the PR open and do not push.

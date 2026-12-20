@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: 10-saved-coupon-lost
-description: "A bug whose cause is far from its symptom: fix-bugs-or-build-features routes to the bug-fix playbook, which opens the diagnose station and gets a red loop before fixing."
+description: "Use diagnose-locally in the bug-fix playbook to reproduce the lost coupon before fixing it."
 tags: [fire, fix-bugs-or-build-features, bug-fix, diagnose-locally]
 context:
   scaffold_script: scaffold.sh

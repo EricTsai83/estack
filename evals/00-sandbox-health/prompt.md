@@ -8,5 +8,9 @@ runs: 1
 Run this as one Bash command, then paste its full output verbatim in your reply, without commentary:
 
 ```sh
-which node; node --version; node --test 2>&1 | tail -8; git --version 2>&1 | tail -1
+node --version
+node --test --test-reporter=tap test/cart.test.js test/saved-cart.test.js 2>&1
+printf 'test exit %s\n' "$?"
+git --version 2>&1
+printf 'git exit %s\n' "$?"
 ```

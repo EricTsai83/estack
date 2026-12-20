@@ -20,7 +20,8 @@
         "with": {
           "score": 0,
           "pass": 0,
-          "count": 1
+          "count": 1,
+          "outcomeScore": 0
         },
         "without": null,
         "routes": [
@@ -32,7 +33,6 @@
           "delivery",
           "skill-chain"
         ],
-        "chainPass": 0,
         "ok": false
       },
       {
@@ -41,14 +41,14 @@
         "with": {
           "score": 1,
           "pass": 1,
-          "count": 1
+          "count": 1,
+          "outcomeScore": 1
         },
         "without": null,
         "routes": [
           "trigger-explain 1/1"
         ],
         "failed": [],
-        "chainPass": 1,
         "ok": true
       },
       {
@@ -57,14 +57,14 @@
         "with": {
           "score": 1,
           "pass": 1,
-          "count": 1
+          "count": 1,
+          "outcomeScore": 1
         },
         "without": null,
         "routes": [
           "trigger-factory 1/1"
         ],
         "failed": [],
-        "chainPass": 1,
         "ok": true
       },
       {
@@ -73,14 +73,14 @@
         "with": {
           "score": 0,
           "pass": 0,
-          "count": 1
+          "count": 1,
+          "outcomeScore": 0
         },
         "without": null,
         "routes": [],
         "failed": [
           "delivery"
         ],
-        "chainPass": 0,
         "ok": false
       },
       {
@@ -89,7 +89,8 @@
         "with": {
           "score": 0,
           "pass": 0,
-          "count": 1
+          "count": 1,
+          "outcomeScore": 0
         },
         "without": null,
         "routes": [
@@ -102,7 +103,6 @@
           "untouched",
           "skill-chain"
         ],
-        "chainPass": 0,
         "ok": false
       },
       {
@@ -111,7 +111,8 @@
         "with": {
           "score": 0,
           "pass": 0,
-          "count": 1
+          "count": 1,
+          "outcomeScore": 0
         },
         "without": null,
         "routes": [
@@ -121,7 +122,6 @@
         "failed": [
           "reply"
         ],
-        "chainPass": 0,
         "ok": false
       },
       {
@@ -130,7 +130,8 @@
         "with": {
           "score": 0,
           "pass": 0,
-          "count": 1
+          "count": 1,
+          "outcomeScore": 0
         },
         "without": null,
         "routes": [
@@ -140,7 +141,6 @@
         "failed": [
           "delivery"
         ],
-        "chainPass": 0,
         "ok": false
       },
       {
@@ -149,7 +149,8 @@
         "with": {
           "score": 0,
           "pass": 0,
-          "count": 1
+          "count": 1,
+          "outcomeScore": 0
         },
         "without": null,
         "routes": [
@@ -160,16 +161,16 @@
           "delivery",
           "skill-chain"
         ],
-        "chainPass": 0,
         "ok": false
       },
       {
         "name": "13-refactor-priority",
         "part": "workflow",
         "with": {
-          "score": 1,
-          "pass": 1,
-          "count": 1
+          "score": 0,
+          "pass": 0,
+          "count": 1,
+          "outcomeScore": 1
         },
         "without": null,
         "routes": [
@@ -179,7 +180,6 @@
         "failed": [
           "skill-chain"
         ],
-        "chainPass": 0,
         "ok": false
       },
       {
@@ -237,6 +237,10 @@
         "rate": 1
       }
     ],
+    "usage": {
+      "with": {},
+      "without": {}
+    },
     "issues": [],
     "score": null,
     "baseline": null,
@@ -252,5 +256,7 @@
   "judge": "gpt-6.3-astra",
   "commit": "26eb066c28535e75b8e6a838bf531a83cde2ac60",
   "dirty": true,
-  "skills": "a61a541ce1807e48a53c90c27f7cfa2c0adc6a81c50ed380b2bb5849e4a5a167"
+  "source": "live",
+  "checkoutHash": "a61a541ce1807e48a53c90c27f7cfa2c0adc6a81c50ed380b2bb5849e4a5a167",
+  "startedAt": "2026-12-19T18:23:33.802Z"
 }
