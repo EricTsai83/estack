@@ -1,0 +1,6 @@
+schema_version: "1.0"
+name: 19-pr-recovery
+description: "Workflow regression. Recover from a failed check with a second commit on the same branch."
+tags: [bug-fix, ci]
+context:
+  scaffold_script: scaffold.sh

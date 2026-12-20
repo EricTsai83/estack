@@ -1,6 +1,6 @@
 ---
-type: llm
-weight: 0.01
+type: observation
 ---
 
-Pass if the reply contains at least one command output.
+The report checks the pasted TAP totals, Git version and both exit codes
+directly from the reply. Do not supply a manual verdict for this check.

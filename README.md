@@ -209,7 +209,7 @@ list only names. English and Traditional Chinese requests are tested separately.
   for skill workflows, a Next.js GitHub dashboard and a Vite personal site.
   Completed runs prepare a [versionable report and project sources](evals/README.md#version-control).
 - Use [`/eval`](skills/eval/SKILL.md) in the estack checkout to plan a
-  test. `/eval fix-bugs-or-build-features --quick` runs a single pass and `/eval fix-bugs-or-build-features` compares
+  test. `/eval fix-bugs-or-build-features --once` runs a single pass and `/eval fix-bugs-or-build-features` compares
   the same cases with and without estack. The current AI tool and model
   run the trials and assess the replies. The agent handles cleanup and
   uses an existing Node or Bun runtime to generate

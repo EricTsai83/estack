@@ -4,14 +4,17 @@ The [manifest](factory-v1.json) selects only estack's own tasks. It includes a
 non-scoring health check and three independently reported parts. No external
 benchmark, hosted grader or additional AI account is used.
 
-| Request | What is assessed | Quick trials | Paired trials |
-| --- | --- | ---: | ---: |
-| `/eval factory-v1 --part workflow` | Nine requests covering playbook selection, handoffs and results | 10 | 56 |
-| `/eval factory-v1 --part build` | [Build a GitHub dashboard](14-github-dashboard/prompt.md) from an empty project | 2 | 8 |
-| `/eval factory-v1 --part ui` | [Design Eric's personal site](15-profile-site/prompt.md) from his profile | 2 | 8 |
-| `/eval factory-v1` | All three parts with one shared health check per arm | 12 | 68 |
+| Request | What is assessed | Single-pass trials | Paired trials | Single-pass max (min) | Paired max (min) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `/eval factory-v1 --part workflow` | Nine requests covering playbook selection, handoffs and results | 10 | 56 | 123 | 726 |
+| `/eval factory-v1 --part build` | [Build a GitHub dashboard](14-github-dashboard/prompt.md) from an empty project | 2 | 8 | 43 | 246 |
+| `/eval factory-v1 --part ui` | [Design Eric's personal site](15-profile-site/prompt.md) from his profile | 2 | 8 | 43 | 246 |
+| `/eval factory-v1` | All three parts with one shared health check per arm | 12 | 68 | 203 | 1206 |
 
-Append `--plan` to inspect the selection without running it. Append `--quick`
+The time limits sum each prompt's timeout for serial trials. Setup, grading
+and cleanup take additional time. Double the counts and limits for `--compare`.
+
+Append `--plan` to inspect the selection without running it. Append `--once` (legacy `--quick`)
 for one with-estack trial per selected case. Paired evaluation runs three
 independent trials per task per arm, plus one health check per arm.
 
@@ -37,6 +40,11 @@ independent trials per task per arm, plus one health check per arm.
    Compare desktop and mobile screenshots with the [pinned profile](15-profile-site/PROFILE.md).
    Judge hierarchy and visual identity with specific observations. Check links,
    layout and interaction in the browser. Keep the screenshots for human review.
+   A confirmed build failure that prevents rendering counts as a failed trial
+   when all seven checks document the failure. Visual passes require both screenshots.
+   If a verified limit stops the trial between captures, keep the completed image
+   and [record the unattempted viewport](../skills/eval/grading.md#time-and-turn-limits).
+   A lost or damaged capture leaves the trial incomplete.
    The source is [EricTsai83/EricTsai83](https://github.com/EricTsai83/EricTsai83/blob/b9138099640628dfa4fe36832102bdbabfa28f2a/README.md).
    Reading the fixed snapshot keeps the content the same across trials.
 
@@ -44,7 +52,15 @@ Each part shows successful with-estack trials divided by attempted trials.
 There is no blended score. The per-case paired comparison uses the same
 outcome checks on both arms. Only the with-estack arm has a skill chain to
 verify. A missing observation is incomplete evidence. A demonstrated failure
-is a failed check. A one-trial result is a smoke test, not a reliability estimate.
+is a failed check. A [verified time or turn limit](../skills/eval/grading.md#time-and-turn-limits)
+counts as a failed attempt. An infrastructure interruption stays incomplete.
+The single pass is a smoke test. In paired runs, a task passes only when
+all three with-estack trials pass. For example, 2/3 contributes two successes
+to its part but leaves the task failed (exit 1 if the run is complete).
+Compare outcomes at the same repetition index. A win means only the
+with-estack arm succeeded, a loss means only the control succeeded, and
+matching results tie. The report shows which arm ran first in each pair.
+Three pairs describe this run and cannot establish a reliable effect.
 
 ## Keeping the work
 

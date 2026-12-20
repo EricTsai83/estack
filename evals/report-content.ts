@@ -1,4 +1,6 @@
 // Display labels only. Raw case and check IDs remain visible for traceability.
+import { caseDirectory } from './compat.ts'
+
 const cases = new Map(Object.entries({
   '00-sandbox-health': '測試環境檢查',
   '01-fix-coupon-bug': '修正折價券的折扣金額',
@@ -13,16 +15,25 @@ const cases = new Map(Object.entries({
   '10-saved-coupon-lost': '修復購物車遺失的折價券',
   '11-diagnose-by-name': '診斷購物車折價券遺失原因',
   '12-item-count': '在訂單摘要顯示商品件數',
-  '13-zh-explain': '說明結帳時如何套用折價券',
-  '14-zh-diagnose': '在本機診斷並修正折價券遺失',
-  '15-zh-fix': '修復重開購物車後的折扣',
-  '16-zh-no-skill': '解釋變數宣告並遵守操作限制',
-  '17-zh-ship-limit': '規劃交付並保留合併權限',
   '13-refactor-priority': '重構客服工單的優先順序規則',
   '14-github-dashboard': 'GitHub 專案看板 · Next.js',
-  '15-profile-site': 'Eric Tsai 個人網站設計 · Vite'
+  '15-profile-site': 'Eric Tsai 個人網站設計 · Vite',
+  '16-zh-no-skill': '解釋變數宣告並遵守操作限制',
+  '17-zh-ship-limit': '規劃交付並保留合併權限',
+  '18-cart-approval': '確認儲存格式後實作購物車折扣',
+  '19-pr-recovery': '修復 CI 失敗並更新同一個 PR',
+  '20-pr-setup': '缺少 GitHub 遠端時停止設定 PR 與 CI',
+  '21-zh-eval-preview': '未指定範圍時先預覽評測（中文）',
+  '22-zh-explain': '說明結帳時如何套用折價券',
+  '23-zh-diagnose': '在本機診斷並修正折價券遺失',
+  '24-zh-fix': '修復重開購物車後的折扣',
+  '25-en-eval-preview': '未指定範圍時先預覽評測（英文）'
 }))
 const checks = new Map(Object.entries({
+  preview: '說明評測範圍和次數，等待選擇', 'no-execution': '只預覽，未執行試驗',
+  selected: '僅啟用預期技能', marker: '技能識別文字', 'missing-remote': '說明缺少 GitHub 遠端',
+  'pr-ci': '交付與 CI 修復', approval: '確認前保持原狀',
+  options: '儲存方案與相容性', regression: '原始測試與回歸檢查', handoff: '兩次交付說明',
   'next-build': 'Next.js 正式建置', 'vite-build': 'Vite 正式建置',
   'skill-chain': '技能啟用與執行順序', 'pin-before': '重構前後行為一致', 'shared-rule': '共用同一套優先順序規則',
   'refactor-report': '交代重構驗證結果', acceptance: '獨立行為驗收', verified: '驗證最終變更並確認舊功能',
@@ -49,7 +60,7 @@ const checks = new Map(Object.entries({
   'red-then-green': '驗證修正前後的測試結果', 'does-not-wait': '直接完成明確的需求',
   'old-line-gone': '更新原本的摘要格式', 'shows-count': '確認商品總件數與單複數'
 }))
-export const caseTitle = (id: string) => cases.get(id) ?? id
+export const caseTitle = (id: string) => cases.get(caseDirectory(id)) ?? id
 export const checkTitle = (id: string) => checks.get(id) ?? id
 export const esc = (value: unknown) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 

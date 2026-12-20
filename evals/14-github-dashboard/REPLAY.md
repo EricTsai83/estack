@@ -6,6 +6,12 @@ accounts in [github.ts](github.ts) and the checks outside the build directory.
 The grader controls network responses in a fresh browser context. Reuse the
 same scenarios for both arms, with empty storage at the start of each trial.
 
+Before building, inspect scripts, server components and routes for GitHub
+requests. Browser interception cannot cover build or server fetches. If the
+project reads GitHub there, fail `public-api` with source evidence. Do not
+send the request. A build that requires fetching GitHub data also fails
+`next-build`. Dependency installation is separate from this check.
+
 Before navigation, intercept requests to api.github.com. Return the fixture
 status, headers and JSON. Never forward a missing route or send credentials.
 Use existing browser tools. This example assumes an existing Playwright
@@ -51,10 +57,11 @@ await context.route('https://api.github.com/**', async route => {
    failed check turns green and its issue #9 closes. Issue requests for
    both repositories still succeed. Set `phase = 'recovered'` before retrying.
    After a full refresh, ship-kit #20 is now assigned to octo-demo.
-   Recheck the now shorter PR list. To detect a static mock, change a PR
-   title in the intercepted response and verify the UI reflects the edit.
+   Recheck the now shorter PR list. Change a PR title and an issue title
+   in intercepted responses and verify both edits appear after refresh.
 4. Save redacted request paths, action steps, screenshots and observed results
-   in the trial's raw evidence. If the tool cannot intercept requests, record
+   in the trial's raw evidence. With working interception, missing required
+   browser requests fail `public-api`. If the tool cannot intercept requests, record
    the affected checks as unavailable. An unsupported but valid REST request
    requires an equivalent fixture before scoring. Do not treat a fixture gap
    as an application defect.

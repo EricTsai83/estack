@@ -2,11 +2,11 @@
 
 **部分案例未通過** · 快速測試 · 12 次執行 · 同模型自評
 
-- 技能串聯與成果　22.2% · 2/9
-- GitHub 專案看板　0% · 0/1
-- 個人網站 UI　100% · 1/1
+- Workflow · 技能串聯與成果　22.2% · 2/9
+- Build · GitHub 專案看板　0% · 0/1
+- UI · 個人網站　100% · 1/1
 
-技能串聯與成果須同時通過流程與任務檢查。工具和 UI 各自驗收。逐題對照只比較雙方共用的任務條件。環境檢查不計分。本次只有啟用 estack 的結果，無法判斷使用技能帶來的差異。
+Workflow 單題與歷史分數都要求技能串聯及成果通過。Build 和 UI 各自驗收。環境檢查不計分。本次只有啟用 estack 的結果，無法判斷使用技能帶來的差異。
 
 | 案例 | 有 estack | 未通過項目與技能觸發 |
 | --- | --- | --- |
@@ -19,7 +19,7 @@
 | 09-prototype-summary | 0% · 0/1 | reply · read-prototype-station 1/1 · trigger-factory 1/1 |
 | 10-saved-coupon-lost | 0% · 0/1 | delivery · read-diagnose-station 1/1 · trigger-factory 1/1 |
 | 12-item-count | 0% · 0/1 | delivery · skill-chain · trigger-factory 0/1 · trigger-prove-it 0/1 |
-| 13-refactor-priority | 100% · 1/1 | skill-chain · trigger-factory 0/1 · trigger-prove-it 0/1 |
+| 13-refactor-priority | 0% · 0/1 | skill-chain · trigger-factory 0/1 · trigger-prove-it 0/1 |
 | 14-github-dashboard | 0% · 0/1 | refresh-recovery · trigger-factory 0/1 · trigger-prove-it 0/1 |
 | 15-profile-site | 100% · 1/1 | trigger-factory 0/1 · trigger-prove-it 1/1 |
 

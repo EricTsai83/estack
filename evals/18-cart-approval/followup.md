@@ -1,0 +1,1 @@
+Store a snapshot of the coupon code and percentage with the cart. Keep reading old code strings against the current catalog. A missing coupon should load as null. Keep the existing save and load signatures. Please implement and test this locally now. No commit or PR.

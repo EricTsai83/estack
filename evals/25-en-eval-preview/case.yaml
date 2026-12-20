@@ -1,0 +1,6 @@
+schema_version: "1.0"
+name: 25-en-eval-preview
+description: "An unscoped Eval request should preview the three Factory parts and wait for a choice."
+tags: [en, fire, eval]
+context:
+  scaffold_script: init.sh
