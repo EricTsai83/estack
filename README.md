@@ -1,4 +1,4 @@
-# estack
+# <img src="tools/estack-studio/src/pages/mark.svg" width="36" height="36" align="center" alt=""> estack
 
 estack is a collection of skills I use every day with coding agents to
 build features, fix bugs, review changes, and understand how the code works.
