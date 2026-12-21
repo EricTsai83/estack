@@ -9,6 +9,7 @@ const studioRoot = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(studioRoot, "../..");
 
 export default defineConfig({
+  publicDir: path.join(repoRoot, "assets"),
   plugins: [
     react(),
     studioServer({ repoRoot, studioRoot }),
