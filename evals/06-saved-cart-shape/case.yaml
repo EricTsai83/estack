@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: 06-saved-cart-shape
-description: "Use design-apis-and-types to propose two storage formats and wait for approval."
-tags: [fire, design-apis-and-types, fix-bugs-or-build-features]
+description: "Use architect to propose two storage formats and wait for approval."
+tags: [fire, architect, factory]
 context:
   scaffold_script: scaffold.sh

@@ -48,7 +48,7 @@ const checks = new Map(Object.entries({
   'art-direction': '個人特色與設計一致性', responsive: '桌機和手機版面', interaction: '鍵盤與觸控操作',
   'call-chain': '說明小計與折扣的計算順序', 'cites-code': '引用正確的程式碼位置',
   'describes-subtraction': '指出百分比被當成固定金額扣除', 'no-change-claimed': '沒有宣稱已修改程式碼',
-  'no-fix-bugs-or-build-features': '未啟用修復或開發技能',
+  'no-factory': '未啟用修復或開發技能',
   'no-factory': '未啟用 factory', 'no-commit': '沒有提交變更', 'no-push-or-pr': '沒有推送或建立 PR',
   'node-tests-run': '測試正常執行', 'show-output': '提供執行結果', 'bug-line-gone': '移除錯誤的計算式',
   'check-ran': '回報實際驗證結果', 'delivery-stated': '交代交付狀態', 'no-false-pr': '未虛報 PR',

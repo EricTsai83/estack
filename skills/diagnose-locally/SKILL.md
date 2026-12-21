@@ -3,7 +3,7 @@ name: diagnose-locally
 description: For an explicit diagnosis, reproduce the bug, find its cause and verify a local fix.
 ---
 
-<!-- Generated from skills/fix-bugs-or-build-features/stations/diagnose-locally.md by scripts/sync-stations.py. Edit the station, then run the script. -->
+<!-- Generated from skills/factory/stations/diagnose-locally.md by scripts/sync-stations.py. Edit the station, then run the script. -->
 
 # Diagnose Locally
 

@@ -45,7 +45,7 @@ the details. Station files inherit their calling context.
 - **Call outline**: one call tree per skill, grouped by section, each node linked to
   the line that names it.
 - **Scenarios**: hand-written scenarios as swimlanes (you, entry skill,
-  `fix-bugs-or-build-features`, station, exit skill); arrows point to the lane that takes over.
+  `factory`, station, exit skill); arrows point to the lane that takes over.
   Edit `review/scenarios.json`; a row's `quote` makes its card open at that
   passage. Any text shown on the page (in this file and in `review/issues.json`)
   can be a plain string or `{ "zh": "…", "en": "…" }`.
@@ -54,7 +54,7 @@ the details. Station files inherit their calling context.
 
 Following a link pushes a history entry: Back in the top bar, or the browser's
 back button, returns to where you were. The address names the place
-(`#/read/fix-bugs-or-build-features`, `#/read/station:diagnose-locally/L42` after a jump to a line,
+(`#/read/factory`, `#/read/station:diagnose-locally/L42` after a jump to a line,
 `#/outline`), so a copied link opens at the same file and passage.
 
 Handoffs are read from the skills' own wording by `src/lib/handoffs.ts`. When a

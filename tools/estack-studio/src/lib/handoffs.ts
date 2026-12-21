@@ -10,7 +10,7 @@ import { parseBlocks, unitsOf, plain } from "./markdown.ts";
  * "the skill that called you") is left out.
  */
 
-const STATION_RE = /`(?:stations\/)?(diagnose-locally|design-apis-and-types|prototype|statechart(?:\/statechart)?)\.md`/g;
+const STATION_RE = /`(?:stations\/)?(diagnose-locally|architect|prototype|statechart(?:\/statechart)?)\.md`/g;
 const NAME_RE = /`([a-z][a-z0-9-]+)`/g;
 
 const SKIP_BEFORE = /(such as|e\.g\.|for example|outside|like)\s*$/i;
@@ -31,7 +31,7 @@ function sentenceAround(text: string, index: number, withCondition = false): str
   const after = text.slice(index);
   const endMatch = after.match(/[.!?](\s+(?=[A-Z`*"(])|\s*$)/);
   const end = endMatch && endMatch.index !== undefined ? index + endMatch.index + 1 : text.length;
-  // "When no skill called you …. Call the Skill tool with `fix-bugs-or-build-features` …": the call only happens under
+  // "When no skill called you …. Call the Skill tool with `factory` …": the call only happens under
   // the previous sentence's condition, so keep that condition with it.
   if (withCondition && start > 0) {
     let prev = 0;

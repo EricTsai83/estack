@@ -1,3 +1,0 @@
-interface:
-  display_name: "Fix Bugs or Build Features"
-  short_description: "Route a code change from request to delivered PR"

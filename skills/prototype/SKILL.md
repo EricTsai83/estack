@@ -1,9 +1,9 @@
 ---
 name: prototype
-description: Compare throwaway prototypes only. For redesign through implementation, start with fix-bugs-or-build-features.
+description: Compare throwaway prototypes only. For redesign through implementation, start with factory.
 ---
 
-<!-- Generated from skills/fix-bugs-or-build-features/stations/prototype.md by scripts/sync-stations.py. Edit the station, then run the script. -->
+<!-- Generated from skills/factory/stations/prototype.md by scripts/sync-stations.py. Edit the station, then run the script. -->
 
 # Prototype
 

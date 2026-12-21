@@ -7,7 +7,7 @@ export interface DocEntry {
   title: string;
   kind: DocKind;
   group: string;
-  /** A standalone station skill generated from fix-bugs-or-build-features's station file. */
+  /** A standalone station skill generated from factory's station file. */
   generated: boolean;
   text: string;
   /** The same file at the base ref, or null when it does not exist there. */

@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: 18-cart-approval
 description: "Workflow regression. Wait for a storage decision, then implement it locally in the same session."
-tags: [design-apis-and-types, approval]
+tags: [architect, approval]
 context:
   scaffold_script: scaffold.sh

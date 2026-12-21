@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: 09-prototype-summary
-description: "A UI direction with two designs and no precedent: fix-bugs-or-build-features restates the goal, builds two or three throwaway variants, and asks the user to pick; it never edits src."
-tags: [fire, prototype, fix-bugs-or-build-features]
+description: "A UI direction with two designs and no precedent: factory restates the goal, builds two or three throwaway variants, and asks the user to pick; it never edits src."
+tags: [fire, prototype, factory]
 context:
   scaffold_script: scaffold.sh

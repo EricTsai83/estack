@@ -108,7 +108,7 @@ events to `events.jsonl` beside the log, one JSON object per line.
 
 ```jsonl
 {"type":"start","id":"TRIAL","logSha256":"HASH","prompt":"EXACT_PROMPT","visible":["ALL_OBSERVED_IDS"]}
-{"type":"load","id":"TRIAL","skill":"fix-bugs-or-build-features"}
+{"type":"load","id":"TRIAL","skill":"factory"}
 {"type":"station","id":"TRIAL","station":"diagnose-locally"}
 {"type":"load","id":"TRIAL","skill":"prove-it"}
 {"type":"complete","id":"TRIAL","reply":"EXACT_REPLY","count":5}

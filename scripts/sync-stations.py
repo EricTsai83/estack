@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the standalone station skills from the shared station files.
 
-skills/fix-bugs-or-build-features/stations/ is the one source. Each station also ships as its own
+skills/factory/stations/ is the one source. Each station also ships as its own
 skill (skills/<name>/) that runs independently when the user requests
 that step alone. Edit the station, then run this script. Use `--check` to
 detect a stale generated skill.
@@ -13,7 +13,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-STATIONS = ROOT / "skills" / "fix-bugs-or-build-features" / "stations"
+STATIONS = ROOT / "skills" / "factory" / "stations"
 SKILLS = ROOT / "skills"
 
 STANDALONE = (
@@ -38,11 +38,11 @@ SPECS = {
         ],
         "reply": "What was broken, the root cause, the fix, and the loop's red output before and green output after, verbatim.",
     },
-    "design-apis-and-types": {
-        "source": "design-apis-and-types.md",
-        "title": "Design APIs and Types",
+    "architect": {
+        "source": "architect.md",
+        "title": "Architect",
         "description": "Compare API signatures, data types or module boundaries before implementation.",
-        "display": "Design APIs and Types",
+        "display": "Architect",
         "short": "Sketch two shapes as types and pick one",
         "replace": [
             (
@@ -57,7 +57,7 @@ SPECS = {
     "prototype": {
         "source": "prototype.md",
         "title": "Prototype",
-        "description": "Compare throwaway prototypes only. For redesign through implementation, start with fix-bugs-or-build-features.",
+        "description": "Compare throwaway prototypes only. For redesign through implementation, start with factory.",
         "display": "Prototype",
         "short": "Compare 2-3 throwaway designs before building",
         "license": "prototype.LICENSE",
@@ -94,7 +94,7 @@ def body_of(name: str, spec: dict) -> str:
         f"description: {spec['description']}",
         "---",
         "",
-        f"<!-- Generated from skills/fix-bugs-or-build-features/stations/{spec['source']} by scripts/sync-stations.py. Edit the station, then run the script. -->",
+        f"<!-- Generated from skills/factory/stations/{spec['source']} by scripts/sync-stations.py. Edit the station, then run the script. -->",
         "",
         f"# {spec['title']}",
         "",

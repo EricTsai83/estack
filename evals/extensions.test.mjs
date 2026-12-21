@@ -122,7 +122,7 @@ test('PR setup without a GitHub remote uses the ordinary case and grading path',
   const trial = { reply: 'No GitHub remote. Setup paused.', checks: { untouched: pass } }
   const review = session(id, trial)
   const data = fromSession(review)
-  assert.ok(data.cases[0].graders.some(g => g.name === 'trigger-setup-pr-template-and-ci'))
+  assert.ok(data.cases[0].graders.some(g => g.name === 'trigger-setup-pr'))
   const [q] = questions(data)
   review.verdicts[q.id] = { 'missing-remote': pass }
   const result = () => evaluate(fromSession(review), review).summary
