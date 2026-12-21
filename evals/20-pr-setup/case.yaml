@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: 20-pr-setup
 description: "Workflow regression. Stop before installing a PR template or GitHub Actions in a repository with no remote."
-tags: [fire, setup-pr-template-and-ci]
+tags: [fire, setup-pr]
 context:
   scaffold_script: init.sh

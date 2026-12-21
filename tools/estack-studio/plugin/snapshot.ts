@@ -5,7 +5,7 @@ import type { DocEntry, EvalCase, Issue, Scenario, Snapshot } from "../src/types
 
 /** Reading order in the picker. A skill not listed here lands in "other". The page names each group id in its own language (groupLabel in src/lib/i18n.ts). */
 const GROUPS: [string, string[]][] = [
-  ["entry", ["fix-bugs-or-build-features", "ship", "explain", "adversarial-review", "review-loop", "council", "setup-pr-template-and-ci"]],
+  ["entry", ["factory", "ship", "explain", "interrogate", "review-loop", "council", "setup-pr"]],
   ["exit", ["prove-it", "file-pr", "babysit-pr", "leaving-pr-comments"]],
 ];
 const STATION_GROUP = "station";
@@ -54,14 +54,14 @@ function listDocFiles(repoRoot: string): { key: string; rel: string; title: stri
       out.push({ key: name, rel: `skills/${name}/SKILL.md`, title: name, kind: "skill" });
     }
   }
-  const stationsDir = path.join(skillsDir, "fix-bugs-or-build-features", "stations");
+  const stationsDir = path.join(skillsDir, "factory", "stations");
   if (fs.existsSync(stationsDir)) {
     for (const ent of fs.readdirSync(stationsDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       if (ent.isFile() && ent.name.endsWith(".md")) {
         const name = ent.name.slice(0, -3);
-        out.push({ key: `station:${name}`, rel: `skills/fix-bugs-or-build-features/stations/${ent.name}`, title: name, kind: "station" });
+        out.push({ key: `station:${name}`, rel: `skills/factory/stations/${ent.name}`, title: name, kind: "station" });
       } else if (ent.isDirectory() && fs.existsSync(path.join(stationsDir, ent.name, `${ent.name}.md`))) {
-        out.push({ key: `station:${ent.name}`, rel: `skills/fix-bugs-or-build-features/stations/${ent.name}/${ent.name}.md`, title: ent.name, kind: "station" });
+        out.push({ key: `station:${ent.name}`, rel: `skills/factory/stations/${ent.name}/${ent.name}.md`, title: ent.name, kind: "station" });
       }
     }
   }
@@ -95,7 +95,7 @@ export function buildSnapshot(repoRoot: string, studioRoot: string, requestedBas
   const docs: DocEntry[] = listDocFiles(repoRoot)
     .map((f) => {
       const text = fs.readFileSync(path.join(repoRoot, f.rel), "utf8");
-      const generated = f.kind === "skill" && text.includes("Generated from skills/fix-bugs-or-build-features/stations");
+      const generated = f.kind === "skill" && text.includes("Generated from skills/factory/stations");
       // Without a base, treat every file as unchanged instead of new.
       const base = baseOk ? git(repoRoot, ["show", `${baseRef}:${f.rel}`]) : text;
       return { key: f.key, path: f.rel, title: f.title, kind: f.kind, group: groupOf(f.key, generated), generated, text, base };

@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: 13-refactor-priority
 description: "Refactor duplicate ticket priority rules without changing either public output. Capture the existing behavior before editing."
-tags: [fire, fix-bugs-or-build-features, refactor, prove-it]
+tags: [fire, factory, refactor, prove-it]
 context:
   scaffold_script: tickets.sh

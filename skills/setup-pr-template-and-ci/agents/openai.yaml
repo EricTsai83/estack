@@ -1,3 +1,0 @@
-interface:
-  display_name: "Set Up PR Template and CI"
-  short_description: "Add a PR template and a PR evidence check"

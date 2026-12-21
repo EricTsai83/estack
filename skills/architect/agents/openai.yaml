@@ -1,0 +1,4 @@
+interface:
+  display_name: "Architect"
+  short_description: "Sketch two shapes as types and pick one"
+  default_prompt: "Use $architect on this."

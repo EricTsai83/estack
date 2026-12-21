@@ -21,7 +21,7 @@ Wait for approval on stored data, public APIs and wire formats. This grant exclu
 
 ## Steps
 
-1. **Build** with `fix-bugs-or-build-features` through Prove. Branch first if on the default branch.
+1. **Build** with `factory` through Prove. Branch first if on the default branch.
 2. **Check coverage** against the diff. Run `prove-it` for any gaps.
 3. **Review** with `review-loop` or, if requested, `council`. If no other provider is reachable, use a fresh reviewer on your provider's latest flagship, or review it yourself if delegation is unavailable. Disclose the fallback in the PR.
 4. **Open the PR** with `file-pr` against the latest base. Include the risk assessment and screenshots or measurements for each prototype you chose between.

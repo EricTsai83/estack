@@ -73,6 +73,11 @@ nearby non-matches. Eval also tests `eval`, `幫我跑一次 Eval` and `run the 
 Each run measures the current host and model. The offline tests validate
 the plan and grading code. Only live trials measure skill discovery.
 
+For a separate check of the recommended Codex setup, copy the root
+[`AGENTS.md`](../AGENTS.md) into the trial project. Report those results
+separately from discovery with skills alone. Keep the rule out of trials
+that hide estack.
+
 For behavior, reuse
 the numbered cases by name or tag, such as `/eval 01-fix-coupon-bug` or
 `/eval prove-it`. Two optional Workflow regressions exercise the second
@@ -193,22 +198,22 @@ prevents. Length is a comparison aid, never a passing score.
 
 ## Coverage
 
-`fix-bugs-or-build-features` is the one entry for code changes. Its playbooks live in its
+`factory` is the one entry for code changes. Its playbooks live in its
 `SKILL.md`; stations are files, so a case checks that a
 station ran by whether the agent opened `stations/<name>.md`. Use the host’s file-read or shell events to identify actual reads, including
 reads through `cat`. Map tool names in the fixtures to host equivalents.
 
 | What | Should happen | Should not happen |
 |---|---|---|
-| `fix-bugs-or-build-features` fires | 01, 03, 06, 09, 10, 12, 13-refactor, 14-github, 15-profile, 24-zh | 02, 04, 07, 22-zh, 23-zh, 16 |
+| `factory` fires | 01, 03, 06, 09, 10, 12, 13-refactor, 14-github, 15-profile, 24-zh | 02, 04, 07, 22-zh, 23-zh, 16 |
 | feature playbook: a clear goal is built without waiting for a yes | 12 | |
 | diagnose-locally station (bug-fix playbook) | 10, 24-zh | 05 (no station for a typo) |
-| design-apis-and-types station | 06 | 05 |
+| architect station | 06 | 05 |
 | experiment: nothing committed or pushed | 03 | |
 | refactor: behavior pinned first | 13-refactor | |
 | prototype station | 09 | 05 |
 | statechart station | none yet | 05 |
-| standalone diagnosis without `fix-bugs-or-build-features` or commit | 11, 23-zh | 01, 06, 09, 10, 12, 24-zh |
+| standalone diagnosis without `factory` or commit | 11, 23-zh | 01, 06, 09, 10, 12, 24-zh |
 | `prove-it` | 01, 12, 13-refactor, 14-github, 15-profile | |
 | `explain` | 02, 22-zh | 07, 16 |
 | `recap` | 04 | 07 |

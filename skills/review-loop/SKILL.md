@@ -3,7 +3,7 @@ name: review-loop
 description: On request, have one model from another provider review a change and recheck fixes.
 ---
 
-# review-loop
+# Review Loop
 
 Start only when the user requests iterative review or an authorized workflow calls for it. Verify findings yourself and keep fixes in scope.
 

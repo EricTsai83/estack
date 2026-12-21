@@ -25,12 +25,12 @@ export const requests: Record<string, [english: string, chinese: string, negativ
     "這邊怎麼會檢查兩次折價券？帶我看一下程式。",
     "What is the difference between a stack trace and a call graph?"
   ],
-  "fix-bugs-or-build-features": [
+  "factory": [
     "Fix the double discount at checkout.",
     "現在結帳會重複折抵，幫我修掉。",
     "結帳折扣重複套用，這類問題在回報單上通常算哪個嚴重等級？"
   ],
-  "setup-pr-template-and-ci": [
+  "setup-pr": [
     "Make GitHub reject proposed changes when the PR form lacks test evidence. Add the form too.",
     "幫這個專案裝好 PR 模板，沒填測試結果或風險就擋下來。",
     "Where does GitHub normally look for a pull request template?"
@@ -40,7 +40,7 @@ export const requests: Record<string, [english: string, chinese: string, negativ
     "把這個分支發個 PR 給我看，別合併。",
     "GitHub 上 draft PR 跟一般 PR 有什麼差別？"
   ],
-  "adversarial-review": [
+  "interrogate": [
     "Ask several skeptics to find counterexamples to my patch. Report only bugs they can reproduce.",
     "請不同的審查者刻意去搞壞這個改動，跑得出來的錯才列出來。",
     "What distinguishes an adversarial code review from an ordinary peer review?"
@@ -70,7 +70,7 @@ export const requests: Record<string, [english: string, chinese: string, negativ
     "讓另一家的模型幫我看這次改動，改好再給同一個模型看，直到沒問題。",
     "When should a team stop iterating on code review feedback?"
   ],
-  "design-apis-and-types": [
+  "architect": [
     "Just sketch two possible API signatures and compare them before we implement anything.",
     "先幫我擬兩種 API 的型別簽名，比較一下就好，先別動程式。",
     "TypeScript 裡的結構型別為什麼允許額外欄位？"
@@ -109,16 +109,16 @@ export const extraRequests: Record<string, { group: 'en' | 'zh' | 'negative', va
     near('Evaluate whether SQLite fits a personal budget tracker.')
   ],
   explain: [near('技術手冊裡的架構圖和循序圖各適合用在哪裡？')],
-  'fix-bugs-or-build-features': [near('Write a support reply acknowledging a duplicate discount report.')],
-  'setup-pr-template-and-ci': [near('PR 範本和 CI 工作流程分別負責什麼？')],
+  'factory': [near('Write a support reply acknowledging a duplicate discount report.')],
+  'setup-pr': [near('PR 範本和 CI 工作流程分別負責什麼？')],
   'file-pr': [near('Polish this PR title for me: “Fix lost discounts after reopening a cart”.')],
-  'adversarial-review': [near('審查清單上的「反例」是什麼意思？')],
+  'interrogate': [near('審查清單上的「反例」是什麼意思？')],
   'leaving-pr-comments': [near('How does GitHub distinguish a resolved conversation from an outdated one?')],
   prototype: [near('Write a usability interview script for testing two existing checkout prototypes.')],
   'prove-it': [near('測試報告裡的覆蓋率和通過率有什麼不同？')],
   recap: [near('Draft a blank weekly team update template.')],
   'review-loop': [near('請把這兩輪審查的重複意見合併成一份待辦清單。')],
-  'design-apis-and-types': [near('What does structural typing mean in TypeScript?')],
+  'architect': [near('What does structural typing mean in TypeScript?')],
   ship: [near('幫我草擬新結帳功能的發版公告，方便貼到 Slack。')],
   statechart: [near('What is the difference between a status code and a state?')],
   'to-html': [near('HTML 的相對路徑是從哪個位置開始算的？')],

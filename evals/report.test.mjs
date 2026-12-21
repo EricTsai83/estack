@@ -204,7 +204,7 @@ test('host-neutral session reads every rubric and distinguishes unknown routing 
   session.verdicts = { [q.id]: Object.fromEntries(Object.keys(q.criteria).map(k => [k, { pass: true, reason: 'Test' }])) }
   const { summary } = evaluate(data, session)
   assert.equal(summary.exit, 0)
-  assert.ok(summary.rows[0].routes.includes('trigger-fix-bugs-or-build-features 未觀測'))
+  assert.ok(summary.rows[0].routes.includes('trigger-factory 未觀測'))
   delete checks['no-station-skill']
   assert.equal(evaluate(fromSession(session), session).summary.exit, 2)
   assert.equal(evaluate(data, { ...session, agent: 'changed' }).summary.exit, 2)
@@ -815,10 +815,10 @@ test('workflow requires both handoffs and outcomes, baseline needs outcomes only
   const trials = session.trials[name].with
   const wrong = { pass: false, reason: 'contradicts host events' }
   trials[0].checks['trigger-prove-it'] = wrong
-  session.trials['06-saved-cart-shape'].with[0].checks['read-design-apis-and-types'] = wrong
+  session.trials['06-saved-cart-shape'].with[0].checks['read-architect'] = wrong
   const routes = run().summary.rows.flatMap(r => r.routes)
   assert.ok(routes.includes('trigger-prove-it 3/3'))
-  assert.ok(routes.includes('read-design-apis-and-types 3/3'))
+  assert.ok(routes.includes('read-architect 3/3'))
   const raw = join(session.dir, 'raw', name, 'with-1', 'events.jsonl')
   const events = readFileSync(raw, 'utf8').trim().split('\n').map(line => JSON.parse(line))
   const reversed = [events[0], events[2], events[1], ...events.slice(3)]

@@ -3,7 +3,7 @@ name: statechart
 description: Draw a statechart and check transitions and races with a TLA+ model.
 ---
 
-<!-- Generated from skills/fix-bugs-or-build-features/stations/statechart/statechart.md by scripts/sync-stations.py. Edit the station, then run the script. -->
+<!-- Generated from skills/factory/stations/statechart/statechart.md by scripts/sync-stations.py. Edit the station, then run the script. -->
 
 # Statechart
 

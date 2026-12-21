@@ -21,13 +21,13 @@ import {
 } from "lucide-react";
 
 const symbols: Record<string, LucideIcon> = {
-  "fix-bugs-or-build-features": Factory,
+  "factory": Factory,
   ship: Rocket,
   explain: BookOpen,
-  "adversarial-review": MessagesSquare,
+  "interrogate": MessagesSquare,
   "review-loop": MonitorCheck,
   council: Group,
-  "setup-pr-template-and-ci": Hammer,
+  "setup-pr": Hammer,
   "prove-it": CircleCheck,
   "file-pr": GitPullRequest,
   "babysit-pr": Workflow,
@@ -35,7 +35,7 @@ const symbols: Record<string, LucideIcon> = {
   "diagnose-locally": Search,
   prototype: Shapes,
   statechart: Workflow,
-  "design-apis-and-types": Boxes,
+  "architect": Boxes,
   recap: FileText,
   "to-html": FileCode2,
   "write-skill": PenLine,
