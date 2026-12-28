@@ -218,6 +218,7 @@ reads through `cat`. Map tool names in the fixtures to host equivalents.
 | `explain` | 02, 22-zh | 07, 16 |
 | `recap` | 04 | 07 |
 | `to-html` | 08 | 07 |
+| `estack-guide` teaches and starts nothing | 26-zh, 27-en | 02, 07, 16, 22-zh |
 | `ship` plans a handoff and leaves the merge to the user | 17 | 16 |
 
 Each case has a unique number. The supplementary Chinese cases previously

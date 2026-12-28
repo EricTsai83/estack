@@ -18,8 +18,8 @@ const SKIP_AFTER = /^\s*(report\b|skill ran|describes|does\b|at its next step|co
 const BACK_REFERENCE = /(called you|started this run|that called)/i;
 const GATED = /(names one|the user says|only when the user|user names)/i;
 
-/** Skills whose text is about writing skills, so their examples are not handoffs. */
-const NOT_A_CHAIN = new Set(["write-skill"]);
+/** Skills that only talk about other skills, so the names in their text are not handoffs. */
+const NOT_A_CHAIN = new Set(["write-skill", "estack-guide"]);
 
 /** The sentence around `index`; with `withCondition`, also a preceding "When …" sentence it depends on. */
 function sentenceAround(text: string, index: number, withCondition = false): string {
