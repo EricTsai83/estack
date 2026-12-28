@@ -257,7 +257,7 @@ project, test, screenshot and log evidence inside the private run directory.
 Before export, inspect the source trees, lockfiles, screenshots and metadata
 for private content, credentials and machine-specific paths. If unsafe, keep
 the run private and explain what blocked export. Never edit the evidence to
-improve a result. Keep routing diagnostics private. For each other completed live run use `node evals/archive.ts RUN`.
+improve a result. For each completed live run use `node evals/archive.ts RUN`. A routing run exports `summary.md` and `metadata.json` only.
 Check the new `evals/benchmarks/<run>/` with `git status --short -uall`.
 Verify each saved website is present with its manifest, lockfile and assets.
 Check local exclusion warnings before calling an archive complete. Keep
@@ -265,3 +265,21 @@ excluded paths private. Flag missing build inputs in the handoff.
 The HTML archive embeds the portfolio screenshots. Raw replies, explanations,
 logs, local review and full results stay under ignored `evals/results/`.
 Keep incomplete runs, historical imports and report-only reads private.
+
+### Keep the private evidence
+
+`evals/results/` is ignored by Git, so removing a linked worktree deletes the
+replies and host logs behind a score. After every run, including incomplete
+ones, copy it to the main checkout and compare the two:
+
+```sh
+MAIN="$(git worktree list --porcelain | sed -n '1s/^worktree //p')"
+NAME="$(basename RUN)"
+mkdir -p "$MAIN/evals/results"
+test ! -e "$MAIN/evals/results/$NAME" && cp -R RUN "$MAIN/evals/results/$NAME"
+diff -r RUN "$MAIN/evals/results/$NAME"
+```
+
+Skip this when the current checkout is the main one. If the name is already
+taken or `diff` prints anything, stop and tell the user. Never overwrite or
+delete an earlier run. Give the user the copied path.

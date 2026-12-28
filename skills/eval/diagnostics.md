@@ -1,8 +1,8 @@
 # Natural-language skill discovery
 
 Use the current host and model. Measure selection only. Use numbered cases
-for workflow behavior. Keep these diagnostics private and separate from
-Workflow, Build and UI. To check what Eval does after selection, run
+for workflow behavior. Keep replies and logs private, and report these
+scores separately from Workflow, Build and UI. To check what Eval does after selection, run
 `/eval 21-zh-eval-preview` (Chinese) or `/eval 25-en-eval-preview` (English).
 Both use the real skill in a read-only fixture and check that an unscoped
 request stops at the preview.
@@ -50,7 +50,8 @@ events from the final reply.
 
 ## Interpret
 
-Use normal cleanup and reporting. Skip the Git archive. A positive trial
+Use normal cleanup and reporting. The Git archive keeps only the counts and run
+information. A positive trial
 requires only the expected load and its marker. The marker may be wrapped
 in quotes, parentheses, Markdown emphasis, a blockquote or a triple-backtick
 code block with an optional language label. A trailing period or exclamation
