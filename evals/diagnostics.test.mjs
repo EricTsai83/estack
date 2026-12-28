@@ -9,6 +9,7 @@ import { evaluate, fromSession, report } from './report.ts'
 import { writeEvents } from './test-events.mjs'
 import { extraRequests } from './requests.ts'
 import { archive } from './archive.ts'
+import { appendFileSync, cpSync } from 'node:fs'
 
 // Synthetic host events only. No live discovery claims.
 const plan = routingCases()
@@ -65,6 +66,16 @@ test('every skill has bilingual paraphrases, a name, a bare ID and a nearby nega
       assert.ok(!words(header).join(' ').includes(en.slice(i - 4, i).join(' ')), name)
   }
   assert.throws(() => routingCases('unknown'))
+})
+
+test('only a skill described as loading by name may turn off automatic use', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'estack-policy-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  cpSync(join(import.meta.dirname, '../skills'), dir, { recursive: true })
+  assert.match(readFileSync(join(dir, 'to-html/agents/openai.yaml'), 'utf8'), /allow_implicit_invocation: false/)
+  assert.doesNotThrow(() => routingMarkers(dir))
+  appendFileSync(join(dir, 'explain/agents/openai.yaml'), '\npolicy:\n  allow_implicit_invocation: false\n')
+  assert.throws(() => routingMarkers(dir), /explain/)
 })
 
 test('nearby negatives add coverage in the other language', () => {

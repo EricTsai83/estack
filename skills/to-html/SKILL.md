@@ -1,6 +1,6 @@
 ---
 name: to-html
-description: Turn an explanation or engineering pattern into a standalone HTML article, even if the source needs clarification.
+description: Use only when the user names to-html. Turns the explanation or engineering pattern they point to into a standalone HTML article. Skip it for any other request for a web page or HTML file.
 ---
 
 # To HTML
