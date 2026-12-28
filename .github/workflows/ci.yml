@@ -1,0 +1,47 @@
+# Runs what a contributor runs locally. Live evals spend model quota, so they stay out of CI.
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  skills:
+    name: Skills and evals
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - name: Generated station skills match their source
+        run: python3 scripts/sync-stations.py --check
+      - name: Eval fixtures match their source
+        run: ./evals/sync-fixtures.sh && test -z "$(git status --porcelain)" || { git status --short; git diff; exit 1; }
+      - name: Tests
+        run: node --test evals/*.test.mjs skills/setup-pr/tests/*.test.mjs
+  studio:
+    name: Studio
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: tools/estack-studio/package-lock.json
+      - run: npm ci --prefix tools/estack-studio
+      - name: Type check and build
+        run: npm --prefix tools/estack-studio run build:vercel
+      - name: Tests
+        run: node --test tools/estack-studio/tests/*.test.mjs

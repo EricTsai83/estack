@@ -57,7 +57,6 @@ export function archive(run: string, base = join(import.meta.dirname, 'benchmark
   if (!/^[a-z0-9][a-z0-9._-]*$/i.test(id)) throw Error('無效的執行目錄名稱')
   let data: Parameters<typeof render>[0] = read(join(run, 'results.json'))
   const meta: Parameters<typeof render>[1] = read(join(run, 'metadata.json'))
-  if (data.cases.some(c => c.routing)) throw Error('技能觸發診斷僅保留在本機')
   normalizeArchive(meta, data)
   if (meta.source !== 'live' || meta.summary.exit === 2 || data.partial)
     throw Error('只收錄已完成評分的本機實測')
@@ -114,13 +113,15 @@ export function archive(run: string, base = join(import.meta.dirname, 'benchmark
       }
     }
     const files = render(data, meta)
+    const routing = data.cases.some(c => c.routing)
     if (projects.length) files['summary.md'] += '\n## 網站原始碼\n\n' + projects.join('\n') + '\n'
     if (omitted.length) {
       // Filenames can themselves be private. Only show them to the local operator.
       console.warn('封存時略過的網站檔案或目錄 ' + JSON.stringify(omitted))
       files['summary.md'] += '\n另有 ' + omitted.length + ' 個檔案或目錄未收錄。請核對本機封存警告與建置所需檔案。\n'
     }
-    writeFileSync(join(dir, 'report.html'), files['report.html'])
+    // Routing answers are only marker text. The counts are worth keeping, the full page is not.
+    if (!routing) writeFileSync(join(dir, 'report.html'), files['report.html'])
     writeFileSync(join(dir, 'summary.md'), files['summary.md'])
     writeFileSync(join(dir, 'metadata.json'), JSON.stringify(meta, null, 2) + '\n')
     return dir

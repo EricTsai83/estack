@@ -87,10 +87,11 @@ for your approval. Append [three lines](AGENTS.md) to your project's root
 `AGENTS.md` and commit it to share the setup:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/EricTsai83/estack/main/AGENTS.md >> AGENTS.md
+grep -qs 'experiments with factory' AGENTS.md || { echo; curl -fsSL https://raw.githubusercontent.com/EricTsai83/estack/main/AGENTS.md; } >> AGENTS.md
 ```
 
-`npx skills add` leaves that file alone, so it won't do this for you.
+It creates the file if needed and changes nothing if the lines are already
+there. `npx skills add` leaves that file alone, so it won't do this for you.
 In my checks with GPT Astra 6.3 on six kinds of code change, `factory` loaded
 in 18 of 18 runs with the lines and 1 of 6 without them.
 
@@ -248,6 +249,9 @@ You can skip this section if you only use the skills.
 - Edit shared steps in [`skills/factory/stations/`](skills/factory/stations/).
   Run `python3 scripts/sync-stations.py` to regenerate the four standalone
   skills or add `--check` to detect stale copies.
+- Every pull request runs [CI](.github/workflows/ci.yml): the offline tests, both
+  sync checks and the Studio build. Live evals stay manual because they use
+  model quota.
 - Use [estack Studio](tools/estack-studio/README.md) to trace how skills
   call each other, annotate passages, and turn notes into an editing prompt.
 - Use `/eval factory-v1 --plan` to preview [estack's own benchmark](evals/FACTORY.md)
