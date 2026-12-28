@@ -221,6 +221,9 @@ I test English and Traditional Chinese requests separately.
 - Edit shared steps in [`skills/factory/stations/`](skills/factory/stations/).
   Run `python3 scripts/sync-stations.py` to regenerate the four standalone
   skills or add `--check` to detect stale copies.
+- Every pull request runs [CI](.github/workflows/ci.yml): the offline tests, both
+  sync checks and the Studio build. Live evals stay manual because they use
+  model quota.
 - Use [estack Studio](tools/estack-studio/README.md) to trace how skills
   call each other, annotate passages, and turn notes into an editing prompt.
 - Use `/eval factory-v1 --plan` to preview [estack's own benchmark](evals/FACTORY.md)
