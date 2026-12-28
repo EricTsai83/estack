@@ -67,6 +67,10 @@ npx skills add EricTsai83/estack --skill explain --copy
 npx skills add EricTsai83/estack --skill '*' --copy
 ```
 
+**You only need the skills.** These commands leave out `evals/`, `tools/` and
+the `eval` skill, which I use to test and develop estack itself. If an older
+install gave you `eval`, run `npx skills remove eval`.
+
 The skills follow your project’s existing instructions, test conventions,
 and PR templates. Some workflows need [additional tools](#setup-for-specific-skills).
 
@@ -164,6 +168,14 @@ leaves the merge to me.
 | [`recap`](skills/recap/SKILL.md) | “I’ve been away for a week. What changed, and what needs my input?” |
 | [`to-html`](skills/to-html/SKILL.md) | “Turn that explanation into a standalone HTML article, including when this pattern would be a bad fit.” |
 
+### Write your own skills
+
+This one is optional. You don't need it to use the other skills.
+
+| Skill | Example request |
+| --- | --- |
+| [`write-skill`](skills/write-skill/SKILL.md) | “Turn my release checklist into a reusable agent skill.” |
+
 ## Setup for specific skills
 
 - **Pull requests** use an authenticated [GitHub CLI](https://cli.github.com).
@@ -198,14 +210,15 @@ I test English and Traditional Chinese requests separately.
 
 ### Ideas I combined or rewrote
 
-- **`factory`, `prove-it`, `ship`, and [`write-skill`](skills/write-skill/SKILL.md)**
-  are my implementations of ideas from all three projects. I used pstack’s
-  approach of keeping playbooks in one place and loading individual steps
-  from files. I drew on `diagnosing-bugs` and `writing-for-agents` from
-  [Matt Pocock’s skills](https://github.com/mattpocock/skills) for the
-  debugging steps and the way I write instructions. His
-  distinction between model-invoked and user-invoked skills helped me decide
-  which actions need an explicit request.
+- **`factory`, `prove-it`, and `ship`** are my implementations of ideas from
+  all three projects. I used pstack’s approach of keeping playbooks in one
+  place and loading individual steps from files. The debugging steps draw on
+  `diagnosing-bugs` from [Matt Pocock’s skills](https://github.com/mattpocock/skills).
+- **[`write-skill`](skills/write-skill/SKILL.md)** is based mainly on Matt’s
+  [`writing-for-agents`](https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL.md).
+  His distinction between model-invoked and user-invoked skills helped me
+  decide which actions need an explicit request. I shortened the guidance and
+  added rules for working right after install and for T3 Code.
 - **`explain`** combines pstack’s `teach`, `how`, and `why`. I wanted one
   question to lead from the code that runs today to the decision that put it
   there.
@@ -214,6 +227,8 @@ I test English and Traditional Chinese requests separately.
   answer it without changing files.
 
 ## Working on estack
+
+You can skip this section if you only use the skills.
 
 - Read [`write-skill`](skills/write-skill/SKILL.md) for the conventions.
   Each skill lives in `skills/<name>/SKILL.md`. Scripts such as those in
@@ -227,7 +242,8 @@ I test English and Traditional Chinese requests separately.
   for skill workflows, a Next.js GitHub dashboard and a Vite personal site.
   Completed runs prepare a [versionable report and project sources](evals/README.md#version-control).
 - Use [`/eval`](skills/eval/SKILL.md) in the estack checkout to plan a
-  test. `/eval factory --once` runs a single pass and `/eval factory` compares
+  test. It is marked `internal`, so `--skill '*'` skips it.
+  `/eval factory --once` runs a single pass and `/eval factory` compares
   the same cases with and without estack. The current AI tool and model
   run the trials and assess the replies. The agent handles cleanup and
   uses an existing Node or Bun runtime to generate
