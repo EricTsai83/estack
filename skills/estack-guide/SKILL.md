@@ -1,6 +1,6 @@
 ---
 name: estack-guide
-description: Teach the user how to use estack and which of its skills fits their situation, without starting the work.
+description: Use when the user asks how to use estack or which estack skill to pick. Teaches and gives a request to paste, without starting the work.
 ---
 
 # Estack Guide
