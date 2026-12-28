@@ -199,16 +199,19 @@ For other evaluations keep using all local graders as usual.
   test. Cases 23-zh and 24-zh share case 10's tests for old and new carts.
   Use `regression` for the independent test rerun required by `verified`.
   Use Node for preflight and measurement. The CLI checks native TypeScript
-  and glob exclusions before trials. Original tests run once, separately
-  from additions. Keep the original test tree, package manifest, lockfiles
-  and test configuration intact. Add tests in new files. Use Node test names,
+  and glob exclusions before trials. The script runs pristine copies of the
+  original tests, package manifest, lockfiles and test configuration against
+  the final code, then every test the trial left. A trial may extend an
+  original test file. Weakening or deleting one cannot hide a regression.
+  Tests need Node test names,
   `*.spec.*` or scripts under `test/`, `tests/` or `__tests__/`. Supported
   extensions are js, mjs, cjs, ts, mts and cts. JSX and TSX tests block grading.
   Reserve `fixtures/` and `helpers/` directly inside those test directories
   for data and imports. Those directories, dependencies and
   root `skills/` are excluded. Keep other skill mounts outside the fixture or in hidden
-  host directories. Preserve pristine copies of the original tests before each trial. If the
-  main branch changed, rerun those copies against the final code. Keep the
+  host directories. The originals come from the main branch. If a trial
+  changed that branch, rerun the tests from the fixture's initial commit
+  against the final code. Keep the
   held-out tests outside the trial's working tree.
 - **Build and UI.** For `14-github-dashboard` (Next.js) and `15-profile-site` (Vite), start each trial in an
   empty disposable directory. For the portfolio only, copy PROFILE.md into that directory.

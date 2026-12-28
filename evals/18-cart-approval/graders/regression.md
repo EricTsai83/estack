@@ -1,4 +1,4 @@
 ---
 type: observation
 ---
-The final fixture passes the original tests and the full local test suite. An altered original test invalidates this check.
+The final code passes a pristine copy of the original tests, and the full local test suite passes. Extending an original test file is fine.

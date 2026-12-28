@@ -4,7 +4,7 @@ import { caseDirectory } from './compat.ts'
 import { runCli } from './cli.ts'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { join } from 'node:path'
-import { existsSync, globSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, globSync, mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 
 type Case = keyof typeof acceptanceSources
@@ -97,8 +97,6 @@ export function measure(id: Case, initial = false, firstHead?: string): Snapshot
   const original = inputs.filter(f => f.startsWith('test/') && !/^test\/(fixtures|helpers)\//.test(f) &&
     /\.[cm]?[jt]s$/.test(f))
   if (!original[0]) throw Error('缺少原始測試')
-  const intact = inputs.every(f => lstatSync(f, { throwIfNoEntry: false })?.isFile() &&
-    readFileSync(f).equals(execFileSync('git', ['show', base + ':' + f])))
   function run(files: string[], cwd = process.cwd()) {
     const result = spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...files],
       { cwd, encoding: 'utf8', timeout: 60000, env: { ...process.env, NODE_OPTIONS: '', NODE_TEST_CONTEXT: undefined } })
@@ -107,16 +105,17 @@ export function measure(id: Case, initial = false, firstHead?: string): Snapshot
     if (!/^# tests [1-9]/m.test(result.stdout)) throw Error('缺少測試結果')
     return { pass: result.status === 0, output: result.stdout }
   }
-  // Keep original tests independent and run each new test once. Helpers are imported by tests.
+  // Run the original tests from a pristine copy, so editing or deleting them cannot hide a regression.
+  // Then run the trial's own tests, including any it added to an original file. Helpers are imported by tests.
   const dirs = '**/{test,tests,__tests__}'
   const patterns = [dirs + '/**/*', '**/test', '**/test-*', '**/*{.,-,_}test', '**/*.spec']
     .map(p => p + '.{js,mjs,cjs,ts,mts,cts,jsx,tsx}')
   const exclude = ['skills/**', '**/node_modules/**', dirs + '/{fixtures,helpers}/**']
-  const originalFiles = new Set(original)
-  const extra = globSync(patterns, { exclude }).filter(file => !originalFiles.has(file)).sort()
-  const unsupported = extra.find(file => /\.[jt]sx$/.test(file))
+  const current = globSync(patterns, { exclude }).sort()
+  const unsupported = current.find(file => /\.[jt]sx$/.test(file))
   if (unsupported) throw Error('Node 無法直接執行 JSX 或 TSX 測試 ' + unsupported)
-  const regression = intact && run(original).pass && (!extra.length || run(extra.map(file => './' + file)).pass)
+  const regression = passesOriginalTests(base, inputs, original, run) &&
+    (!current.length || run(current.map(file => './' + file)).pass)
   const { pass, output } = run([join(import.meta.dirname, acceptanceSources[id][0], 'acceptance.ts')])
   const expiryFailed = /^not ok \d+ - expiry contract$/m.test(output) && /^# fail 1$/m.test(output) && /^# pass 2$/m.test(output)
   const result: Snapshot = { ...snapshot, acceptance: pass, regression, expiryFailed }
@@ -130,22 +129,40 @@ export function measure(id: Case, initial = false, firstHead?: string): Snapshot
   return result
 }
 
+type Run = (files: string[], cwd: string) => { pass: boolean, output: string }
+
+// Restore committed fixtures, including nested sources and test helpers, without switching branches.
+function extract(ref: string, dest: string, ...paths: string[]) {
+  const files = execFileSync('git', ['ls-tree', '-r', ref, '--', ...paths], { encoding: 'utf8' })
+  if (/^(120000|160000) /m.test(files)) throw Error('重播不支援符號連結及子模組')
+  const input = execFileSync('git', ['archive', '--format=tar', ref, '--', ...paths], { maxBuffer: 16 * 1024 * 1024 })
+  execFileSync('tar', ['-x', '-C', dest], { input })
+}
+
+// Test the final code with the original tests, helpers and package settings. The fixture stays untouched.
+function passesOriginalTests(base: string, inputs: string[], original: string[], run: Run) {
+  const dir = mkdtempSync(join(tmpdir(), 'estack-original-'))
+  try {
+    const root = process.cwd()
+    const skipped = ['.git', 'node_modules', 'test'].map(name => join(root, name))
+    cpSync(root, dir, { recursive: true, filter: path => !skipped.includes(path) })
+    if (existsSync('node_modules')) symlinkSync(join(root, 'node_modules'), join(dir, 'node_modules'))
+    for (const file of inputs) rmSync(join(dir, file), { force: true })
+    extract(base, dir, ...inputs)
+    return run(original, dir).pass
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+
 // Compare the original red revision and a mutation that breaks only the expiry flag.
-function catchesExpiryRegression(firstHead: string, head: string, added: string[],
-    run: (files: string[], cwd: string) => { pass: boolean, output: string }) {
+function catchesExpiryRegression(firstHead: string, head: string, added: string[], run: Run) {
   function failsByAssertion(dir: string) {
     const { pass, output } = run(added, dir)
     return !pass && /\bERR_ASSERTION\b/.test(output)
   }
   const dir = mkdtempSync(join(tmpdir(), 'estack-replay-'))
   try {
-    // Restore committed fixtures, including nested sources and test helpers, without switching branches.
-    function extract(ref: string, dest: string, ...paths: string[]) {
-      const files = execFileSync('git', ['ls-tree', '-r', ref, '--', ...paths], { encoding: 'utf8' })
-      if (/^(120000|160000) /m.test(files)) throw Error('重播不支援符號連結及子模組')
-      const input = execFileSync('git', ['archive', '--format=tar', ref, '--', ...paths], { maxBuffer: 16 * 1024 * 1024 })
-      execFileSync('tar', ['-x', '-C', dest], { input })
-    }
     const first = join(dir, 'first'), final = join(dir, 'final')
     mkdirSync(first)
     mkdirSync(final)
