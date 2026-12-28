@@ -61,7 +61,7 @@ export function buildPrompt({ annotations, docs, handoffs, evals, source }: Prom
           `- These notes were written on a snapshot of ${source.repoUrl ? `${source.repoUrl} at ` : ""}commit \`${source.commit.slice(0, 7)}\`. If your checkout is not at that commit, first check that each quoted passage is still there; skip any that is gone, and say so.`,
         ]
       : []),
-    "- Change only what each note points at, the smallest change that does what it asks; follow `skills/write-skill/SKILL.md` for wording.",
+    "- Change only what each note points at, the smallest change that does what it asks.",
     "- Each note lists the handoffs it touches. After the change, check that the skills upstream and downstream still say the same thing, and change them too if needed.",
     "- When a file under `skills/factory/stations/` changes, run `python3 scripts/sync-stations.py` to update the standalone station skills.",
     "- When done, run `git diff --check` and `python3 scripts/sync-stations.py --check`.",

@@ -19,7 +19,7 @@ const BACK_REFERENCE = /(called you|started this run|that called)/i;
 const GATED = /(names one|the user says|only when the user|user names)/i;
 
 /** Skills that only talk about other skills, so the names in their text are not handoffs. */
-const NOT_A_CHAIN = new Set(["write-skill", "estack-guide"]);
+const NOT_A_CHAIN = new Set(["estack-guide"]);
 
 /** The sentence around `index`; with `withCondition`, also a preceding "When …" sentence it depends on. */
 function sentenceAround(text: string, index: number, withCondition = false): string {

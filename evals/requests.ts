@@ -94,11 +94,6 @@ export const requests: Record<string, [english: string, chinese: string, negativ
     "Checkout adds up the items, then takes the coupon off. Run to-html on that so I can share it.",
     "結帳會先加總小計，再扣掉折價券。用 to-html 把這段說明整理給同事看。",
     "Checkout adds up the items, then takes the coupon off. Package that as one HTML page I can share."
-  ],
-  "write-skill": [
-    "Turn my release checklist into a reusable agent skill.",
-    "把我的發版清單做成以後可以重複用的 AI 助理技能。",
-    "How does a project's contribution guide differ from an agent skill?"
   ]
 }
 
@@ -128,6 +123,5 @@ export const extraRequests: Record<string, { group: 'en' | 'zh' | 'negative', va
   ship: [near('幫我草擬新結帳功能的發版公告，方便貼到 Slack。')],
   statechart: [near('What is the difference between a status code and a state?')],
   // to-html loads only by name, so both negatives ask for a page without naming it.
-  'to-html': [near('結帳會先加總小計，再扣掉折價券。把上面說明做成網頁。')],
-  'write-skill': [near('專案的貢獻指南和 AI 技能說明通常各寫哪些內容？')]
+  'to-html': [near('結帳會先加總小計，再扣掉折價券。把上面說明做成網頁。')]
 }
