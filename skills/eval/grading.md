@@ -266,20 +266,17 @@ The HTML archive embeds the portfolio screenshots. Raw replies, explanations,
 logs, local review and full results stay under ignored `evals/results/`.
 Keep incomplete runs, historical imports and report-only reads private.
 
-### Keep the private evidence
+### Explain the result
 
-`evals/results/` is ignored by Git, so removing a linked worktree deletes the
-replies and host logs behind a score. After every run, including incomplete
-ones, copy it to the main checkout and compare the two:
+The export has scores but no replies or reasons, and `evals/results/` is
+deleted with the worktree. Before reporting, write `observations.md` in the
+exported directory so the result still makes sense on its own:
 
-```sh
-MAIN="$(git worktree list --porcelain | sed -n '1s/^worktree //p')"
-NAME="$(basename RUN)"
-mkdir -p "$MAIN/evals/results"
-test ! -e "$MAIN/evals/results/$NAME" && cp -R RUN "$MAIN/evals/results/$NAME"
-diff -r RUN "$MAIN/evals/results/$NAME"
-```
+- the setup, including anything that differs from the run you compare with
+- one line per failed case with what happened, quoting only the words needed
+- whether each failure comes from the skill, the grader or the test setup
+- any extra diagnostic, its counts and how it was judged
 
-Skip this when the current checkout is the main one. If the name is already
-taken or `diff` prints anything, stop and tell the user. Never overwrite or
-delete an earlier run. Give the user the copied path.
+This repository is public. Leave out home paths, account details and text
+from the user's own agent instructions, which trials can repeat in replies.
+Explain incomplete runs in the reply only.

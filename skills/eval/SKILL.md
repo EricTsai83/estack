@@ -53,7 +53,7 @@ Disclose self-assessment and whether grading shared the execution context.
 
 - Live results use `node evals/report.ts RUN/review.json --out RUN` after grading.
 - For completed first-party live runs (exit 0 or 1), follow [the archive procedure](grading.md#version-control) and run `node evals/archive.ts RUN`. Routing runs export only their counts. Give the user both the private report and Git-ready archive paths. Report any missing archive separately from the score.
-- In a linked worktree, [copy RUN to the main checkout](grading.md#keep-the-private-evidence) before reporting. Removing the worktree deletes the original.
+- Git holds everything worth keeping. Write the reason for each failure and any finding in [`observations.md`](grading.md#explain-the-result) beside the export. `RUN` is disposable and goes away with the worktree. Never copy it elsewhere as a backup.
 - Saved results use `node evals/report.ts PATH/results.json` only when regeneration is needed. Preserve the original judge and scores. Historical aggregate JSON is also supported.
 - Bun can render reports and plan routing. Fixture acceptance and `measure.ts` require Node with TypeScript and `node --test`. If neither runs TypeScript, summarize the evidence in Markdown, preserve the raw files and state which checks or outputs were unavailable.
 

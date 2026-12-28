@@ -115,8 +115,9 @@ existing evidence in Markdown. [Grading instructions](../skills/eval/grading.md)
 describe the handoff between the judge and renderer.
 
 Full reports and evidence stay in a Git-ignored directory under `evals/results/`
-in the current checkout. Removing a worktree deletes them, so the agent also
-[copies each run](../skills/eval/grading.md#keep-the-private-evidence) to the main checkout.
+in the current checkout. They are disposable and go away with the worktree.
+Anything worth keeping belongs in the versioned copy, including an
+[explanation of each failure](../skills/eval/grading.md#explain-the-result).
 For the versioned copy see [Version control](#version-control).
 
 - Open `report.html` directly. A single trial opens on its scored checks.
