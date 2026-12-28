@@ -257,7 +257,7 @@ project, test, screenshot and log evidence inside the private run directory.
 Before export, inspect the source trees, lockfiles, screenshots and metadata
 for private content, credentials and machine-specific paths. If unsafe, keep
 the run private and explain what blocked export. Never edit the evidence to
-improve a result. Keep routing diagnostics private. For each other completed live run use `node evals/archive.ts RUN`.
+improve a result. For each completed live run use `node evals/archive.ts RUN`. A routing run exports `summary.md` and `metadata.json` only.
 Check the new `evals/benchmarks/<run>/` with `git status --short -uall`.
 Verify each saved website is present with its manifest, lockfile and assets.
 Check local exclusion warnings before calling an archive complete. Keep
@@ -265,3 +265,18 @@ excluded paths private. Flag missing build inputs in the handoff.
 The HTML archive embeds the portfolio screenshots. Raw replies, explanations,
 logs, local review and full results stay under ignored `evals/results/`.
 Keep incomplete runs, historical imports and report-only reads private.
+
+### Explain the result
+
+The export has scores but no replies or reasons, and `evals/results/` is
+deleted with the worktree. Before reporting, write `observations.md` in the
+exported directory so the result still makes sense on its own:
+
+- the setup, including anything that differs from the run you compare with
+- one line per failed case with what happened, quoting only the words needed
+- whether each failure comes from the skill, the grader or the test setup
+- any extra diagnostic, its counts and how it was judged
+
+This repository is public. Leave out home paths, account details and text
+from the user's own agent instructions, which trials can repeat in replies.
+Explain incomplete runs in the reply only.

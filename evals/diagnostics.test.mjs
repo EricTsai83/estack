@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -279,7 +279,10 @@ test('reports use trials for every rate and can replay saved results without the
   const results = JSON.parse(readFileSync(join(saved.dir, 'results.json')))
   assert.equal(evaluate(results).summary.score, saved.summary.score)
   assert.equal(results.cases.find(c => c.name === 'routing-name-eval').promptMarkdown, 'Eval')
-  assert.throws(() => archive(saved.dir, dir), /僅保留在本機/)
+  const exported = archive(saved.dir, join(dir, 'benchmarks'))
+  assert.deepEqual(readdirSync(exported).sort(), ['metadata.json', 'summary.md'])
+  assert.match(readFileSync(join(exported, 'summary.md'), 'utf8'), /直接輸入名稱.{0,15}2 \/ 3/)
+  assert.doesNotMatch(readFileSync(join(exported, 'summary.md'), 'utf8'), /ordinary reply/)
   results.cases = results.cases.filter(c => c.name !== 'routing-name-eval')
   assert.equal(evaluate(results).summary.exit, 2)
 })

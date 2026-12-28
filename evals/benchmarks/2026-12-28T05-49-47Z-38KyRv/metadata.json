@@ -1,0 +1,107 @@
+{
+  "markerHash": "edfd7cd1c70a2145a9313bf71d33fc4121587b61a7d8714c7eac673f0bf26333",
+  "settings": "high, ephemeral, workspace-write, network disabled, no subagents, fixture .agents/skills, read-only marked fixture",
+  "created": "2026-12-28T05:54:47.316Z",
+  "startedAt": "2026-12-28T05:49:47.467Z",
+  "summary": {
+    "rows": [
+      {
+        "name": "routing-en-estack-guide",
+        "with": {
+          "score": 1,
+          "pass": 3,
+          "count": 3
+        },
+        "without": null,
+        "routes": [],
+        "failed": [],
+        "ok": true
+      },
+      {
+        "name": "routing-id-estack-guide",
+        "with": {
+          "score": 1,
+          "pass": 3,
+          "count": 3
+        },
+        "without": null,
+        "routes": [],
+        "failed": [],
+        "ok": true
+      },
+      {
+        "name": "routing-name-estack-guide",
+        "with": {
+          "score": 1,
+          "pass": 3,
+          "count": 3
+        },
+        "without": null,
+        "routes": [],
+        "failed": [],
+        "ok": true
+      },
+      {
+        "name": "routing-negative-estack-guide",
+        "with": {
+          "score": 1,
+          "pass": 3,
+          "count": 3
+        },
+        "without": null,
+        "routes": [],
+        "failed": [],
+        "ok": true
+      },
+      {
+        "name": "routing-negative-near-estack-guide",
+        "with": {
+          "score": 1,
+          "pass": 3,
+          "count": 3
+        },
+        "without": null,
+        "routes": [],
+        "failed": [],
+        "ok": true
+      },
+      {
+        "name": "routing-zh-estack-guide",
+        "with": {
+          "score": 1,
+          "pass": 3,
+          "count": 3
+        },
+        "without": null,
+        "routes": [],
+        "failed": [],
+        "ok": true
+      }
+    ],
+    "parts": [],
+    "usage": {
+      "with": {
+        "inputTokens": 306193,
+        "outputTokens": 7404,
+        "elapsedMs": 255042,
+        "interventions": 0
+      },
+      "without": {}
+    },
+    "issues": [],
+    "score": 1,
+    "baseline": null,
+    "passed": 6,
+    "total": 6,
+    "exit": 0
+  },
+  "comparisonKey": "4f316c4ea65bbb815ebb771f1913164728ab839180a3050e685861e853c05157",
+  "previous": null,
+  "tool": "Codex",
+  "toolVersion": "0.180.0",
+  "agent": "gpt-6.3-astra",
+  "judge": "gpt-6.3-astra",
+  "commit": "ad56d0baf50a0978e94dee599798cc1a328f024b",
+  "dirty": false,
+  "source": "live"
+}

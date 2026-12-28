@@ -67,7 +67,7 @@ For a failed Workflow task, inspect its recorded chain first. Use
 [the routing diagnostic](../skills/eval/diagnostics.md) to test plain text
 without slash commands. Preview all skills with `/eval routing --plan`, try
 one pass with `/eval routing`, or focus on `/eval routing eval --once`.
-Use `--repeat` for three trials per prompt. Keep discovery results private.
+Use `--repeat` for three trials per prompt. Git keeps the counts, never the replies.
 Each skill has English and Traditional Chinese requests, its display name, bare ID and
 nearby non-matches. Eval also tests `eval`, `幫我跑一次 Eval` and `run the eval`.
 Each run measures the current host and model. The offline tests validate
@@ -115,7 +115,9 @@ existing evidence in Markdown. [Grading instructions](../skills/eval/grading.md)
 describe the handoff between the judge and renderer.
 
 Full reports and evidence stay in a Git-ignored directory under `evals/results/`
-in the current checkout. Removing a worktree can remove these private files.
+in the current checkout. They are disposable and go away with the worktree.
+Anything worth keeping belongs in the versioned copy, including an
+[explanation of each failure](../skills/eval/grading.md#explain-the-result).
 For the versioned copy see [Version control](#version-control).
 
 - Open `report.html` directly. A single trial opens on its scored checks.
@@ -156,6 +158,9 @@ Exit 2 means incomplete evidence, a failed health check or invalid input.
 
 ## Version control
 
+Run from a commit that contains the latest `main`, with `skills/` and `evals/`
+clean. The report names that commit, so anyone can check out what was tested.
+
 After checking a completed live run for sensitive content, the agent runs
 `node evals/archive.ts evals/results/<run>`. This creates one new directory
 under `evals/benchmarks/<run>/` and refuses to overwrite an earlier export.
@@ -163,6 +168,7 @@ under `evals/benchmarks/<run>/` and refuses to overwrite an earlier export.
 - `report.html`, `summary.md` and `metadata.json` contain scores, failed
   checks and run information. The HTML includes the profile screenshots.
   Detailed reasons and model replies stay private.
+- A routing run exports `summary.md` and `metadata.json` only.
 - `sites/14-github-dashboard/with-1/` holds the Next.js project.
 - `sites/15-profile-site/with-1/` holds the Vite project. Both follow the
   same `with-N` and `without-N` naming for every attempt. Use each project's
