@@ -75,17 +75,24 @@ to restore the same selection elsewhere with `npx skills install`. Use
 `npx skills update` to pull in updates or `npx skills remove explain` to
 remove a skill.
 
-### Why add AGENTS.md for Codex?
+### Using Codex? Add the routing lines
 
-Short names are easy to say. When Codex sees only the names, it can
-miss `factory` or confuse `interrogate` with `council`.
-[`AGENTS.md`](AGENTS.md) tells it where to start. Local diagnosis and
-standalone tasks come first so “diagnose this and fix it locally” stays
-local. Other code changes start with `factory`. The steps live in each skill.
+Do this right after installing. When Codex sees only the skill names, it often
+starts coding without `factory`, so nothing reproduces the bug first or stops
+for your approval. Append [three lines](AGENTS.md) to your project's root
+`AGENTS.md` and commit it to share the setup:
 
-`npx skills add` leaves your project's root `AGENTS.md` alone. After
-installing the collection, append [these three lines](AGENTS.md) to that
-file and commit it to share the setup. If you install individual skills,
+```sh
+curl -fsSL https://raw.githubusercontent.com/EricTsai83/estack/main/AGENTS.md >> AGENTS.md
+```
+
+`npx skills add` leaves that file alone, so it won't do this for you.
+In my checks with GPT Astra 6.3 on six kinds of code change, `factory` loaded
+in 18 of 18 runs with the lines and 1 of 6 without them.
+
+Local diagnosis and standalone tasks come first in the rules, so “diagnose
+this and fix it locally” stays local. Other code changes start with
+`factory`. The steps live in each skill. If you install individual skills,
 keep only the relevant rules or name a skill directly, e.g. `$architect`.
 
 ### Upgrading
