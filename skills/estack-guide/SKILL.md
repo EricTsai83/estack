@@ -34,6 +34,8 @@ Name a second skill only when one fact about their situation would change the pi
 
 Say once that plain requests work and slash commands are optional.
 
+**In Codex**, when the project's `AGENTS.md` never mentions `factory`, add that Codex often skips it without the [three routing lines](https://github.com/EricTsai83/estack/blob/main/AGENTS.md) and offer to add them. Skip this in other tools.
+
 ## 3. Keep close choices apart
 
 | Choice | What decides it |
