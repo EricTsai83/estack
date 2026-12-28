@@ -181,14 +181,6 @@ leaves the merge to me.
 | [`recap`](skills/recap/SKILL.md) | “I’ve been away for a week. What changed, and what needs my input?” |
 | [`to-html`](skills/to-html/SKILL.md) | “Use to-html on that explanation, and include when this pattern would be a bad fit.” It loads only when you name it. |
 
-### Write your own skills
-
-This one is optional. You don't need it to use the other skills.
-
-| Skill | Example request |
-| --- | --- |
-| [`write-skill`](skills/write-skill/SKILL.md) | “Turn my release checklist into a reusable agent skill.” |
-
 ## Setup for specific skills
 
 - **Pull requests** use an authenticated [GitHub CLI](https://cli.github.com).
@@ -227,11 +219,10 @@ I test English and Traditional Chinese requests separately.
   all three projects. I used pstack’s approach of keeping playbooks in one
   place and loading individual steps from files. The debugging steps draw on
   `diagnosing-bugs` from [Matt Pocock’s skills](https://github.com/mattpocock/skills).
-- **[`write-skill`](skills/write-skill/SKILL.md)** is based mainly on Matt’s
+- **How I write these skills** draws mainly on Matt’s
   [`writing-for-agents`](https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL.md).
   His distinction between model-invoked and user-invoked skills helped me
-  decide which actions need an explicit request. I shortened the guidance and
-  added rules for working right after install and for T3 Code.
+  decide which actions need an explicit request.
 - **`explain`** combines pstack’s `teach`, `how`, and `why`. I wanted one
   question to lead from the code that runs today to the decision that put it
   there.
@@ -243,9 +234,17 @@ I test English and Traditional Chinese requests separately.
 
 You can skip this section if you only use the skills.
 
-- Read [`write-skill`](skills/write-skill/SKILL.md) for the conventions.
-  Each skill lives in `skills/<name>/SKILL.md`. Scripts such as those in
-  `to-html` resolve paths relative to the skill’s own folder.
+- Each skill lives in `skills/<name>/SKILL.md`, with its display name in
+  `agents/openai.yaml`. To add one, start from the closest existing skill and
+  describe it in one short sentence. Scripts such as those in `to-html`
+  resolve paths relative to the skill’s own folder.
+- The description decides when a skill starts:
+  - When the request fits: say what the skill does.
+  - Only when asked, in any words, for costly work: begin with “On request,”.
+  - Only by name: write “Use only when the user names `<name>`” and set
+    `policy.allow_implicit_invocation: false` in `agents/openai.yaml`.
+- Add test requests for each new skill to [`evals/requests.ts`](evals/requests.ts),
+  then run `node --test evals/*.test.mjs`. The tests fail if a skill has none.
 - Edit shared steps in [`skills/factory/stations/`](skills/factory/stations/).
   Run `python3 scripts/sync-stations.py` to regenerate the four standalone
   skills or add `--check` to detect stale copies.

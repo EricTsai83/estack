@@ -40,7 +40,6 @@ const symbols: Record<string, LucideIcon> = {
   "architect": Boxes,
   recap: FileText,
   "to-html": FileCode2,
-  "write-skill": PenLine,
 };
 export function SkillIcon({ name, size = 16 }: { name: string; size?: number }) {
   const Icon = symbols[name] ?? Layers;
