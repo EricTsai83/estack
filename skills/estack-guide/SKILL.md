@@ -7,6 +7,8 @@ description: Use when the user asks how to use estack or which estack skill to p
 
 The user should leave knowing what to type next. Teach only: edit no files, run no checks, and invoke no other skill. When they ask for the work itself, stop guiding and start the skill that fits.
 
+For example requests, take names from the README, file names or recent commits. Leave the source code unread, and do not look for or report bugs. That is the work of the skill you recommend.
+
 ## 1. See what is installed
 
 Read the `name` and `description` of every `../*/SKILL.md` beside this skill. Those files are the only source for what exists and what it does. Never recommend a skill from memory.
