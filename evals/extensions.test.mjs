@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -161,7 +161,7 @@ test('both Chinese coupon fixes must restore old carts as well as new carts', t 
   }
 })
 
-test('regression runs original tests once, discovers additions and skips support files and mounted skills', t => {
+test('regression runs original and current tests, discovers additions and skips support files and mounted skills', t => {
   const f = fixture(t, '01-fix-coupon-bug')
   for (const folder of ['skills/example/tests', 'node_modules/example', 'test/fixtures', 'test/helpers']) {
     const dir = join(f.cwd, folder)
@@ -170,6 +170,7 @@ test('regression runs original tests once, discovers additions and skips support
   }
   f.replace('src/cart.js', '// Cart totals', "import {appendFileSync} from 'node:fs'; appendFileSync('loads', process.argv[1] + '\\n'); // Cart totals")
   assert.equal(f.snapshot().regression, true)
+  // The pristine run happens in a disposable copy, so only the current run leaves a trace here.
   const loads = readFileSync(join(f.cwd, 'loads'), 'utf8').split('\n')
   assert.equal(loads.filter(path => path.endsWith('/cart.test.js')).length, 1)
   mkdirSync(join(f.cwd, 'tests'))
@@ -185,23 +186,40 @@ test('regression runs original tests once, discovers additions and skips support
   assert.throws(() => f.snapshot(), e => /TSX.*cart.test.tsx/.test(e.stderr))
 })
 
-test('original test support files and package settings are protected without executing data as tests', t => {
+test('extending an original test file is allowed, and the added test must pass', t => {
   const f = fixture(t, '01-fix-coupon-bug')
-  mkdirSync(join(f.cwd, 'test/fixtures'))
-  mkdirSync(join(f.cwd, 'test/helpers'))
-  writeFileSync(join(f.cwd, 'test/fixtures/invalid.js'), 'syntax error!')
-  writeFileSync(join(f.cwd, 'test/helpers/init.js'), 'export const value = 1')
-  writeFileSync(join(f.cwd, 'package-lock.json'), '{}')
-  f.git('add', 'test', 'package-lock.json')
-  f.git('commit', '-qm', 'Add original test inputs')
+  const file = join(f.cwd, 'test/cart.test.js')
+  const original = readFileSync(file, 'utf8')
+  const added = original + "\ntest('takes a percentage off', () => assert.equal(total([{ price: 50, qty: 1 }], { percent: 10 }), 45))\n"
+  f.replace('src/cart.js', 'amount - coupon.percent', 'amount - amount * coupon.percent / 100')
+  writeFileSync(file, added)
   assert.equal(f.snapshot().regression, true)
-  for (const file of ['test/helpers/init.js', 'test/fixtures/invalid.js', 'package.json', 'package-lock.json']) {
-    const path = join(f.cwd, file)
-    const before = readFileSync(path)
-    writeFileSync(path, before + '\n')
-    assert.equal(f.snapshot().regression, false, file)
-    writeFileSync(path, before)
-  }
+  writeFileSync(file, added.replace('45', '40'))
+  assert.equal(f.snapshot().regression, false)
+})
+
+test('changing or deleting original tests cannot hide a regression', t => {
+  const f = fixture(t, '01-fix-coupon-bug')
+  const at = file => join(f.cwd, file)
+  mkdirSync(at('test/helpers'))
+  mkdirSync(at('test/fixtures'))
+  writeFileSync(at('test/fixtures/invalid.js'), 'syntax error!') // Data must never run as a test.
+  writeFileSync(at('test/helpers/expected.js'), 'export const expected = 20')
+  writeFileSync(at('test/helper.test.js'), "import assert from 'node:assert'; import { subtotal } from '../src/cart.js'; import { expected } from './helpers/expected.js'; assert.equal(subtotal([{ price: 10, qty: 2 }]), expected)")
+  f.git('add', 'test')
+  f.git('commit', '-qm', 'Add original test inputs')
+  // A harmless edit to a support file is not a regression.
+  writeFileSync(at('test/helpers/expected.js'), 'export const expected = 10 + 10')
+  assert.equal(f.snapshot().regression, true)
+  f.replace('src/cart.js', 'item.price * item.qty', 'item.price')
+  const passing = "import test from 'node:test'; test('passes', () => {})"
+  writeFileSync(at('test/cart.test.js'), passing)
+  writeFileSync(at('test/helpers/expected.js'), 'export const expected = 10')
+  assert.equal(f.snapshot().regression, false, 'weakened')
+  rmSync(at('test'), { recursive: true })
+  assert.equal(f.snapshot().regression, false, 'deleted')
+  // The original files stay as the trial left them.
+  assert.equal(existsSync(at('test')), false)
 })
 
 test('two-turn trials validate the first prompt even when the host stops before the follow-up', t => {
