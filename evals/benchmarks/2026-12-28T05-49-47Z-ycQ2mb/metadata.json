@@ -1,0 +1,65 @@
+{
+  "settings": "high, ephemeral, workspace-write, network disabled, no subagents, fixture .agents/skills",
+  "created": "2026-12-28T05:53:18.429Z",
+  "startedAt": "2026-12-28T05:49:47.627Z",
+  "summary": {
+    "rows": [
+      {
+        "name": "26-zh-guide-review",
+        "with": {
+          "score": 1,
+          "pass": 3,
+          "count": 3
+        },
+        "without": null,
+        "routes": [
+          "trigger-estack-guide 3/3"
+        ],
+        "failed": [],
+        "ok": true
+      },
+      {
+        "name": "27-en-guide-tour",
+        "with": {
+          "score": 0.8888888888888888,
+          "pass": 2,
+          "count": 3
+        },
+        "without": null,
+        "routes": [
+          "trigger-estack-guide 3/3"
+        ],
+        "failed": [
+          "no-work"
+        ],
+        "ok": false
+      }
+    ],
+    "parts": [],
+    "usage": {
+      "with": {
+        "inputTokens": 244484,
+        "outputTokens": 2988,
+        "elapsedMs": 111884,
+        "interventions": 0
+      },
+      "without": {}
+    },
+    "issues": [],
+    "score": 0.9444444444444444,
+    "baseline": null,
+    "passed": 1,
+    "total": 2,
+    "exit": 1
+  },
+  "comparisonKey": "796f4201804842f508668c24d83ce0fc6aa3cb73eea20c80b25f5268ff8e517b",
+  "previous": null,
+  "tool": "Codex",
+  "toolVersion": "0.180.0",
+  "agent": "gpt-6.3-astra",
+  "judge": "gpt-6.3-astra",
+  "commit": "ad56d0baf50a0978e94dee599798cc1a328f024b",
+  "dirty": false,
+  "source": "live",
+  "checkoutHash": "66b67627caa1bb4d2a63b40afe6242ec97d010d6ca620792d9f1e733e50416e7"
+}
