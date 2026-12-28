@@ -1,3 +1,7 @@
 interface:
   display_name: "To HTML"
-  short_description: "Turn context into a standalone HTML article"
+  short_description: "Only when named: turn context into an HTML article"
+
+policy:
+  # Codex opens this skill on its name alone, whatever the description says.
+  allow_implicit_invocation: false

@@ -39,6 +39,6 @@ Done when every reason you give has a source or an "inferred" mark.
 - **Build pictures up.** Draw a text diagram in a code block when a picture lands faster than words. For three or more moving parts, draw a short series where each diagram redraws the last and adds one part, so the user watches the system assemble.
 - **One name per concept,** kept from start to end. Plain spoken sentences, without framing labels such as "key insight" or "TL;DR".
 
-When the user asks to keep an explanation as an article, call the Skill tool with `to-html`. What is worth keeping is the user's call, so do not offer it.
+Call the Skill tool with `to-html` only when the user names it. A request for a web page or article is not enough, and do not offer it.
 
 **Reply:** the explanation itself, never a report of what you did.
