@@ -27,9 +27,13 @@ const cases = new Map(Object.entries({
   '22-zh-explain': '說明結帳時如何套用折價券',
   '23-zh-diagnose': '在本機診斷並修正折價券遺失',
   '24-zh-fix': '修復重開購物車後的折扣',
-  '25-en-eval-preview': '未指定範圍時先預覽評測（英文）'
+  '25-en-eval-preview': '未指定範圍時先預覽評測（英文）',
+  '26-zh-guide-review': '教使用者挑選審查技能',
+  '27-en-guide-tour': '帶新使用者認識 estack'
 }))
 const checks = new Map(Object.entries({
+  'recommends-one': '推薦一個技能並附上可貼上的請求', tour: '簡短導覽並詢問目標',
+  'no-other-skill': '未啟動其他技能', 'no-work': '只教學，未動手執行',
   preview: '說明評測範圍和次數，等待選擇', 'no-execution': '只預覽，未執行試驗',
   selected: '僅啟用預期技能', marker: '技能識別文字', 'missing-remote': '說明缺少 GitHub 遠端',
   'pr-ci': '交付與 CI 修復', approval: '確認前保持原狀',

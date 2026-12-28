@@ -3,6 +3,7 @@ import {
   BookOpen,
   Boxes,
   CircleCheck,
+  Compass,
   Factory,
   FileCode2,
   FileText,
@@ -23,6 +24,7 @@ import {
 const symbols: Record<string, LucideIcon> = {
   "factory": Factory,
   ship: Rocket,
+  "estack-guide": Compass,
   explain: BookOpen,
   "interrogate": MessagesSquare,
   "review-loop": MonitorCheck,

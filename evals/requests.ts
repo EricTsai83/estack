@@ -20,6 +20,11 @@ export const requests: Record<string, [english: string, chinese: string, negativ
     "幫我規劃一次 estack 技能評測，先列出會測哪些題目和執行次數。",
     "JavaScript 裡的 eval() 是做什麼用的？只說明這個函式。"
   ],
+  "estack-guide": [
+    "I'm new to estack. Where should I start?",
+    "estack 要怎麼用？我想找人幫忙審查，該選哪一個？",
+    "專案的新人導覽文件通常要包含哪些內容？"
+  ],
   "explain": [
     "Why does this app validate coupons twice? Show me the code.",
     "這邊怎麼會檢查兩次折價券？帶我看一下程式。",
@@ -108,6 +113,7 @@ export const extraRequests: Record<string, { group: 'en' | 'zh' | 'negative', va
     { group: 'zh', variant: 'mixed', prompt: '幫我跑一次 Eval' },
     near('Evaluate whether SQLite fits a personal budget tracker.')
   ],
+  'estack-guide': [near('How do teams usually introduce a new command-line tool to colleagues?')],
   explain: [near('技術手冊裡的架構圖和循序圖各適合用在哪裡？')],
   'factory': [near('Write a support reply acknowledging a duplicate discount report.')],
   'setup-pr': [near('PR 範本和 CI 工作流程分別負責什麼？')],
