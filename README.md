@@ -162,7 +162,7 @@ leaves the merge to me.
 | --- | --- |
 | [`explain`](skills/explain/SKILL.md) | “Why does checkout validate the coupon twice? Show me the code and the decision behind it.” |
 | [`recap`](skills/recap/SKILL.md) | “I’ve been away for a week. What changed, and what needs my input?” |
-| [`to-html`](skills/to-html/SKILL.md) | “Turn that explanation into a standalone HTML article, including when this pattern would be a bad fit.” |
+| [`to-html`](skills/to-html/SKILL.md) | “Use to-html on that explanation, and include when this pattern would be a bad fit.” It loads only when you name it. |
 
 ## Setup for specific skills
 
