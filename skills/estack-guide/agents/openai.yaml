@@ -1,0 +1,4 @@
+interface:
+  display_name: "Estack Guide"
+  short_description: "Learn which estack skill to use and what to ask"
+  default_prompt: "Use $estack-guide to show me where to start."

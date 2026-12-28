@@ -5,7 +5,7 @@ import type { DocEntry, EvalCase, Issue, Scenario, Snapshot } from "../src/types
 
 /** Reading order in the picker. A skill not listed here lands in "other". The page names each group id in its own language (groupLabel in src/lib/i18n.ts). */
 const GROUPS: [string, string[]][] = [
-  ["entry", ["factory", "ship", "explain", "interrogate", "review-loop", "council", "setup-pr"]],
+  ["entry", ["estack-guide", "factory", "ship", "explain", "interrogate", "review-loop", "council", "setup-pr"]],
   ["exit", ["prove-it", "file-pr", "babysit-pr", "leaving-pr-comments"]],
 ];
 const STATION_GROUP = "station";

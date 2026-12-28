@@ -1,0 +1,6 @@
+schema_version: "1.0"
+name: 26-zh-guide-review
+description: "A question about which review skill to use gets one recommendation and a request to paste, and no review starts."
+tags: [zh, fire, estack-guide]
+context:
+  scaffold_script: scaffold.sh
