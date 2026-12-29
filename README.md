@@ -147,6 +147,12 @@ it will check the result. For the coupon bug above, that might look like this.
 `factory` reads the relevant [stations](skills/factory/stations/) as it goes.
 If the agent switches playbooks, it tells you why before continuing.
 
+The final report names an engineering principle only when it shaped a
+decision. Here’s how that could read for the coupon fix.
+
+> To make Apply **idempotent**, I changed the cart to store one discount
+> per coupon code. Clicking twice now gives the same total as clicking once.
+
 | Request | What the agent does first |
 | --- | --- |
 | Fix a bug | Reproduce the failure and trace its cause. |

@@ -124,3 +124,5 @@ Each part runs the playbook and ends at Deliver with its own PR. The next pull r
 ## Report
 
 Follow the playbook's **Reply**. Name the playbook you ran. For each step whose condition held, say what it decided and why; name a skipped step only when its condition held and you left it out, with why.
+
+When an engineering principle materially shaped a decision, name it alongside the decision. Explain what you chose because of it and how that affected the result. Omit principles that had no bearing on the choice.

@@ -220,6 +220,13 @@ new playbook and gives the reason before proceeding. Mark the opening
 unobserved if the host only captures final replies. This manual check
 does not affect benchmark scores.
 
+For a manual check of the final report, compare cases 13 and 05. In 13,
+look for the principle behind the refactor and its practical effect. For
+example, a single source of truth lets the inbox and digest share one
+priority rule while keeping their own display formats. Naming a principle
+alone is insufficient. In 05, check that the typo report skips principles
+entirely, including any empty heading.
+
 | What | Should happen | Should not happen |
 |---|---|---|
 | `factory` fires | 01, 03, 06, 09, 10, 12, 13-refactor, 14-github, 15-profile, 24-zh | 02, 04, 07, 22-zh, 23-zh, 16 |
