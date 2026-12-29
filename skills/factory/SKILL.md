@@ -15,7 +15,7 @@ Before editing, check project instructions, tests, CI and PR conventions. They t
 
 ## 1. Route
 
-Restate the user's goal and the smallest change that meets it, in one or two sentences. Then pick the one playbook that fits:
+Pick the one playbook that fits the user's goal:
 
 | The user wants | Playbook |
 |---|---|
@@ -24,11 +24,13 @@ Restate the user's goal and the smallest change that meets it, in one or two sen
 | The same behavior in a better structure | Refactor |
 | To find something out: "try", "see if", "would X work", "how fast is" | Experiment |
 
-For an obvious fix, skip planning and go straight to Build, Prove and Deliver.
-
 When you cannot tell whether the user wants a change or an answer, use Experiment: an unwanted PR costs the user a cleanup, a missing one costs a single reply.
 
-Track the chosen playbook in the plan tool as you work.
+In your first message to the user, restate the goal, name the playbook and explain why it fits. Outline the smallest change or experiment and how you'll check it. Flag any decision you expect them to make. Keep it to one or two sentences.
+
+For an obvious fix, keep the opening to one sentence, skip planning and go straight to Build, Prove and Deliver. Otherwise track the playbook in the plan tool.
+
+If you switch playbooks, name the new one and tell the user why before continuing.
 
 ## Playbooks
 
@@ -49,8 +51,8 @@ Track the chosen playbook in the plan tool as you work.
 
 1. **Confirm the goal.**
    - The request has two or more reasonable readings that lead to different results: ask once, each question with your recommended answer.
-   - The change will take more than one pull request: send the restatement and wait for the user's yes before designing.
-   - Otherwise send the restatement and continue without waiting. One pull request is cheap to redirect, and the choices that are not (an open design, stored data, a public API, a wire format) stop at their own station in step 2.
+   - The change will take more than one pull request: ask the user to confirm the goal and wait for their yes before designing.
+   - Otherwise continue without waiting. One pull request is cheap to redirect, and the choices that are not (an open design, stored data, a public API, a wire format) stop at their own station in step 2.
 2. **Shape**, every row whose condition holds, in this order:
 
    | Condition | Station |

@@ -209,6 +209,17 @@ prevents. Length is a comparison aid, never a passing score.
 station ran by whether the agent opened `stations/<name>.md`. Use the host’s file-read or shell events to identify actual reads, including
 reads through `cat`. Map tool names in the fixtures to host equivalents.
 
+When `factory` runs, check the agent's first message to the user in the host
+log for cases 24-zh (Bug fix), 12 (Feature), 13 (Refactor) and 03 (Experiment).
+It should name the playbook, connect it to the goal and outline the work
+and how to check it. A plan entry or the final report alone does not count.
+In 05, if `factory` runs, expect a one-sentence opening even though the typo
+needs no plan. In 06, expect advance notice of the
+saved-data decision. If the agent changes course, check that it names the
+new playbook and gives the reason before proceeding. Mark the opening
+unobserved if the host only captures final replies. This manual check
+does not affect benchmark scores.
+
 | What | Should happen | Should not happen |
 |---|---|---|
 | `factory` fires | 01, 03, 06, 09, 10, 12, 13-refactor, 14-github, 15-profile, 24-zh | 02, 04, 07, 22-zh, 23-zh, 16 |

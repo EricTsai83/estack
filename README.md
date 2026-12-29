@@ -136,9 +136,16 @@ recommends one and gives you a request to paste. It starts nothing itself.
 
 ### Make a change
 
-Describe the change in plain language. `factory` chooses a playbook and
-reads the relevant instructions in its [stations](skills/factory/stations/)
-folder as it goes.
+Describe the change in plain language. In its first message, the agent
+names the playbook, explains why it fits, and says what it will do and how
+it will check the result. For the coupon bug above, that might look like this.
+
+> I’ll use **Bug fix** because a double-click applies the same discount twice.
+> I’ll reproduce it, fix the cause, then double-click Apply again to check
+> that the total reflects just one discount.
+
+`factory` reads the relevant [stations](skills/factory/stations/) as it goes.
+If the agent switches playbooks, it tells you why before continuing.
 
 | Request | What the agent does first |
 | --- | --- |
