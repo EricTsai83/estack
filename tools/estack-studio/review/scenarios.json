@@ -3,7 +3,7 @@
     { "zh": "你", "en": "You" },
     { "zh": "入口 skill", "en": "Entry skill" },
     "factory",
-    "station",
+    "shared skill",
     { "zh": "出口 skill", "en": "Exit skill" }
   ],
   "scenarios": [
@@ -27,7 +27,7 @@
           "lane": 3,
           "who": "diagnose-locally",
           "text": { "zh": "先做出會紅的重現迴圈，找到根因再修", "en": "Builds a failing (red) repro loop first, finds the root cause, then fixes" },
-          "doc": "station:diagnose-locally",
+          "doc": "diagnose-locally",
           "quote": "Get a red loop"
         },
         {
@@ -35,7 +35,7 @@
           "who": "factory",
           "text": { "zh": "修好，迴圈轉綠", "en": "Fixed; the loop turns green" },
           "doc": "playbook:bug-fix",
-          "quote": "then close the loop"
+          "quote": "Close the loop as step 4"
         },
         {
           "lane": 4,
@@ -91,7 +91,7 @@
           "lane": 3,
           "who": "architect",
           "text": { "zh": "畫出兩種資料形狀，挑一個", "en": "Sketches two data shapes to choose from" },
-          "doc": "station:architect",
+          "doc": "architect",
           "quote": "Sketch two shapes"
         },
         {
@@ -146,13 +146,13 @@
           "who": "factory",
           "text": { "zh": "Feature playbook；本來要等你的決定，照 ship 的授權自己做", "en": "Feature playbook; makes the decisions that would wait for you, as ship authorized" },
           "doc": "playbook:feature",
-          "quote": "Wait for the user's choice"
+          "quote": "For prototypes, wait for the user's choice"
         },
         {
           "lane": 3,
           "who": "prototype",
           "text": { "zh": "做出幾個版本，agent 挑推薦的那個", "en": "Builds a few versions; the agent picks the recommended one" },
-          "doc": "station:prototype",
+          "doc": "prototype",
           "quote": "Present alternatives, tradeoffs, and a recommendation."
         },
         {

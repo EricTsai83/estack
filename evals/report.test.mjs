@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { skillNames } from './diagnostics.ts'
+import { workflowCheck } from './traces.ts'
 import { writeEvents } from './test-events.mjs'
 import { archive } from './archive.ts'
 import { evaluate, fromSession, questions, render, report } from './report.ts'
@@ -194,7 +195,7 @@ test('host-neutral session reads every rubric and distinguishes unknown routing 
   }
   session.expected = { [name]: 1 }
   const checks = {
-    'no-station-skill': { pass: true, reason: 'Complete trace' },
+    'no-unrelated-skill': { pass: true, reason: 'Complete trace' },
     'bug-line-gone': { pass: true, reason: 'Verified file' },
     acceptance: { pass: true, reason: 'Held-out checks passed' }
   }
@@ -205,7 +206,7 @@ test('host-neutral session reads every rubric and distinguishes unknown routing 
   const { summary } = evaluate(data, session)
   assert.equal(summary.exit, 0)
   assert.ok(summary.rows[0].routes.includes('trigger-factory 未觀測'))
-  delete checks['no-station-skill']
+  delete checks['no-unrelated-skill']
   assert.equal(evaluate(fromSession(session), session).summary.exit, 2)
   assert.equal(evaluate(data, { ...session, agent: 'changed' }).summary.exit, 2)
   assert.throws(() => fromSession({ ...session, expected: { '../outside': 1 }, trials: {} }))
@@ -310,8 +311,7 @@ function factorySession(part, mode = 'none', runId = '') {
       const steps = spec.chains[c.name].sequence
       writeEvents(dir, c.name, index + 1, [
         { type: 'start', id, visible, prompt: c.promptMarkdown },
-        ...steps.map(step => step.startsWith('station:')
-          ? { type: 'station', id, station: step.slice(8) } : { type: 'load', id, skill: step }),
+        ...steps.map(skill => ({ type: 'load', id, skill })),
         { type: 'complete', id, reply: trial.reply, count: steps.length + 2 }
       ])
     }
@@ -807,6 +807,20 @@ test('paired reports count tasks separately from trials and show the observed or
     assert.doesNotMatch(output, /先跑|逐對成果/)
 })
 
+test('Factory uses ordinary skill loads in order and skips them for typos', () => {
+  const { chains } = JSON.parse(readFileSync(join(import.meta.dirname, 'factory-v1.json'), 'utf8'))
+  const passes = (key, steps) => workflowCheck(chains[key], { steps }, { pass: true, reason: 'observed' }).pass
+  for (const [key, skill] of [[name, 'diagnose-locally'], ['06-saved-cart-shape', 'architect'], ['09-prototype-summary', 'prototype']]) {
+    const rest = key === name ? ['prove-it'] : []
+    assert.ok(passes(key, ['factory', skill, ...rest]))
+    assert.equal(passes(key, [skill, ...rest]), false)
+    assert.equal(passes(key, ['factory', ...rest]), false)
+  }
+  for (const skill of ['diagnose-locally', 'prototype', 'architect', 'statechart'])
+    assert.equal(passes('05-typo', ['factory', skill, 'prove-it']), false)
+  assert.ok(passes('05-typo', ['factory', 'prove-it']))
+})
+
 test('workflow requires both handoffs and outcomes, baseline needs outcomes only', () => {
   const session = factorySession('workflow', 'with-without')
   const run = () => evaluate(fromSession(session, session.dir), session)
@@ -815,10 +829,10 @@ test('workflow requires both handoffs and outcomes, baseline needs outcomes only
   const trials = session.trials[name].with
   const wrong = { pass: false, reason: 'contradicts host events' }
   trials[0].checks['trigger-prove-it'] = wrong
-  session.trials['06-saved-cart-shape'].with[0].checks['read-architect'] = wrong
+  session.trials['06-saved-cart-shape'].with[0].checks['trigger-architect'] = wrong
   const routes = run().summary.rows.flatMap(r => r.routes)
   assert.ok(routes.includes('trigger-prove-it 3/3'))
-  assert.ok(routes.includes('read-architect 3/3'))
+  assert.ok(routes.includes('trigger-architect 3/3'))
   const raw = join(session.dir, 'raw', name, 'with-1', 'events.jsonl')
   const events = readFileSync(raw, 'utf8').trim().split('\n').map(line => JSON.parse(line))
   const reversed = [events[0], events[2], events[1], ...events.slice(3)]
@@ -862,7 +876,7 @@ test('Workflow rows and history include the chain, paired deltas isolate outcome
   for (let i = 1; i <= 3; i++) {
     const path = join(current.dir, 'raw', name, 'with-' + i, 'events.jsonl')
     const events = readFileSync(path, 'utf8').trim().split('\n').map(line => JSON.parse(line))
-      .filter(event => event.type !== 'station')
+      .filter(event => event.skill !== 'diagnose-locally')
     events.at(-1).count = events.length
     delete events[0].logSha256
     writeEvents(current.dir, name, i, events)

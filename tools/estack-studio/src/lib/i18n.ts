@@ -6,8 +6,7 @@ export function groupLabel(id: string): string {
   if (id === "entry") return "Entry points";
   if (id === "exit") return "Exits";
   if (id === "playbook") return "Playbooks";
-  if (id === "station") return "Stations (files inside factory)";
-  if (id === "generated") return "Standalone station skills (generated)";
+  if (id === "shared") return "Shared skills";
   if (id === "other") return "Other";
   return id;
 }

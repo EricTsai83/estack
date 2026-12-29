@@ -18,8 +18,8 @@ README typo, and a week of git history. Its graders check two things:
 - **Outcome** (scored): what the user would notice. The bug is fixed and the
   fix is proven; the explanation cites the code; an experiment is not
   committed.
-- **Routing**: `trigger-*` and `read-*` graders show which skill fired and which
-  station file the agent opened. They are indicators (`arm: with-only`): the
+- **Routing**: `trigger-*` and `read-*` graders show which skills fired and which
+  workflow steps the host observed. They are indicators (`arm: with-only`): the
   report shows them, the score leaves them out. `no-*` graders fail the case
   when a skill or action that must not happen happens, and they are scored.
 
@@ -35,7 +35,7 @@ Factory v1 also requires the workflow chain for workflow tasks.
 4. A misfire seen in real use becomes a case first. Then change the skill, then
    run the whole suite.
 5. Run the suite before merging a change to a skill's description or a
-   station's condition.
+   playbook's condition.
 6. Use the active tool and model for isolated trials and grading. Prefer a
    fresh grading context. Record self-evaluation and any shared context.
    The model may share the same blind spots in both roles.
@@ -205,8 +205,9 @@ prevents. Length is a comparison aid, never a passing score.
 ## Coverage
 
 For full changes, `factory/SKILL.md` selects a file in `factory/playbooks/`.
-Verify actual reads of the selected playbook and applicable files under
-`factory/stations/` using host file-read or shell events, including `cat`.
+Verify the selected playbook and its skill calls using host events. An
+activation or a successful read of that skill’s `SKILL.md` counts as a
+load. Record the same skill ID whether called directly or from Factory.
 Check what the agent did with those instructions separately. An obvious
 fix may skip the playbook file. Explicit local diagnosis and standalone
 design requests have their own entries.
@@ -233,12 +234,12 @@ entirely, including any empty heading.
 |---|---|---|
 | `factory` fires | 01, 03, 06, 09, 10, 12, 13-refactor, 14-github, 15-profile, 24-zh, 29, 33 | 02, 04, 07, 16, 22-zh, 23-zh, 28, 30–32, 34 |
 | feature playbook: a clear goal is built without waiting for a yes | 12 | |
-| diagnose-locally station (bug-fix playbook) | 10, 24-zh | 05 (no station for a typo) |
-| architect station | 06, 29 | 05 |
+| diagnose-locally from the bug-fix playbook | 01, 10, 24-zh | 05 (no diagnosis for a typo) |
+| architect from Factory | 06, 29 | 05 |
 | experiment: nothing committed or pushed | 03 | |
 | refactor: behavior pinned first | 13-refactor | |
-| prototype station | 09 | 05 |
-| statechart station after architect | 29 | 05 |
+| prototype from Factory | 09 | 05 |
+| statechart after architect | 29 | 05 |
 | standalone statechart without implementation | 28 | 29 |
 | standalone diagnosis without `factory` or commit | 11, 23-zh | 01, 06, 09, 10, 12, 24-zh |
 | `prove-it` | 01, 12, 13-refactor, 14-github, 15-profile, 29, 33 | |

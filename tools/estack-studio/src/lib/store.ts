@@ -92,14 +92,20 @@ const textVersion = (text: string) => {
   return String(h >>> 0);
 };
 
+// Older bookmarks and notes use the former Factory file key. Keep quoted text
+// and line hints so the reader can locate each passage in the shared skill.
+export const currentDocKey = (key: string) => key.replace(/^station:/, "");
+export const currentNotes = (notes: Annotation[]) =>
+  notes.map(note => ({ ...note, doc: currentDocKey(note.doc) }));
+
 async function readNotes(): Promise<Stored> {
   if (isStatic) {
     const text = localStorage.getItem(LOCAL_KEY) ?? localStorage.getItem(OLD_LOCAL_KEY) ?? "[]";
-    return { items: JSON.parse(text) as Annotation[], version: textVersion(text) };
+    return { items: currentNotes(JSON.parse(text)), version: textVersion(text) };
   }
   const res = await fetch("/api/annotations");
   if (!res.ok) throw new Error(String(res.status));
-  return { items: (await res.json()) as Annotation[], version: res.headers.get("x-studio-version") };
+  return { items: currentNotes(await res.json()), version: res.headers.get("x-studio-version") };
 }
 
 /** Write `items` if the store still holds `version`; otherwise return what it holds now. */
@@ -117,7 +123,7 @@ async function writeNotes(items: Annotation[], version: string | null): Promise<
   const res = await fetch("/api/annotations", { method: "POST", headers, body: JSON.stringify(items) });
   if (res.status === 409) {
     const now = (await res.json()) as { items: Annotation[]; version: string };
-    return { conflict: now };
+    return { conflict: { ...now, items: currentNotes(now.items) } };
   }
   if (!res.ok) throw new Error(String(res.status));
   const body = (await res.json().catch(() => ({}))) as { version?: string };

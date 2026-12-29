@@ -436,7 +436,6 @@ export function AtlasSearch() {
                 <span>
                   <strong>
                     {mark(doc.title)}
-                    {line && doc.generated && " · Generated"}
                     {line && " · L" + line}
                   </strong>
                   <small>{line ? mark(text) : text}</small>

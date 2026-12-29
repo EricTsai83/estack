@@ -50,7 +50,7 @@ interface Props {
 
 const newId = () => Math.random().toString(36).slice(2, 10);
 
-/** How a file is named in note labels: stations by folder, skills by name. */
+/** How a file is named in note labels: playbooks by folder, skills by name. */
 export const docLabel = (doc: { kind: string; title: string } | undefined, fallback: string) =>
   doc ? (doc.kind === "skill" ? doc.title : `${doc.kind}s/${doc.title}`) : fallback;
 
@@ -548,9 +548,7 @@ function NoteCard({
         onKeyDown={(e) => {
           // Esc goes back to the passage, when it is on screen; otherwise focus stays here.
           if (e.key !== "Escape" || !line) return;
-          // Find the passage on screen, including a generated copy.
           const passage = [
-            ...document.querySelectorAll<HTMLElement>(`.doc-body [data-note-doc="${a.doc}"][data-note-start="${line}"]`),
             ...document.querySelectorAll<HTMLElement>(`.doc-body [data-doc="${a.doc}"][data-start="${line}"]`),
           ].find(onScreen);
           passage?.focus({ preventScroll: true });

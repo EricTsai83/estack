@@ -15,9 +15,8 @@ import { StudioContext, type ResolvedAnnotation, type Studio } from "./context.t
 import { extractHandoffs } from "./lib/handoffs.ts";
 import { locate, parseBlocks, unitsOf } from "./lib/markdown.ts";
 import { focusAtEnd, keepInPanel, onScreen, revealInPanel } from "./lib/dom.ts";
-import { remapToSource } from "./lib/generated.ts";
 import { buildPrompt, draftNote, resolveNote } from "./lib/prompt.ts";
-import { isStatic, useAnnotations, useSnapshot } from "./lib/store.ts";
+import { currentDocKey, isStatic, useAnnotations, useSnapshot } from "./lib/store.ts";
 import type { Annotation, Handoff } from "./types.ts";
 
 type View = "read" | "outline" | "flow" | "changes";
@@ -41,7 +40,7 @@ interface NavState {
 /** A place as an address: #/read/<doc>[/L<line>] for a file, #/<view> for the other views. */
 function hashOf(s: { view: View; doc: string; line?: number }): string {
   if (s.view !== "read") return `#/${s.view}`;
-  // Station keys hold a colon, which an address fragment may keep as it is.
+  // Playbook keys hold a colon, which an address fragment may keep as it is.
   return `#/read/${encodeURIComponent(s.doc).replace(/%3A/gi, ":")}${s.line ? `/L${s.line}` : ""}`;
 }
 
@@ -49,7 +48,7 @@ function parseHash(hash: string): { view: View; doc?: string; line?: number } | 
   const m = hash.match(/^#\/(read|outline|flow|changes)(?:\/([^/]+)(?:\/L(\d+))?)?\/?$/);
   if (!m) return null;
   try {
-    return { view: m[1] as View, doc: m[2] ? decodeURIComponent(m[2]) : undefined, line: m[3] ? Number(m[3]) : undefined };
+    return { view: m[1] as View, doc: m[2] ? currentDocKey(decodeURIComponent(m[2])) : undefined, line: m[3] ? Number(m[3]) : undefined };
   } catch {
     return null;
   }
@@ -142,7 +141,7 @@ const short = (files: string[]) => files.map((f) => f.split("/").slice(-2).join(
 
 export function App() {
   const [view, setViewState] = useState<View>(() => linked?.view ?? stored<View>("fs-view", "read"));
-  const [docKey, setDocKey] = useState<string>(() => linked?.doc ?? stored("fs-doc", "ship"));
+  const [docKey, setDocKey] = useState<string>(() => linked?.doc ?? currentDocKey(stored("fs-doc", "ship")));
   const [depth, setDepth] = useState(0);
   const [baseInput, setBaseInput] = useState("main");
   const [baseRef, setBaseRef] = useState("main");
@@ -394,35 +393,7 @@ export function App() {
 
   const onQuote = (q: { doc: string; quote: string; line: number; endLine: number }, el?: HTMLElement) => {
     if (!studio) return;
-    let next: Draft = { ...q, id: "", text: "" };
-    const d = studio.docs.get(q.doc);
-    // A generated station skill is overwritten by sync-stations.py; anchor the note to the station it came from.
-    const source = d?.generated ? studio.docs.get(`station:${d.title}`) : undefined;
-    const notices: string[] = [];
-    if (d && source) {
-      const r = remapToSource(d.text, source.text, q);
-      if (r.kind === "mixed") {
-        setNotice(
-          `The selection mixes text the generator adds with text from ${source.path}; they are changed in different files, so comment on them separately.`,
-        );
-        setTab("notes");
-        setSheetOpen(true);
-        return;
-      }
-      if (r.kind === "generator-only") {
-        notices.push(
-          `This passage exists only in the generated ${d.path}; scripts/sync-stations.py adds it, so change the generator to change it.`,
-        );
-      } else {
-        next = { ...next, doc: source.key, quote: r.quote, line: r.line, endLine: r.endLine };
-        notices.push(
-          r.kind === "exact"
-            ? `This passage is in the generated ${d.path}; the note is attached to the source, ${source.path}.`
-            : `This passage was rewritten during generation; the note is attached to the matching passage in the source, ${source.path}.`,
-        );
-      }
-    }
-    replaceDraft(next, el ?? null, notices);
+    replaceDraft({ ...q, id: "", text: "" }, el ?? null);
     if (el) keepAboveSheet(el);
   };
 
@@ -450,8 +421,7 @@ export function App() {
     // The passage it was opened from: use the currently visible copy if available.
     const passage =
       from ??
-      document.querySelector<HTMLElement>(`.doc-body [data-note-doc="${doc}"][data-note-start="${start}"]`) ??
-      document.querySelector<HTMLElement>(`.doc-body [data-doc="${doc}"][data-start="${start}"]:not([data-note-doc])`);
+      document.querySelector<HTMLElement>(`.doc-body [data-doc="${doc}"][data-start="${start}"]`);
     if (passage?.offsetParent) keepAboveSheet(passage);
     requestAnimationFrame(() => {
       const cards = ids

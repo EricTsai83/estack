@@ -3,11 +3,9 @@ name: architect
 description: Compare API signatures, data types or module boundaries before implementation.
 ---
 
-<!-- Generated from skills/factory/stations/architect.md by scripts/sync-stations.py. Edit the station, then run the script. -->
-
 # Architect
 
-Run this step alone. Follow project rules and verify code changes with `prove-it` when available. Commit, push or open a PR only on request.
+When called by Factory, return the chosen design to the playbook after any required approval. Leave implementation to the playbook. When asked for design alone, end with the recommendation. Do not implement, commit, push or open a PR on a design request.
 
 ## 1. Trace
 
@@ -31,16 +29,16 @@ Choose the shape that best meets these, in order:
 
 When the same workaround has appeared twice, redesign the shape instead of adding a third.
 
-A flow with about four or more states, or events that can race, also gets a statechart: call the Skill tool with `statechart`. If it is not installed, write the states and transitions as a table and check each transition against the rules by hand.
+For a flow with about four or more states or events that can race, use `statechart` once. If the calling playbook already schedules this check, leave it to that step. For a standalone design without that skill installed, write the states and transitions as a table and check each transition against the rules by hand.
 
 ## 4. Commit to it
 
 Write the chosen shape and one line on why the other lost.
 
-- Stored data, a public API, or a wire format (hard to reverse): show the user both shapes with your recommendation and wait for a yes.
-- Otherwise continue with the chosen shape and include it in your report.
+- For stored data, a public API or a wire format, show both shapes with your recommendation. Wait for approval before any implementation.
+- For other changes, return the chosen shape and rationale to the caller.
 
-Callers of an old internal API move to the new one in the same change, and the old one is deleted. No compatibility layer for code you own.
+Plan to move all callers of an old internal API in the same change and delete the old path. No compatibility layer for code you own.
 
 Done when the chosen shape exists as types or signatures, and every system from step 1 has a stated change or "no change".
 

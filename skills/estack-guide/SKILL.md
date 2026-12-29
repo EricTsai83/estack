@@ -15,6 +15,7 @@ Read the `name` and `description` of every `../*/SKILL.md` beside this skill. Th
 
 - The folder can hold skills from other projects. When the project has a `skills-lock.json`, keep the ones whose source is `EricTsai83/estack`.
 - A skill that fits but is missing: say so and give `npx skills add EricTsai83/estack --skill <name> --copy`.
+- When recommending Factory, check for architect, diagnose-locally, prototype and statechart alongside it. List any missing dependencies with the installation instructions.
 - This skill is the only one there: work from the [README](https://github.com/EricTsai83/estack#pick-a-skill), or give that link when you cannot open it.
 
 ## 2. Answer the question they have
@@ -40,7 +41,7 @@ Say once that plain requests work and slash commands are optional.
 
 | Choice | What decides it |
 |---|---|
-| `factory` or `diagnose-locally` | Whether a fix should end in a PR or stay on this machine |
+| `factory` or `diagnose-locally` | An explicit local diagnosis starts directly. A bug fix starts in Factory, which also supports local-only delivery. |
 | `factory` or `prototype` / `architect` | Whether they want it built, or only want designs or types to compare |
 | `review-loop`, `council` or `interrogate` | One reviewer until it is clean, several scores, or attempts to break it |
 | `file-pr`, `babysit-pr` or `ship` | Open the PR, watch an open one, or handle everything while they are away |

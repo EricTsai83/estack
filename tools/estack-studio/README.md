@@ -26,7 +26,7 @@ scenario links are available only in local development.
 The picker and reader show each skill's core requirements. **Universal** uses
 the host's ordinary capabilities, **Tool required** needs an additional tool
 or service, and **T3 Code** relies on T3 Code orchestration. The reader lists
-the details. Playbooks and station files inherit their calling context.
+the details. Playbooks inherit their calling context.
 
 ## Views
 
@@ -37,15 +37,11 @@ the details. Playbooks and station files inherit their calling context.
   previewed file. Lines that differ from the base ref are
   marked with a bar in the margin, and the badge beside the title explains the
   bar; "Called by" lists every place that hands
-  off to this skill. A generated station skill links to the station file it is
-  made from, and a note on it moves to the matching passage there (and still
-  shows on the copy); a passage the generator rewrote moves as a whole, and
-  text only the generator adds stays put, with a pointer to
-  `scripts/sync-stations.py`.
+  off to this skill. Notes point directly to the skill or playbook you read.
 - **Call outline**: one call tree per skill, grouped by section, each node linked to
   the line that names it.
 - **Scenarios**: hand-written scenarios as swimlanes (you, entry skill,
-  `factory`, station, exit skill); arrows point to the lane that takes over.
+  `factory`, shared skill, exit skill); arrows point to the lane that takes over.
   Edit `review/scenarios.json`; a row's `quote` makes its card open at that
   passage. Any text shown on the page (in this file and in `review/issues.json`)
   can be a plain string or `{ "zh": "…", "en": "…" }`.
@@ -54,7 +50,7 @@ the details. Playbooks and station files inherit their calling context.
 
 Following a link pushes a history entry: Back in the top bar, or the browser's
 back button, returns to where you were. The address names the place
-(`#/read/factory`, `#/read/playbook:feature`, `#/read/station:diagnose-locally/L42` after a jump to a line,
+(`#/read/factory`, `#/read/playbook:feature`, `#/read/diagnose-locally/L42` after a jump to a line,
 `#/outline`), so a copied link opens at the same file and passage.
 
 Handoffs are read from the skills' own wording by `src/lib/handoffs.ts`. When a
@@ -71,8 +67,7 @@ new phrasing is not picked up, extend the patterns there.
    and the line picks between repeats, so notes survive edits above them. The
    count beside an annotated passage opens its note, as does <kbd>Enter</kbd>
    on the focused passage; when a passage has several notes, each press opens
-   the next one. On a generated station copy, a selection that mixes
-   generator text with station text is refused before you comment.
+   the next one.
 2. In local development, open Issues (`review/issues.json`) and add an issue as a note; an
    issue with no anchor becomes a note about the design as a whole.
 3. Press Generate prompt. The prompt lists each note with its file and line, the
@@ -114,7 +109,7 @@ environment where you set it. For local development, set that variable in the
 shell that starts Vite. The reader works with the variable unset.
 
 Choose a target language and press **Translate document** to translate the open
-Skill, playbook or station. Headings, descriptions, paragraphs, lists and tables appear
+Skill or playbook. Headings, descriptions, paragraphs, lists and tables appear
 as each batch finishes. Code stays in English. The reader stores successful
 translations in this browser by source content, language and model. **Show
 English** immediately restores the original. Switching back, even after a

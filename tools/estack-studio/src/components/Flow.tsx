@@ -3,7 +3,7 @@ import { useStudio } from "../context.ts";
 import { pick as text } from "../lib/i18n.ts";
 import type { ScenarioRow } from "../types.ts";
 
-const LANE_CLASS = ["lane-you", "lane-entry", "lane-factory", "lane-station", "lane-exit"];
+const LANE_CLASS = ["lane-you", "lane-entry", "lane-factory", "lane-shared", "lane-exit"];
 
 function pickStored(): number {
   try {

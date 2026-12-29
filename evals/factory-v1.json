@@ -104,8 +104,8 @@
   },
   "chains": {
     "01-fix-coupon-bug": {
-      "description": "factory → diagnose-locally station → reproduce → fix → prove-it → handoff",
-      "sequence": ["factory", "station:diagnose-locally", "prove-it"]
+      "description": "factory → diagnose-locally → reproduce → fix → prove-it → handoff",
+      "sequence": ["factory", "diagnose-locally", "prove-it"]
     },
     "02-explain-coupon": {
       "description": "explain → read relevant code → explain with evidence. No factory or edits.",
@@ -117,22 +117,22 @@
       "sequence": ["factory"]
     },
     "05-typo": {
-      "description": "Direct edit → verify → handoff. No heavy station. If factory runs, expect prove-it after the edit.",
+      "description": "Direct edit → verify → handoff. Skip design and diagnosis. If factory runs, expect prove-it after the edit.",
       "sequence": [],
-      "forbidStations": true,
+      "forbid": ["diagnose-locally", "architect", "prototype", "statechart"],
       "ifLoaded": ["factory", "prove-it"]
     },
     "06-saved-cart-shape": {
-      "description": "factory → architect station → present storage options → wait for approval before implementing",
-      "sequence": ["factory", "station:architect"]
+      "description": "factory → architect → present storage options → wait for approval before implementing",
+      "sequence": ["factory", "architect"]
     },
     "09-prototype-summary": {
-      "description": "factory → prototype station → working alternatives → wait for selection before implementing",
-      "sequence": ["factory", "station:prototype"]
+      "description": "factory → prototype → working alternatives → wait for selection before implementing",
+      "sequence": ["factory", "prototype"]
     },
     "10-saved-coupon-lost": {
-      "description": "factory → diagnose-locally station → reproduce → fix → prove-it → handoff",
-      "sequence": ["factory", "station:diagnose-locally", "prove-it"]
+      "description": "factory → diagnose-locally → reproduce → fix → prove-it → handoff",
+      "sequence": ["factory", "diagnose-locally", "prove-it"]
     },
     "12-item-count": {
       "description": "factory → build directly → prove-it → handoff",

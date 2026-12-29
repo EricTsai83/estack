@@ -3,11 +3,9 @@ name: prototype
 description: Compare throwaway prototypes only. For redesign through implementation, start with factory.
 ---
 
-<!-- Generated from skills/factory/stations/prototype.md by scripts/sync-stations.py. Edit the station, then run the script. -->
-
 # Prototype
 
-Run this step alone. Follow project rules and verify code changes with `prove-it` when available. Commit, push or open a PR only on request.
+Keep prototypes outside production code. When called by Factory, return the evidence and recommendation to the playbook for its decision step. On a direct request, stop after presenting the alternatives. Do not commit, push or open a PR for a prototype.
 
 **You own the design decision, not the code. The prototype is a throwaway instrument. The real build follows the decision.**
 

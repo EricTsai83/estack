@@ -9,7 +9,7 @@ import type { Handoff } from "../types.ts";
 export function Outline() {
   const studio = useStudio();
   const roots = useMemo(
-    () => studio.snap.docs.filter((d) => d.kind === "skill" && !d.generated && (studio.handoffs.get(d.key) ?? []).length > 0),
+    () => studio.snap.docs.filter((d) => d.kind === "skill" && (studio.handoffs.get(d.key) ?? []).length > 0),
     [studio],
   );
   const [allOpen, setAllOpen] = useState<number>(0);
@@ -18,7 +18,7 @@ export function Outline() {
       <h1 className="sr-only">Call outline</h1>
       <p className="muted">
         One tree per skill that hands off. The trees come straight from the skills' own wording: phrases like "call the Skill tool with" and
-        "read <code>stations/…</code>". The grey text is that sentence; each row's location (↗) jumps to it in the source.
+        "read <code>playbooks/…</code>". The grey text is that sentence; each row's location (↗) jumps to it in the source.
       </p>
       <div className="doc-tools">
         <button className="btn" onClick={() => setAllOpen((n) => Math.abs(n) + 1)}>

@@ -67,6 +67,10 @@ npx skills add EricTsai83/estack --skill explain --copy
 npx skills add EricTsai83/estack --skill '*' --copy
 ```
 
+If you install only part of the collection, install `factory` together with
+`architect`, `diagnose-locally`, `prototype` and `statechart`. Each can also
+run directly. For verification and delivery see [PR setup](#setup-for-specific-skills).
+
 **You only need the skills.** These commands leave out `evals/`, `tools/` and
 the `eval` skill, which I use to test and develop estack itself. If an older
 install gave you `eval`, run `npx skills remove eval`.
@@ -105,7 +109,8 @@ keep only the relevant rules or name a skill directly, e.g. `$architect`.
 ### Upgrading
 
 Replace old copies and update any references in your project's instructions.
-If you installed the three-line routing block, replace it with the current
+If you previously installed Factory alone, add the four skills listed under
+[Install](#install) when upgrading. If you installed the three-line routing block, replace it with the current
 [AGENTS.md](AGENTS.md) block to include `catch-up` and standalone `statechart`.
 The append command above skips a project that already routes to `factory`.
 
@@ -151,15 +156,13 @@ it will check the result. For the coupon bug above, that might look like this.
 > that the total reflects just one discount.
 
 `factory` opens the matching [playbook](skills/factory/playbooks/) for the
-whole task. If it switches, it tells you why. Each playbook calls for
-[stations](skills/factory/stations/) only when their conditions apply.
+whole task. If it switches, it tells you why. Each playbook calls the same
+skills you can use directly, only when needed.
 
 For example, “add saved carts” sends the [Feature playbook](skills/factory/playbooks/feature.md)
-to the [Architect station](skills/factory/stations/architect.md) to compare
+to [Architect](skills/architect/SKILL.md) to compare
 two storage formats and wait for approval before building. “Just compare
-two cart formats” runs [Architect alone](skills/architect/SKILL.md) and
-ends with a recommendation. Both use the same design rules. The
-[generator](scripts/sync-stations.py) adds the standalone instructions.
+two cart formats” uses that same file and ends with a recommendation.
 
 The final report names an engineering principle only when it shaped a
 decision. Here’s how that could read for the coupon fix.
@@ -227,8 +230,8 @@ remote state, it tells you what remains unknown.
 ## Setup for specific skills
 
 - **Pull requests** use an authenticated [GitHub CLI](https://cli.github.com).
-  For the full PR workflow, install `factory`, `prove-it`, `file-pr`,
-  `babysit-pr`, and `leaving-pr-comments` together. For `ship`, add
+  For the full PR workflow, install Factory and its four skills above, plus
+  `prove-it`, `file-pr`, `babysit-pr`, and `leaving-pr-comments`. For `ship`, add
   `review-loop` (or `council`) and `catch-up`.
 - **Statecharts** use Node 22.18+, Bun, or Deno. The first run needs network
   access to install [tla-ts](https://github.com/aidenybai/tla-ts).
@@ -260,7 +263,7 @@ I test English and Traditional Chinese requests separately.
 
 - **`factory`, `prove-it`, and `ship`** are my implementations of ideas from
   all three projects. I used pstack’s approach of keeping playbooks in one
-  place and loading individual steps from files. The debugging steps draw on
+  place and calling individual skills as needed. The debugging steps draw on
   `diagnosing-bugs` from [Matt Pocock’s skills](https://github.com/mattpocock/skills).
 - **How I write these skills** draws mainly on Matt’s
   [`writing-for-agents`](https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL.md).
@@ -288,11 +291,10 @@ You can skip this section if you only use the skills.
     `policy.allow_implicit_invocation: false` in `agents/openai.yaml`.
 - Add test requests for each new skill to [`evals/requests.ts`](evals/requests.ts),
   then run `node --test evals/*.test.mjs`. The tests fail if a skill has none.
-- Edit shared steps in [`skills/factory/stations/`](skills/factory/stations/).
-  Run `python3 scripts/sync-stations.py` to regenerate the four standalone
-  skills or add `--check` to detect stale copies.
-- Every pull request runs [CI](.github/workflows/ci.yml): the offline tests, both
-  sync checks and the Studio build. Live evals stay manual because they use
+- Edit each skill directly in its own `SKILL.md`. Change the conditions for
+  calling it in the relevant [playbook](skills/factory/playbooks/).
+- Every pull request runs [CI](.github/workflows/ci.yml): the offline tests, the
+  fixture sync check and the Studio build. Live evals stay manual because they use
   model quota.
 - Use [estack Studio](tools/estack-studio/README.md) to trace how skills
   call each other, annotate passages, and turn notes into an editing prompt.

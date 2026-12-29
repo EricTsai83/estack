@@ -1,5 +1,5 @@
 import type { Text } from "./lib/i18n.ts";
-export type DocKind = "skill" | "station" | "playbook";
+export type DocKind = "skill" | "playbook";
 
 export interface DocEntry {
   key: string;
@@ -7,8 +7,6 @@ export interface DocEntry {
   title: string;
   kind: DocKind;
   group: string;
-  /** A standalone station skill generated from factory's station file. */
-  generated: boolean;
   text: string;
   /** The same file at the base ref, or null when it does not exist there. */
   base: string | null;
@@ -84,7 +82,7 @@ export interface Annotation {
   issue?: number;
 }
 
-export type HandoffKind = "call" | "gated" | "station" | "playbook";
+export type HandoffKind = "call" | "gated" | "playbook";
 
 export interface Handoff {
   from: string;

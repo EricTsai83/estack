@@ -5,11 +5,13 @@ description: Use first when the user describes a desired behavior change, bug fi
 
 # Factory
 
-For a standalone diagnosis, type sketch, prototype or statechart, use the corresponding skill directly. For a full change, read each applicable station file under `stations/` as you reach it.
+For a standalone diagnosis, type sketch, prototype or statechart, use the corresponding skill directly. For a full change, invoke each skill named by the playbook when its condition holds. Use the installed skill by name or read its `../<name>/SKILL.md` relative to Factory. Give it the scope of this step and resume the playbook with its result. Factory owns verification, delivery and the final reply.
+
+Install architect, diagnose-locally, prototype and statechart alongside Factory. If a required skill is missing, name it and stop before the step that depends on it.
 
 Before editing, check project instructions, tests, CI and PR conventions. They take precedence. Note any conflict in one line.
 
-**Before editing stored data, a public API or a wire format**, read `stations/architect.md`. Show two alternatives as code, recommend one and end the turn for approval. Even `ship` cannot approve these decisions.
+**Before editing stored data, a public API or a wire format**, use `architect` once for the design. Show two alternatives as code, recommend one and end the turn for approval. Even `ship` cannot approve these decisions.
 
 **After the final edit, including a one-line fix**, invoke `prove-it` before running the final tests.
 
@@ -28,7 +30,7 @@ When you cannot tell whether the user wants a change or an answer, use Experimen
 
 In your first message to the user, restate the goal, name the playbook and explain why it fits. Outline the smallest change or experiment and how you'll check it. Flag any decision you expect them to make. Keep it to one or two sentences.
 
-For an obvious fix, keep the opening to one sentence, skip planning and go straight to Build, Prove and Deliver. Otherwise open the selected playbook file relative to this skill, track its steps in the plan tool and follow it. Its Build, Prove, Deliver and Report steps refer to this file. Resolve station paths relative to the file that names them.
+For an obvious fix, keep the opening to one sentence, skip planning and go straight to Build, Prove and Deliver. Otherwise open the selected playbook file relative to this skill, track its steps in the plan tool and follow it. Its Build, Prove, Deliver and Report steps refer to this file.
 
 If you switch playbooks, name the new one and tell the user why, then open its file before continuing.
 

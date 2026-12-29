@@ -3,7 +3,7 @@ import { parseBlocks, unitsOf, plain } from "./markdown.ts";
 
 /**
  * Handoffs are read from the wording the skills already use:
- *   - "read `stations/diagnose-locally.md`"            → opens a station
+ *   - "`playbooks/feature.md`"                → opens a playbook
  *   - "call the Skill tool with `prove-it`"     → calls a skill
  *   - "the user says \"ship\" (`ship`)"          → a skill only the user can start
  * A skill name that is only mentioned ("such as `diagnose-locally`", "the `prove-it` report",
@@ -11,7 +11,6 @@ import { parseBlocks, unitsOf, plain } from "./markdown.ts";
  */
 
 const PLAYBOOK_RE = /`playbooks\/([a-z0-9-]+)\.md`/g;
-const STATION_RE = /`(?:(?:\.\.\/)?stations\/)?(diagnose-locally|architect|prototype|statechart(?:\/statechart)?)\.md`/g;
 const NAME_RE = /`([a-z][a-z0-9-]+)`/g;
 
 const SKIP_BEFORE = /(such as|e\.g\.|for example|outside|like)\s*$/i;
@@ -50,7 +49,7 @@ export function extractHandoffs(docs: DocEntry[], which: "text" | "base"): Map<s
     const text = which === "text" ? doc.text : doc.base;
     const list: Handoff[] = [];
     out.set(doc.key, list);
-    if (text == null || NOT_A_CHAIN.has(doc.key) || doc.generated) continue;
+    if (text == null || NOT_A_CHAIN.has(doc.key)) continue;
     for (const unit of unitsOf(parseBlocks(text))) {
       const seen = new Set<string>();
       const add = (target: string, kind: HandoffKind, index: number, section?: string) => {
@@ -61,9 +60,6 @@ export function extractHandoffs(docs: DocEntry[], which: "text" | "base"): Map<s
       };
       for (const m of unit.raw.matchAll(PLAYBOOK_RE)) {
         add(`playbook:${m[1]}`, "playbook", m.index ?? 0);
-      }
-      for (const m of unit.raw.matchAll(STATION_RE)) {
-        add(`station:${m[1].split("/")[0]}`, "station", m.index ?? 0);
       }
       for (const m of unit.raw.matchAll(NAME_RE)) {
         const name = m[1];
@@ -126,5 +122,5 @@ export function diffHandoffs(before: Handoff[], now: Handoff[]): HandoffDelta {
 export function kindLabel(kind: HandoffKind): string {
   if (kind === "call") return "calls";
   if (kind === "gated") return "only when asked";
-  return kind === "playbook" ? "opens playbook" : "opens station";
+  return "opens playbook";
 }

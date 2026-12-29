@@ -12,8 +12,8 @@
   --call-bg: light-dark(#e8eefc, #24304d);
   --gated: light-dark(#5b45c4, #b3a5ff);
   --gated-bg: light-dark(#eeeafb, #2f2a4d);
-  --station: light-dark(#a2307f, #f08fd0);
-  --station-bg: light-dark(#f8e8f3, #45273b);
+  --shared: light-dark(#a2307f, #f08fd0);
+  --shared-bg: light-dark(#f8e8f3, #45273b);
   --cycle: light-dark(#7a4f00, #f0c060);
   --cycle-bg: light-dark(#fbf0d9, #3d3220);
   --new: light-dark(#1d7a46, #6fd69a);
@@ -116,8 +116,6 @@ button.chip:hover, a.chip:hover { border-color: var(--accent); }
 .picker { border-right: 1px solid var(--line); padding: 12px 8px; background: var(--panel); display: flex; flex-direction: column; }
 .picker .g { font-size: 11px; color: var(--muted); margin: 12px 8px 4px; }
 .picker-items > div:first-child .g { margin-top: 0; }
-.picker .generated .pk-name, .picker .generated .g { color: var(--muted); }
-.picker .generated button[aria-current="page"] .pk-name { color: inherit; }
 .picker button {
   display: flex; align-items: center; gap: 6px; width: 100%; text-align: left;
   border: 0; background: transparent; padding: 3px 8px; border-radius: 6px; cursor: pointer;
@@ -150,7 +148,7 @@ button.chip:hover, a.chip:hover { border-color: var(--accent); }
 .compatibility { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; font-size: 13px; overflow-wrap: anywhere; }
 .b-call { background: var(--call-bg); color: var(--call); }
 .b-gated { background: var(--gated-bg); color: var(--gated); }
-.b-playbook, .b-station { background: var(--station-bg); color: var(--station); }
+.b-playbook { background: var(--shared-bg); color: var(--shared); }
 .b-cycle { background: var(--cycle-bg); color: var(--cycle); }
 .b-new { background: var(--new-bg); color: var(--new); }
 .b-chg { background: var(--chg-bg); color: var(--chg); }
@@ -178,11 +176,6 @@ button.chip:hover, a.chip:hover { border-color: var(--accent); }
 .translation-progress progress { width: 100px; height: 8px; accent-color: var(--accent); }
 .doc-head h1 { margin: 0; font-size: 22px; line-height: 1.3; font-weight: 700; }
 .path { font-family: var(--mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
-.gen-note {
-  margin: 10px 0 0; padding: 6px 10px; border-radius: 6px; background: var(--soft); font-size: 13px; display: block;
-}
-.gen-note .link { margin-left: 8px; }
-.gen-note code { overflow-wrap: anywhere; }
 .doc-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
 
 .md { font-size: 15px; }
@@ -286,7 +279,7 @@ summary.node:hover { background: var(--soft); border-radius: 6px; }
 .lane-you-line { --lc: var(--muted); }
 .lane-entry-line { --lc: var(--gated); }
 .lane-factory-line { --lc: var(--call); }
-.lane-station-line { --lc: var(--station); }
+.lane-shared-line { --lc: var(--shared); }
 .lane-exit-line { --lc: var(--new); }
 .lrow:not(.lhead) > div { border-right: 1px dashed var(--line); }
 .lrow:not(.lhead) > div:last-child { border-right: 0; }
@@ -315,11 +308,11 @@ button.lsrc:hover { box-shadow: inset 0 0 0 2px var(--accent); }
 .lane-you .lcard { background: var(--soft); }
 .lane-entry .lcard { border-color: var(--gated); }
 .lane-factory .lcard { border-color: var(--call); }
-.lane-station .lcard { border-color: var(--station); }
+.lane-shared .lcard { border-color: var(--shared); }
 .lane-exit .lcard { border-color: var(--new); }
 .lhead .lane-entry { color: var(--gated); }
 .lhead .lane-factory { color: var(--call); }
-.lhead .lane-station { color: var(--station); }
+.lhead .lane-shared { color: var(--shared); }
 .lhead .lane-exit { color: var(--new); }
 .lcard.warn { background: var(--chg-bg); }
 .lcard.bad { background: var(--bad-bg); }

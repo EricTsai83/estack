@@ -2,7 +2,7 @@ type Kind = "universal" | "tool" | "t3";
 
 // Classify the core task. Optional handoffs can have their own requirements.
 const skills = new Map<string, [Kind, string]>([
-  ["factory", ["universal", "Works locally. Opening a PR requires the GitHub CLI."]],
+  ["factory", ["universal", "Install architect, diagnose-locally, prototype and statechart alongside Factory. Opening a PR requires the GitHub CLI."]],
   ["explain", ["universal", "Reads source files directly. Looking up PR discussions uses the GitHub CLI."]],
   ["estack-guide", ["universal", "Reads the installed skills. Falls back to the README on GitHub."]],
   ["catch-up", ["universal", "Uses available thread history and Git. Checking remote changes needs repository access."]],
