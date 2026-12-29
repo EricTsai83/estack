@@ -31,8 +31,7 @@ function sentenceAround(text: string, index: number, withCondition = false): str
   const after = text.slice(index);
   const endMatch = after.match(/[.!?](\s+(?=[A-Z`*"(])|\s*$)/);
   const end = endMatch && endMatch.index !== undefined ? index + endMatch.index + 1 : text.length;
-  // "When no skill called you …. Call the Skill tool with `factory` …": the call only happens under
-  // the previous sentence's condition, so keep that condition with it.
+  // Keep the previous sentence when it gives the condition for this call.
   if (withCondition && start > 0) {
     let prev = 0;
     const head = text.slice(0, start).trimEnd();

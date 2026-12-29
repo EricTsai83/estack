@@ -44,11 +44,11 @@ For example, suppose I ask the agent to fix this bug.
    [`explain`](skills/explain/SKILL.md) to walk me through the code and the
    history behind it.
 
-**By default, a verified fix, feature, or refactor opens a PR and leaves the
-merge to me.** I can say “keep it local” to skip the PR. If I ask the agent
-to try an idea, the experiment stays local and ends with a report. I can ask
-the agent to [ship](skills/ship/SKILL.md) a change when I want to authorize
-a merge in advance.
+**By default, `factory` opens a PR for a verified fix, feature, or refactor
+and leaves the merge to me.** I can say “keep it local” to skip the PR.
+If I ask the agent to try an idea, the experiment stays local and ends
+with a report. I can ask the agent to [ship](skills/ship/SKILL.md) a
+change when I want to authorize a merge in advance.
 
 ## Install
 
@@ -178,6 +178,7 @@ leaves the merge to me.
 
 | Skill | What it does |
 | --- | --- |
+| [`prove-it`](skills/prove-it/SKILL.md) | Run checks and report gaps. On its own, it stops at the report without committing, pushing, or opening a PR. |
 | [`review-loop`](skills/review-loop/SKILL.md) | Have a model from another provider review the change and recheck fixes. |
 | [`council`](skills/council/SKILL.md) | Get independent reviews and scores from multiple providers. |
 | [`interrogate`](skills/interrogate/SKILL.md) | Have reviewers try to break the change in separate worktrees and report only failures they can demonstrate. |

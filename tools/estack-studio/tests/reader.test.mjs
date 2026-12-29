@@ -3,10 +3,31 @@ import test from "node:test";
 import path from "node:path";
 import { buildSnapshot } from "../plugin/snapshot.ts";
 import { compatibilityFor } from "../src/lib/compatibility.ts";
+import { extractHandoffs } from "../src/lib/handoffs.ts";
+import { locate, parseBlocks, unitsOf } from "../src/lib/markdown.ts";
 
 const studio = path.resolve(import.meta.dirname, "..");
 const repo = path.resolve(studio, "../..");
 const published = buildSnapshot(repo, studio);
+
+test("scenario links point to passages in the current skills", () => {
+  const docs = new Map(published.docs.map(doc => [doc.key, unitsOf(parseBlocks(doc.text))]));
+  for (const { id, rows } of published.scenarios) {
+    for (const { doc, quote } of rows) {
+      if (quote) assert.ok(locate(docs.get(doc), quote), `${id} · ${doc} · ${quote}`);
+    }
+  }
+});
+
+test("factory and ship own delivery, and prove-it never routes into it", () => {
+  const handoffs = extractHandoffs(published.docs, "text");
+  const targets = key => handoffs.get(key).map(h => h.target);
+  for (const workflow of ["factory", "ship"]) {
+    assert.ok(targets(workflow).includes("prove-it"), workflow);
+    assert.ok(targets(workflow).includes("file-pr"), workflow);
+  }
+  assert.deepEqual(targets("prove-it").filter(key => ["factory", "ship", "file-pr"].includes(key)), []);
+});
 
 test("the public reader keeps scenarios and evals without local review data", () => {
   const local = buildSnapshot(repo, studio, "main", "local");

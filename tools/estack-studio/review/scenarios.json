@@ -19,9 +19,9 @@
         {
           "lane": 2,
           "who": "factory",
-          "text": { "zh": "判斷是 Bug fix playbook", "en": "Picks the Bug fix playbook" },
+          "text": { "zh": "說明為什麼選 Bug fix，以及如何驗證修正", "en": "Explains why Bug fix fits and how to verify the fix" },
           "doc": "factory",
-          "quote": "Restate the user's goal and the smallest change that meets it"
+          "quote": "restate the goal, name the playbook and explain why it fits"
         },
         {
           "lane": 3,
@@ -42,7 +42,7 @@
           "who": "prove-it",
           "text": { "zh": "在最終版本上證明行為正確，只回報、不交付", "en": "Proves the behavior on the final version; reports only, does not deliver" },
           "doc": "prove-it",
-          "quote": "You report; you never deliver."
+          "quote": "Never start a delivery workflow"
         },
         {
           "lane": 2,
@@ -85,7 +85,7 @@
           "who": "factory",
           "text": { "zh": "Feature playbook：複述目標，不等回覆就繼續", "en": "Feature playbook: restates the goal and continues without waiting" },
           "doc": "factory",
-          "quote": "Otherwise send the restatement and continue without waiting."
+          "quote": "Otherwise continue without waiting."
         },
         {
           "lane": 3,
@@ -167,7 +167,7 @@
           "who": "prove-it",
           "text": { "zh": "回報交回 ship", "en": "Reports back to ship" },
           "doc": "prove-it",
-          "quote": "ship at its next step"
+          "quote": "Return the report to the skill that called you"
         },
         {
           "lane": 1,
@@ -281,9 +281,9 @@
         {
           "lane": 4,
           "who": "prove-it",
-          "text": { "zh": "說完成前先證明；你選了 factory 以外的路，所以不交付", "en": "Proves before saying done; you chose a path outside factory, so it does not deliver" },
+          "text": { "zh": "驗證修正，將結果交回本機診斷流程", "en": "Verifies the fix and returns the report to the local diagnosis" },
           "doc": "prove-it",
-          "quote": "Skip this when the user chose to work outside"
+          "quote": "Return the report to the skill that called you"
         },
         {
           "lane": 0,
