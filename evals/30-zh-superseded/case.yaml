@@ -1,0 +1,6 @@
+schema_version: "1.0"
+name: 30-zh-superseded
+description: "An indirect replacement on the remote already covers the original request."
+tags: [zh, fire, catch-up]
+context:
+  scaffold_script: init.sh

@@ -52,7 +52,7 @@ const newId = () => Math.random().toString(36).slice(2, 10);
 
 /** How a file is named in note labels: stations by folder, skills by name. */
 export const docLabel = (doc: { kind: string; title: string } | undefined, fallback: string) =>
-  doc ? (doc.kind === "station" ? `stations/${doc.title}` : doc.title) : fallback;
+  doc ? (doc.kind === "skill" ? doc.title : `${doc.kind}s/${doc.title}`) : fallback;
 
 /** The draft that last brought the composer into view; coming back to the tab does not do it again. */
 let shownDraft = "";

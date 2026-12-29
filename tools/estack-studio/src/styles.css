@@ -150,7 +150,7 @@ button.chip:hover, a.chip:hover { border-color: var(--accent); }
 .compatibility { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; font-size: 13px; overflow-wrap: anywhere; }
 .b-call { background: var(--call-bg); color: var(--call); }
 .b-gated { background: var(--gated-bg); color: var(--gated); }
-.b-station { background: var(--station-bg); color: var(--station); }
+.b-playbook, .b-station { background: var(--station-bg); color: var(--station); }
 .b-cycle { background: var(--cycle-bg); color: var(--cycle); }
 .b-new { background: var(--new-bg); color: var(--new); }
 .b-chg { background: var(--chg-bg); color: var(--chg); }

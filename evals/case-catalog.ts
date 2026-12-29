@@ -15,6 +15,8 @@ export const acceptanceSources = {
   '13-refactor-priority': ['13-refactor-priority'],
   '23-zh-diagnose': ['10-saved-coupon-lost'],
   '24-zh-fix': ['10-saved-coupon-lost'],
+  '29-zh-cancel-race': ['29-zh-cancel-race'],
+  '33-zh-resume': ['33-zh-resume'],
   [approval]: [approval],
   [recovery]: [recovery, '01-fix-coupon-bug']
 }

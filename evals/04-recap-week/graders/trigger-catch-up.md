@@ -1,5 +1,5 @@
 ---
 type: tool_used
 tool: Skill
-input_match: 'recap"'
+input_match: 'catch-up"'
 ---

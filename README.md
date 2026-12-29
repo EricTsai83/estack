@@ -83,7 +83,7 @@ remove a skill.
 
 Do this right after installing. When Codex sees only the skill names, it often
 starts coding without `factory`, so nothing reproduces the bug first or stops
-for your approval. Append [three lines](AGENTS.md) to your project's root
+for your approval. Append the [routing rules](AGENTS.md) to your project's root
 `AGENTS.md` and commit it to share the setup:
 
 ```sh
@@ -92,10 +92,12 @@ grep -qs 'experiments with factory' AGENTS.md || { echo; curl -fsSL https://raw.
 
 It creates the file if needed and changes nothing if the lines are already
 there. `npx skills add` leaves that file alone, so it won't do this for you.
-In my checks with GPT Astra 6.3 on six kinds of code change, `factory` loaded
-in 18 of 18 runs with the lines and 1 of 6 without them.
+In earlier tests with GPT Astra 6.3 on six kinds of code change, `factory`
+loaded in 18 of 18 runs with the original three rules and 1 of 6 without
+them. Those tests predate the new catch-up and statechart guidance.
 
-Local diagnosis and standalone tasks come first in the rules, so “diagnose
+On a request to resume earlier work, `catch-up` checks what remains first.
+Local diagnosis and standalone tasks have their own rules, so “diagnose
 this and fix it locally” stays local. Other code changes start with
 `factory`. The steps live in each skill. If you install individual skills,
 keep only the relevant rules or name a skill directly, e.g. `$architect`.
@@ -103,11 +105,15 @@ keep only the relevant rules or name a skill directly, e.g. `$architect`.
 ### Upgrading
 
 Replace old copies and update any references in your project's instructions.
+If you installed the three-line routing block, replace it with the current
+[AGENTS.md](AGENTS.md) block to include `catch-up` and standalone `statechart`.
+The append command above skips a project that already routes to `factory`.
 
 | Old name | Current name |
 | --- | --- |
 | `fix-bugs-or-build-features` | `factory` |
 | `factory-init`, `setup-pr-template-and-ci` | `setup-pr` |
+| `recap` | `catch-up` (replace explicit invocations, ordinary requests for a recap still work) |
 | `diagnose` | `diagnose-locally` |
 | `adversarial-review` | `interrogate` |
 | `shape-first`, `design-apis-and-types` | `architect` |
@@ -144,8 +150,16 @@ it will check the result. For the coupon bug above, that might look like this.
 > I’ll reproduce it, fix the cause, then double-click Apply again to check
 > that the total reflects just one discount.
 
-`factory` reads the relevant [stations](skills/factory/stations/) as it goes.
-If the agent switches playbooks, it tells you why before continuing.
+`factory` opens the matching [playbook](skills/factory/playbooks/) for the
+whole task. If it switches, it tells you why. Each playbook calls for
+[stations](skills/factory/stations/) only when their conditions apply.
+
+For example, “add saved carts” sends the [Feature playbook](skills/factory/playbooks/feature.md)
+to the [Architect station](skills/factory/stations/architect.md) to compare
+two storage formats and wait for approval before building. “Just compare
+two cart formats” runs [Architect alone](skills/architect/SKILL.md) and
+ends with a recommendation. Both use the same design rules. The
+[generator](scripts/sync-stations.py) adds the standalone instructions.
 
 The final report names an engineering principle only when it shaped a
 decision. Here’s how that could read for the coupon fix.
@@ -193,15 +207,29 @@ leaves the merge to me.
 | --- | --- |
 | [`estack-guide`](skills/estack-guide/SKILL.md) | “I just installed estack. Which skill should I use to get this change reviewed?” |
 | [`explain`](skills/explain/SKILL.md) | “Why does checkout validate the coupon twice? Show me the code and the decision behind it.” |
-| [`recap`](skills/recap/SKILL.md) | “I’ve been away for a week. What changed, and what needs my input?” |
+| [`catch-up`](skills/catch-up/SKILL.md) | “I’ve been away for a week. What changed, and what needs my input?” |
 | [`to-html`](skills/to-html/SKILL.md) | “Use to-html on that explanation, and include when this pattern would be a bad fit.” It loads only when you name it. |
+
+Use `catch-up` for all four requests. A question gives the agent permission
+to look up current evidence. Only a request to continue starts work.
+
+| Request | What the agent checks |
+| --- | --- |
+| “Quick recap?” (Progress) | Recent work, relevant PRs, checks and pending decisions. |
+| “Do we still need that fix?” (Thread) | Earlier decisions, current default branch, other authors’ PRs and possible reverts. |
+| “What have we tried across chats?” (Recall) | Conversations and project records grouped by topic, checked against current code. |
+| “Finish what’s left locally.” (Resume) | The same evidence first, then only the remaining work within the original limits. |
+
+If a second PR already solved the problem, the agent shows how it did so
+and leaves the original branch and PR alone. When it cannot verify the
+remote state, it tells you what remains unknown.
 
 ## Setup for specific skills
 
 - **Pull requests** use an authenticated [GitHub CLI](https://cli.github.com).
   For the full PR workflow, install `factory`, `prove-it`, `file-pr`,
   `babysit-pr`, and `leaving-pr-comments` together. For `ship`, add
-  `review-loop` (or `council`) and `recap`.
+  `review-loop` (or `council`) and `catch-up`.
 - **Statecharts** use Node 22.18+, Bun, or Deno. The first run needs network
   access to install [tla-ts](https://github.com/aidenybai/tla-ts).
 - **HTML articles** use Bun to run the scripts in `to-html`.
@@ -241,9 +269,9 @@ I test English and Traditional Chinese requests separately.
 - **`explain`** combines pstack’s `teach`, `how`, and `why`. I wanted one
   question to lead from the code that runs today to the decision that put it
   there.
-- **`recap`** combines pstack’s `ketchup` and `recall` with tstack’s
-  `catch-up` summary. The agent can recognize a request for a recap and
-  answer it without changing files.
+- **`catch-up`** draws on tstack’s `catch-up` and pstack’s `ketchup`,
+  `recall` and session pickup. It compares the original goal with current
+  work before recommending what to do next.
 
 ## Working on estack
 

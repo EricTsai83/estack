@@ -65,7 +65,7 @@ export const requests: Record<string, [english: string, chinese: string, negativ
     "幫我驗證目前這個修正有沒有效，還沒測到的也列一下。",
     "When should a test plan use integration tests instead of unit tests?"
   ],
-  "recap": [
+  "catch-up": [
     "What changed here since last Friday and what needs my input?",
     "上禮拜五到現在有什麼進展？有哪些事在等我決定？",
     "每週進度摘要裡，風險和阻礙通常怎麼區分？"
@@ -110,14 +110,25 @@ export const extraRequests: Record<string, { group: 'en' | 'zh' | 'negative', va
   ],
   'estack-guide': [near('How do teams usually introduce a new command-line tool to colleagues?')],
   explain: [near('技術手冊裡的架構圖和循序圖各適合用在哪裡？')],
-  'factory': [near('Write a support reply acknowledging a duplicate discount report.')],
+  'factory': [
+    { group: 'zh', variant: 'redesign', prompt: '請重新設計購物車，讓我先選版面，再把選定的版本做完。' },
+    { group: 'en', variant: 'local-fix', prompt: 'Fix the disappearing coupon locally. Keep the patch here.' },
+    { group: 'zh', variant: 'experiment', prompt: '試試看把金額換成整數分，能不能避免目前的誤差？' },
+    near('Write a support reply acknowledging a duplicate discount report.')
+  ],
   'setup-pr': [near('PR 範本和 CI 工作流程分別負責什麼？')],
   'file-pr': [near('Polish this PR title for me: “Fix lost discounts after reopening a cart”.')],
   'interrogate': [near('審查清單上的「反例」是什麼意思？')],
   'leaving-pr-comments': [near('How does GitHub distinguish a resolved conversation from an outdated one?')],
   prototype: [near('Write a usability interview script for testing two existing checkout prototypes.')],
   'prove-it': [near('測試報告裡的覆蓋率和通過率有什麼不同？')],
-  recap: [near('Draft a blank weekly team update template.')],
+  'catch-up': [
+    { group: 'en', variant: 'progress', prompt: 'Quick recap of what finished while I was away?' },
+    { group: 'zh', variant: 'thread', prompt: '幫我回顧這段對話，看看主線是不是已經有別人解決這件事了。' },
+    { group: 'zh', variant: 'recall', prompt: '整理這個專案最近幾段對話裡試過哪些音訊同步方案。' },
+    { group: 'en', variant: 'resume', prompt: 'Pick up the unfinished work from our last session and finish it locally.' },
+    near('Draft a blank weekly team update template.')
+  ],
   'review-loop': [near('請把這兩輪審查的重複意見合併成一份待辦清單。')],
   'architect': [near('What does structural typing mean in TypeScript?')],
   ship: [near('幫我草擬新結帳功能的發版公告，方便貼到 Slack。')],

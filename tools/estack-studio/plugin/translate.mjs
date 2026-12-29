@@ -3,13 +3,14 @@ import path from "node:path";
 import { limits, translationLimit } from "./translation-limit.mjs";
 import config from "../src/lib/translation-config.json" with { type: "json" };
 
-// Read only published skill and station files, using server-side source lines.
+// Read only published skills, playbooks and stations, using server-side source lines.
 async function documentLines(root, doc) {
-  if (typeof doc !== "string" || !/^(station:)?[a-z0-9-]+$/.test(doc)) return null;
-  const name = doc.replace(/^station:/, "");
-  const file = doc.startsWith("station:")
-    ? `skills/factory/stations/${name === "statechart" ? "statechart/statechart" : name}.md`
-    : `skills/${name}/SKILL.md`;
+  if (typeof doc !== "string") return null;
+  const match = /^(?:(playbook|station):)?([a-z0-9-]+)$/.exec(doc);
+  if (!match) return null;
+  const [, kind, name] = match;
+  const stem = kind === "station" && name === "statechart" ? "statechart/statechart" : name;
+  const file = kind ? `skills/factory/${kind}s/${stem}.md` : `skills/${name}/SKILL.md`;
   try {
     return (await readFile(path.join(root, file), "utf8")).split("\n");
   } catch (error) {

@@ -5,9 +5,10 @@ import type { DocEntry, EvalCase, Issue, Scenario, Snapshot } from "../src/types
 
 /** Reading order in the picker. A skill not listed here lands in "other". The page names each group id in its own language (groupLabel in src/lib/i18n.ts). */
 const GROUPS: [string, string[]][] = [
-  ["entry", ["estack-guide", "factory", "ship", "explain", "interrogate", "review-loop", "council", "setup-pr"]],
+  ["entry", ["estack-guide", "factory", "ship", "catch-up", "explain", "interrogate", "review-loop", "council", "setup-pr"]],
   ["exit", ["prove-it", "file-pr", "babysit-pr", "leaving-pr-comments"]],
 ];
+const PLAYBOOK_GROUP = "playbook";
 const STATION_GROUP = "station";
 const GENERATED_GROUP = "generated";
 const OTHER_GROUP = "other";
@@ -40,6 +41,7 @@ function repoUrlOf(repoRoot: string): string | null {
 }
 
 function groupOf(key: string, generated: boolean): string {
+  if (key.startsWith("playbook:")) return PLAYBOOK_GROUP;
   if (key.startsWith("station:")) return STATION_GROUP;
   if (generated) return GENERATED_GROUP;
   for (const [name, keys] of GROUPS) if (keys.includes(key)) return name;
@@ -54,14 +56,16 @@ function listDocFiles(repoRoot: string): { key: string; rel: string; title: stri
       out.push({ key: name, rel: `skills/${name}/SKILL.md`, title: name, kind: "skill" });
     }
   }
-  const stationsDir = path.join(skillsDir, "factory", "stations");
-  if (fs.existsSync(stationsDir)) {
-    for (const ent of fs.readdirSync(stationsDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+  for (const kind of ["playbook", "station"] as const) {
+    const rel = `skills/factory/${kind}s`;
+    const dir = path.join(repoRoot, rel);
+    if (!fs.existsSync(dir)) continue;
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
       if (ent.isFile() && ent.name.endsWith(".md")) {
         const name = ent.name.slice(0, -3);
-        out.push({ key: `station:${name}`, rel: `skills/factory/stations/${ent.name}`, title: name, kind: "station" });
-      } else if (ent.isDirectory() && fs.existsSync(path.join(stationsDir, ent.name, `${ent.name}.md`))) {
-        out.push({ key: `station:${ent.name}`, rel: `skills/factory/stations/${ent.name}/${ent.name}.md`, title: ent.name, kind: "station" });
+        out.push({ key: `${kind}:${name}`, rel: `${rel}/${ent.name}`, title: name, kind });
+      } else if (ent.isDirectory() && fs.existsSync(path.join(dir, ent.name, `${ent.name}.md`))) {
+        out.push({ key: `${kind}:${ent.name}`, rel: `${rel}/${ent.name}/${ent.name}.md`, title: ent.name, kind });
       }
     }
   }
@@ -87,7 +91,7 @@ export function buildSnapshot(repoRoot: string, studioRoot: string, requestedBas
   const baseRef = requestedBase.trim() || "main";
   // Only a plain ref name reaches git; anything else is reported as not found.
   const baseOk = /^[\w./-]+$/.test(baseRef) && git(repoRoot, ["rev-parse", "--verify", "--quiet", `${baseRef}^{commit}`]) !== null;
-  const groups = [...GROUPS.map(([g]) => g), STATION_GROUP, OTHER_GROUP, GENERATED_GROUP];
+  const groups = [...GROUPS.map(([g]) => g), PLAYBOOK_GROUP, STATION_GROUP, OTHER_GROUP, GENERATED_GROUP];
   const rank = (d: DocEntry) => {
     const listed = GROUPS.find(([g]) => g === d.group)?.[1].indexOf(d.key) ?? -1;
     return groups.indexOf(d.group) * 1000 + (listed >= 0 ? listed : 999);

@@ -11,11 +11,21 @@ const line = lines.findIndex(s => s.includes("Merge only when the user asked."))
 assert.ok(line > 0);
 const input = { doc: "factory", start: line, end: line, language: "zh-TW" };
 
+test("a playbook translation uses the published playbook", async () => {
+  const [status] = await translate({ ...input, doc: "playbook:feature", start: 1, end: 1 }, root, "key",
+    async (_, init) => {
+      assert.match(JSON.parse(init.body).contents[0].parts[0].text, /Feature/);
+      return Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: "功能" }] } }] });
+    });
+  assert.equal(status, 200);
+});
+
 test("missing key, unknown language or unpublished passage never calls the provider", async () => {
   let calls = 0;
   const model = async () => { calls++; throw new Error(); };
   for (const [change, key, status] of [
     [{}, "", 503], [{ doc: "../../private" }, "key", 400],
+    [{ doc: "playbook:../private" }, "key", 400],
     [{ language: "invented" }, "key", 400], [{ start: 0 }, "key", 400],
     [{ end: lines.length + 1 }, "key", 400],
   ]) assert.equal((await translate({ ...input, ...change }, root, key, model))[0], status);

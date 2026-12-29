@@ -34,7 +34,7 @@ Name a second skill only when one fact about their situation would change the pi
 
 Say once that plain requests work and slash commands are optional.
 
-**In Codex**, when the project's `AGENTS.md` never mentions `factory`, add that Codex often skips it without the [three routing lines](https://github.com/EricTsai83/estack/blob/main/AGENTS.md) and offer to add them. Skip this in other tools.
+**In Codex**, when the project's `AGENTS.md` never mentions `factory`, add that Codex often skips it without the [routing rules](https://github.com/EricTsai83/estack/blob/main/AGENTS.md) and offer to add them. Skip this in other tools.
 
 ## 3. Keep close choices apart
 
@@ -44,6 +44,6 @@ Say once that plain requests work and slash commands are optional.
 | `factory` or `prototype` / `architect` | Whether they want it built, or only want designs or types to compare |
 | `review-loop`, `council` or `interrogate` | One reviewer until it is clean, several scores, or attempts to break it |
 | `file-pr`, `babysit-pr` or `ship` | Open the PR, watch an open one, or handle everything while they are away |
-| `explain` or `recap` | How the code works, or what happened lately |
+| `explain` or `catch-up` | How the code works, or where earlier work stands and whether to resume |
 
 **Reply:** the recommendation or tour itself in the user's language, short enough to read in a minute. End there and wait.

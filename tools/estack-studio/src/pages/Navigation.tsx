@@ -38,7 +38,7 @@ const symbols: Record<string, LucideIcon> = {
   prototype: Shapes,
   statechart: Workflow,
   "architect": Boxes,
-  recap: FileText,
+  "catch-up": FileText,
   "to-html": FileCode2,
 };
 export function SkillIcon({ name, size = 16 }: { name: string; size?: number }) {

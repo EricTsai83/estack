@@ -11,7 +11,7 @@ interface PromptInput {
   source?: { commit: string; repoUrl: string | null };
 }
 
-const skillName = (key: string) => key.replace(/^station:/, "");
+const skillName = (key: string) => key.startsWith("playbook:") ? "factory" : key.replace(/^station:/, "");
 
 function targetLabel(h: Handoff, docs: Map<string, DocEntry>): string {
   const d = docs.get(h.target);

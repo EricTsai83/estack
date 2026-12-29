@@ -28,7 +28,7 @@ Wait for approval on stored data, public APIs and wire formats. This grant exclu
 5. **Watch** with `babysit-pr`. Prove each fix before pushing. While waiting, leave `watch_pull_request` armed so T3 Code resumes on changes.
 6. **Merge** only when authorized, the gate below passes and risk is low or medium. For high risk or a taste-only decision, leave the PR open and ask.
 7. **Clean up** only this task's worktree, local branch and processes using their recorded handles.
-8. **Report** in `recap` order. Lead with pending decisions, then give the PR link, merge status or commit, proof, risk and decisions made for the user.
+8. **Report** in the Progress format from `catch-up`. Lead with pending decisions, then give the PR link, merge status or commit, proof, risk and decisions made for the user.
 
 ## Risk
 

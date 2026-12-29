@@ -5,7 +5,7 @@ const skills = new Map<string, [Kind, string]>([
   ["factory", ["universal", "Works locally. Opening a PR requires the GitHub CLI."]],
   ["explain", ["universal", "Reads source files directly. Looking up PR discussions uses the GitHub CLI."]],
   ["estack-guide", ["universal", "Reads the installed skills. Falls back to the README on GitHub."]],
-  ["recap", ["universal", "Works with thread and Git history. Live PR and CI status use the GitHub CLI."]],
+  ["catch-up", ["universal", "Uses available thread history and Git. Checking remote changes needs repository access."]],
   ["diagnose-locally", ["universal", "Uses the project’s own tools to reproduce and verify the bug."]],
   ["architect", ["universal", "Compares designs using types and function signatures."]],
   ["prototype", ["universal", "Runs locally. Visual prototypes need browser interaction and screenshots."]],

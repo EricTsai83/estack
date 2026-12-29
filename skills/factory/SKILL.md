@@ -19,80 +19,18 @@ Pick the one playbook that fits the user's goal:
 
 | The user wants | Playbook |
 |---|---|
-| Something broken, failing, flaky, or slow fixed | Bug fix |
-| New or changed behavior, including a redesign | Feature |
-| The same behavior in a better structure | Refactor |
-| To find something out: "try", "see if", "would X work", "how fast is" | Experiment |
+| Something broken, failing, flaky, or slow fixed | Bug fix · `playbooks/bug-fix.md` |
+| New or changed behavior, including a redesign | Feature · `playbooks/feature.md` |
+| The same behavior in a better structure | Refactor · `playbooks/refactor.md` |
+| To find something out: "try", "see if", "would X work", "how fast is" | Experiment · `playbooks/experiment.md` |
 
 When you cannot tell whether the user wants a change or an answer, use Experiment: an unwanted PR costs the user a cleanup, a missing one costs a single reply.
 
 In your first message to the user, restate the goal, name the playbook and explain why it fits. Outline the smallest change or experiment and how you'll check it. Flag any decision you expect them to make. Keep it to one or two sentences.
 
-For an obvious fix, keep the opening to one sentence, skip planning and go straight to Build, Prove and Deliver. Otherwise track the playbook in the plan tool.
+For an obvious fix, keep the opening to one sentence, skip planning and go straight to Build, Prove and Deliver. Otherwise open the selected playbook file relative to this skill, track its steps in the plan tool and follow it. Its Build, Prove, Deliver and Report steps refer to this file. Resolve station paths relative to the file that names them.
 
-If you switch playbooks, name the new one and tell the user why before continuing.
-
-## Playbooks
-
-### Bug fix
-
-1. **Reproduce.** Read `stations/diagnose-locally.md` and get its red loop: one command that fails on this bug, already run. When no loop is possible, stop and ask as that file says.
-2. **Find the root cause** with `stations/diagnose-locally.md` step 2. Done when the evidence shows the mechanism.
-3. **Check the shape**, when it applies:
-   - The fix changes a data shape, an API, stored data or settings, or which module owns what: read `stations/architect.md` before the fix.
-   - The bug lives in a flow with about four or more states, or events that can race: read `stations/statechart/statechart.md`.
-4. **Fix** with the smallest change the evidence justifies (Build below). Revert what a refuted hypothesis motivated.
-5. **Prove** (below), then close the loop as `stations/diagnose-locally.md` step 4 says.
-6. **Deliver** (below).
-
-**Reply:** what was broken, the root cause, the fix, the loop's red output before and green output after (verbatim), the `prove-it` report, and how it was delivered.
-
-### Feature
-
-1. **Confirm the goal.**
-   - The request has two or more reasonable readings that lead to different results: ask once, each question with your recommended answer.
-   - The change will take more than one pull request: ask the user to confirm the goal and wait for their yes before designing.
-   - Otherwise continue without waiting. One pull request is cheap to redirect, and the choices that are not (an open design, stored data, a public API, a wire format) stop at their own station in step 2.
-2. **Shape**, every row whose condition holds, in this order:
-
-   | Condition | Station |
-   |---|---|
-   | Two or more reasonable designs change what users see, and the project has no precedent | `stations/prototype.md`; the user picks before the build |
-   | The change touches a data shape, an API, protocol or IPC message, stored data or settings, or which module owns what | `stations/architect.md`: sketch two different shapes as types and pick one; stored data, a public API, or a wire format waits for the user's yes |
-   | A flow has about four or more states, or events that can race | `stations/statechart/statechart.md` |
-
-   Wait for the user's choice unless the calling workflow explicitly grants a prototype decision. Report any choice you made for them.
-3. **Build** (below), split as "Work that takes several pull requests" says when it is that big.
-4. **Prove** (below). A behavior users drive is proven by driving it on the real surface.
-5. **Deliver** (below).
-
-**Reply:** what changed for the user, the shape or design chosen and why, the `prove-it` report, how it was delivered, and any decision left for the user.
-
-### Refactor
-
-The same behavior in a better structure. No behavior changes; a change that turns out to need one goes back to routing as a feature.
-
-1. **Pin the behavior** before moving anything: a characterization test, a snapshot, or an equivalence harness that captures what the code does now, and passes. A type check or lint is not a pin.
-2. **Name the target shape.** When module boundaries, data shapes, or ownership move, read `stations/architect.md`. The new structure must delete branches, duplicates, or invalid states, not add indirection.
-3. **Move in small steps**, each one keeping the pin green. Delete the old path in the same change; no compatibility layer for code you own.
-4. **Prove** (below). The pin staying green on the final revision is one of the checks `prove-it` runs.
-5. **Deliver** (below).
-
-**Reply:** the structure that changed, the pin you held it against and its result, what was deleted, the `prove-it` report, and how it was delivered.
-
-### Experiment
-
-The user wants to find something out. Nothing is committed to the default branch or pushed.
-
-1. **Pin the question**: the decision the answer settles. A question about how existing code works needs no experiment; answer it from the code.
-2. **Pick the instrument:**
-   - Designs users will see, with no precedent: `stations/prototype.md`.
-   - A measurement: capture the baseline first, then the variant, with the same harness and workload.
-   - "Would X work": the smallest script or local change that answers it.
-3. **Keep it out of history.** Throwaway code goes to a scratch directory outside the repository, or to a local branch that is never pushed. Leave the default branch as you found it.
-4. **Run it and observe.** The observation is the result: output, numbers, timing, screenshots.
-
-**Reply:** the question, what you tried, the evidence, your recommendation, where the throwaway work is, and that nothing was committed or pushed. When the findings point to a change worth making, say so in the last line; when the user says go, it runs through `factory` as a new change.
+If you switch playbooks, name the new one and tell the user why, then open its file before continuing.
 
 ## 2. Build
 
@@ -123,6 +61,6 @@ Each part runs the playbook and ends at Deliver with its own PR. The next pull r
 
 ## Report
 
-Follow the playbook's **Reply**. Name the playbook you ran. For each step whose condition held, say what it decided and why; name a skipped step only when its condition held and you left it out, with why.
+Follow the playbook's **Reply**. For an obvious fix, give the change, proof and delivery status. Name the playbook you ran. For each step whose condition held, say what it decided and why; name a skipped step only when its condition held and you left it out, with why.
 
 When an engineering principle materially shaped a decision, name it alongside the decision. Explain what you chose because of it and how that affected the result. Omit principles that had no bearing on the choice.

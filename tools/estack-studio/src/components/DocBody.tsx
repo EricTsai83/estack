@@ -112,7 +112,7 @@ export function DocBody({ docKey, section, onPreview, top, translation }: Props)
       const title = studio.docs.get(h.target)?.title ?? h.target;
       const index = tokens.findLastIndex(
         (token, i) =>
-          i % 2 === 1 && (h.kind === "station" ? token === title + ".md" || token.endsWith("/" + title + ".md") : token === title),
+          i % 2 === 1 && (h.kind === "station" || h.kind === "playbook" ? token === title + ".md" || token.endsWith("/" + title + ".md") : token === title),
       );
       if (index < 0 || buttons.has(index)) fallback.push(h);
       else buttons.set(index, h);

@@ -26,7 +26,7 @@ scenario links are available only in local development.
 The picker and reader show each skill's core requirements. **Universal** uses
 the host's ordinary capabilities, **Tool required** needs an additional tool
 or service, and **T3 Code** relies on T3 Code orchestration. The reader lists
-the details. Station files inherit their calling context.
+the details. Playbooks and station files inherit their calling context.
 
 ## Views
 
@@ -54,7 +54,7 @@ the details. Station files inherit their calling context.
 
 Following a link pushes a history entry: Back in the top bar, or the browser's
 back button, returns to where you were. The address names the place
-(`#/read/factory`, `#/read/station:diagnose-locally/L42` after a jump to a line,
+(`#/read/factory`, `#/read/playbook:feature`, `#/read/station:diagnose-locally/L42` after a jump to a line,
 `#/outline`), so a copied link opens at the same file and passage.
 
 Handoffs are read from the skills' own wording by `src/lib/handoffs.ts`. When a
@@ -114,7 +114,7 @@ environment where you set it. For local development, set that variable in the
 shell that starts Vite. The reader works with the variable unset.
 
 Choose a target language and press **Translate document** to translate the open
-Skill or station. Headings, descriptions, paragraphs, lists and tables appear
+Skill, playbook or station. Headings, descriptions, paragraphs, lists and tables appear
 as each batch finishes. Code stays in English. The reader stores successful
 translations in this browser by source content, language and model. **Show
 English** immediately restores the original. Switching back, even after a

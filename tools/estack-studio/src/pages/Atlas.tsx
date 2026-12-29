@@ -27,7 +27,7 @@ const tones: Record<string, string> = {
   council: "rose",
   "file-pr": "sky",
   "babysit-pr": "gold",
-  recap: "mint",
+  "catch-up": "mint",
   ship: "orange",
   explain: "purple",
   "interrogate": "rose",

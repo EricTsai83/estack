@@ -183,7 +183,7 @@ export function SkillPreview({ first, onClose, onQuote }: Props) {
             </button>
           ) : (
             <button className="btn primary" onClick={open}>
-              Open {doc?.kind === "station" ? "station" : "skill"}
+              Open {doc?.kind ?? "skill"}
               <ArrowUpRight size={15} />
             </button>
           )}

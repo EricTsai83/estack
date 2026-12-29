@@ -10,6 +10,24 @@ const studio = path.resolve(import.meta.dirname, "..");
 const repo = path.resolve(studio, "../..");
 const published = buildSnapshot(repo, studio);
 
+test("Factory opens four playbooks, each pointing to its applicable stations", () => {
+  const edges = extractHandoffs(published.docs, "text");
+  const targets = (key, kind) => [...new Set(edges.get(key)
+    .filter(h => h.kind === kind).map(h => h.target))].sort();
+  const routes = {
+    "bug-fix": ["architect", "diagnose-locally", "statechart"],
+    experiment: ["prototype"],
+    feature: ["architect", "prototype", "statechart"],
+    refactor: ["architect"],
+  };
+  assert.deepEqual(targets("factory", "playbook"), Object.keys(routes).map(name => `playbook:${name}`));
+  for (const [route, stations] of Object.entries(routes)) {
+    const expected = stations.map(name => `station:${name}`);
+    assert.deepEqual(targets(`playbook:${route}`, "station"), expected);
+    for (const key of expected) assert.ok(edges.has(key), key);
+  }
+});
+
 test("scenario links point to passages in the current skills", () => {
   const docs = new Map(published.docs.map(doc => [doc.key, unitsOf(parseBlocks(doc.text))]));
   for (const { id, rows } of published.scenarios) {
@@ -44,7 +62,7 @@ test("the public reader keeps scenarios and evals without local review data", ()
 test("every standalone skill has compatibility requirements, with no guesses for other files", () => {
   for (const doc of published.docs) {
     const en = compatibilityFor(doc.key);
-    if (doc.kind === "station") {
+    if (doc.kind !== "skill") {
       assert.equal(en, undefined, doc.key);
       continue;
     }

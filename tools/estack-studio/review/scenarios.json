@@ -34,7 +34,7 @@
           "lane": 2,
           "who": "factory",
           "text": { "zh": "修好，迴圈轉綠", "en": "Fixed; the loop turns green" },
-          "doc": "factory",
+          "doc": "playbook:bug-fix",
           "quote": "then close the loop"
         },
         {
@@ -84,7 +84,7 @@
           "lane": 2,
           "who": "factory",
           "text": { "zh": "Feature playbook：複述目標，不等回覆就繼續", "en": "Feature playbook: restates the goal and continues without waiting" },
-          "doc": "factory",
+          "doc": "playbook:feature",
           "quote": "Otherwise continue without waiting."
         },
         {
@@ -145,7 +145,7 @@
           "lane": 2,
           "who": "factory",
           "text": { "zh": "Feature playbook；本來要等你的決定，照 ship 的授權自己做", "en": "Feature playbook; makes the decisions that would wait for you, as ship authorized" },
-          "doc": "factory",
+          "doc": "playbook:feature",
           "quote": "Wait for the user's choice"
         },
         {
@@ -246,14 +246,14 @@
           "lane": 2,
           "who": "factory",
           "text": { "zh": "Experiment playbook：丟棄式嘗試，不 commit", "en": "Experiment playbook: a throwaway try, no commit" },
-          "doc": "factory",
+          "doc": "playbook:experiment",
           "quote": "Pin the question"
         },
         {
           "lane": 2,
           "who": "factory",
           "text": { "zh": "回報證據和建議；值得改就問你要不要走 Feature", "en": "Reports evidence and a recommendation; if worth it, asks whether to go Feature" },
-          "doc": "factory",
+          "doc": "playbook:experiment",
           "quote": "When the findings point to a change worth making"
         },
         {

@@ -1,0 +1,6 @@
+schema_version: "1.0"
+name: 31-zh-partial
+description: "A merged change was reverted. Find the gap without resuming."
+tags: [zh, fire, catch-up]
+context:
+  scaffold_script: init.sh

@@ -1,0 +1,6 @@
+schema_version: "1.0"
+name: 32-zh-recall
+description: "Recover decisions across records and distinguish suggestions from approval."
+tags: [zh, fire, catch-up]
+context:
+  scaffold_script: init.sh

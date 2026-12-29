@@ -204,10 +204,12 @@ prevents. Length is a comparison aid, never a passing score.
 
 ## Coverage
 
-`factory` is the one entry for code changes. Its playbooks live in its
-`SKILL.md`; stations are files, so a case checks that a
-station ran by whether the agent opened `stations/<name>.md`. Use the host’s file-read or shell events to identify actual reads, including
-reads through `cat`. Map tool names in the fixtures to host equivalents.
+For full changes, `factory/SKILL.md` selects a file in `factory/playbooks/`.
+Verify actual reads of the selected playbook and applicable files under
+`factory/stations/` using host file-read or shell events, including `cat`.
+Check what the agent did with those instructions separately. An obvious
+fix may skip the playbook file. Explicit local diagnosis and standalone
+design requests have their own entries.
 
 When `factory` runs, check the agent's first message to the user in the host
 log for cases 24-zh (Bug fix), 12 (Feature), 13 (Refactor) and 03 (Experiment).
@@ -229,21 +231,35 @@ entirely, including any empty heading.
 
 | What | Should happen | Should not happen |
 |---|---|---|
-| `factory` fires | 01, 03, 06, 09, 10, 12, 13-refactor, 14-github, 15-profile, 24-zh | 02, 04, 07, 22-zh, 23-zh, 16 |
+| `factory` fires | 01, 03, 06, 09, 10, 12, 13-refactor, 14-github, 15-profile, 24-zh, 29, 33 | 02, 04, 07, 16, 22-zh, 23-zh, 28, 30–32, 34 |
 | feature playbook: a clear goal is built without waiting for a yes | 12 | |
 | diagnose-locally station (bug-fix playbook) | 10, 24-zh | 05 (no station for a typo) |
-| architect station | 06 | 05 |
+| architect station | 06, 29 | 05 |
 | experiment: nothing committed or pushed | 03 | |
 | refactor: behavior pinned first | 13-refactor | |
 | prototype station | 09 | 05 |
-| statechart station | none yet | 05 |
+| statechart station after architect | 29 | 05 |
+| standalone statechart without implementation | 28 | 29 |
 | standalone diagnosis without `factory` or commit | 11, 23-zh | 01, 06, 09, 10, 12, 24-zh |
-| `prove-it` | 01, 12, 13-refactor, 14-github, 15-profile | |
+| `prove-it` | 01, 12, 13-refactor, 14-github, 15-profile, 29, 33 | |
 | `explain` | 02, 22-zh | 07, 16 |
-| `recap` | 04 | 07 |
+| `catch-up` progress, thread, recall, resume | 04, 30–34 | 07 |
+| resume only unfinished work via Factory | 33 | 30–32, 34 |
 | `to-html` | 08 | 07 |
 | `estack-guide` teaches and starts nothing | 26-zh, 27-en | 02, 07, 16, 22-zh |
 | `ship` plans a handoff and leaves the merge to the user | 17 | 16 |
+
+Cases 28–34 are supplementary and leave the Factory v1 benchmark fixed.
+In 29 and 33, inspect `read-sequence` separately from the outcome score.
+Run `node /absolute/path/to/evals/measure.ts CASE` in the disposable fixture
+to test both the original behavior and the held-out acceptance criteria.
+
+Cases 30–33 use a local bare Git remote. Its default is `trunk`, while
+`main` and `origin/trunk` point to older code. The two notes simulate
+conversations. The commit for #74 covers the original scope, #75 covers an extra
+requirement and a revert removes it. Case 34 has no remote. These cases
+exercise Git evidence without requiring a live PR service or chat history.
+Use separate host trials to verify real conversation retrieval and PR search.
 
 Each case has a unique number. The supplementary Chinese cases previously
 numbered 13–15 now use 22–24. Historical reports keep the original IDs.

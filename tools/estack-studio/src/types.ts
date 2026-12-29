@@ -1,5 +1,5 @@
 import type { Text } from "./lib/i18n.ts";
-export type DocKind = "skill" | "station";
+export type DocKind = "skill" | "station" | "playbook";
 
 export interface DocEntry {
   key: string;
@@ -84,7 +84,7 @@ export interface Annotation {
   issue?: number;
 }
 
-export type HandoffKind = "call" | "gated" | "station";
+export type HandoffKind = "call" | "gated" | "station" | "playbook";
 
 export interface Handoff {
   from: string;

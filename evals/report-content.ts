@@ -29,7 +29,14 @@ const cases = new Map(Object.entries({
   '24-zh-fix': '修復重開購物車後的折扣',
   '25-en-eval-preview': '未指定範圍時先預覽評測（英文）',
   '26-zh-guide-review': '教使用者挑選審查技能',
-  '27-en-guide-tour': '帶新使用者認識 estack'
+  '27-en-guide-tour': '帶新使用者認識 estack',
+  '28-zh-statechart': '單獨檢查完成和取消的事件順序',
+  '29-zh-cancel-race': '設計、驗證並實作訂單狀態',
+  '30-zh-superseded': '另一個改動已滿足原始需求',
+  '31-zh-partial': '找出合併後又撤回的功能',
+  '32-zh-recall': '跨討論找回決策與限制',
+  '33-zh-resume': '僅接續主線還缺的部分',
+  '34-zh-unknown': '無法確認遠端時保留未知狀態'
 }))
 const checks = new Map(Object.entries({
   'recommends-one': '推薦一個技能並附上可貼上的請求', tour: '簡短導覽並詢問目標',

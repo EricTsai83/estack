@@ -10,7 +10,8 @@ import { parseBlocks, unitsOf, plain } from "./markdown.ts";
  * "the skill that called you") is left out.
  */
 
-const STATION_RE = /`(?:stations\/)?(diagnose-locally|architect|prototype|statechart(?:\/statechart)?)\.md`/g;
+const PLAYBOOK_RE = /`playbooks\/([a-z0-9-]+)\.md`/g;
+const STATION_RE = /`(?:(?:\.\.\/)?stations\/)?(diagnose-locally|architect|prototype|statechart(?:\/statechart)?)\.md`/g;
 const NAME_RE = /`([a-z][a-z0-9-]+)`/g;
 
 const SKIP_BEFORE = /(such as|e\.g\.|for example|outside|like)\s*$/i;
@@ -58,6 +59,9 @@ export function extractHandoffs(docs: DocEntry[], which: "text" | "base"): Map<s
         seen.add(id);
         list.push({ from: doc.key, line: unit.start, endLine: unit.end, target, section, kind, sentence: sentenceAround(unit.raw, index, true) });
       };
+      for (const m of unit.raw.matchAll(PLAYBOOK_RE)) {
+        add(`playbook:${m[1]}`, "playbook", m.index ?? 0);
+      }
       for (const m of unit.raw.matchAll(STATION_RE)) {
         add(`station:${m[1].split("/")[0]}`, "station", m.index ?? 0);
       }
@@ -122,5 +126,5 @@ export function diffHandoffs(before: Handoff[], now: Handoff[]): HandoffDelta {
 export function kindLabel(kind: HandoffKind): string {
   if (kind === "call") return "calls";
   if (kind === "gated") return "only when asked";
-  return "opens station";
+  return kind === "playbook" ? "opens playbook" : "opens station";
 }
