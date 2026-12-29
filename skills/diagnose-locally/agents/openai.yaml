@@ -1,4 +1,4 @@
 interface:
   display_name: "Diagnose Locally"
-  short_description: "Find a bug's root cause from a red loop"
+  short_description: "Reproduce a bug locally and trace its root cause"
   default_prompt: "Use $diagnose-locally on this."

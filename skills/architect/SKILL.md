@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Compare API signatures, data types or module boundaries before implementation.
+description: Use for design-only requests to sketch or compare API signatures, data types or module boundaries. Show two alternatives as code and recommend one without implementing it.
 ---
 
 # Architect

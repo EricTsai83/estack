@@ -1,6 +1,6 @@
 ---
 name: factory
-description: Use first when the user describes a desired behavior change, bug fix, refactor or code experiment.
+description: Start here for bug fixes, features, redesigns, refactors and code experiments, even when the patch must stay local. Explicit local diagnosis goes directly to diagnose-locally.
 ---
 
 # Factory

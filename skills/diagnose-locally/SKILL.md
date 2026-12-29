@@ -1,6 +1,6 @@
 ---
 name: diagnose-locally
-description: For an explicit diagnosis, reproduce the bug, find its cause and verify a local fix.
+description: Use directly when asked to reproduce a bug or investigate its cause locally, even if a fix is also requested. A request to fix a bug and keep the patch local starts with factory.
 ---
 
 # Diagnose Locally
