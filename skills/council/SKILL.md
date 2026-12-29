@@ -1,5 +1,6 @@
 ---
 name: council
+disable-model-invocation: true
 description: Get independent reviews and scores from multiple models on request.
 ---
 

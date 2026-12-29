@@ -1,11 +1,11 @@
 ---
 name: diagnose-locally
-description: Use directly when asked to reproduce a bug or investigate its cause locally, even if a fix is also requested. A request to fix a bug and keep the patch local starts with factory.
+description: Reproduce a bug, find its cause and verify a local fix. Respect diagnosis-only requests.
 ---
 
 # Diagnose Locally
 
-When called by Factory, run steps 1–2 and return the failing command and cause before editing. Factory checks the design, applies step 3 and uses step 4 during verification. For a direct diagnosis, follow all four steps locally. Commit, push or open a PR only on request.
+When called by Factory, run steps 1–2 and return the failing command and cause before editing. Factory checks the design, applies step 3 and uses step 4 during verification. For a direct diagnosis, stop after step 2 if the user only wants the cause. Otherwise follow all four steps locally. Commit, push or open a PR only on request.
 
 Redact secrets in every command, output, and artifact you show: write `<REDACTED>` in their place.
 

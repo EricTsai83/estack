@@ -30,7 +30,7 @@ still need my input.
 
 For example, suppose I ask the agent to fix this bug.
 
-> When I double-click Apply at checkout, the same coupon gets applied twice.
+> Enable Factory Mode. When I double-click Apply at checkout, the same coupon gets applied twice.
 > Fix it and show me how you verified the fix.
 
 1. [`factory`](skills/factory/SKILL.md) picks the bug-fix playbook. The agent
@@ -83,36 +83,48 @@ to restore the same selection elsewhere with `npx skills install`. Use
 `npx skills update` to pull in updates or `npx skills remove explain` to
 remove a skill.
 
-### Using Codex? Add the routing lines
+### Modes and permissions
 
-Do this right after installing. When Codex sees only the skill names, it often
-starts coding without `factory`, so nothing reproduces the bug first or stops
-for your approval. Append the [routing rules](AGENTS.md) to your project's root
-`AGENTS.md` and commit it to share the setup:
+Open [the interactive guide](https://skills.ericts.com/#/modes) to try mode
+switches and see what carries over. Its examples are simulations.
 
-```sh
-grep -qs 'experiments with factory' AGENTS.md || { echo; curl -fsSL https://raw.githubusercontent.com/EricTsai83/estack/main/AGENTS.md; } >> AGENTS.md
-```
+| How to start | Skills |
+| --- | --- |
+| Describe the task or name the skill | architect, catch-up, diagnose-locally, estack-guide, explain, prototype, prove-it, statechart |
+| Invoke explicitly, or use through an authorized workflow | factory, ship, council, interrogate, review-loop, eval (development), babysit-pr, file-pr, setup-pr, leaving-pr-comments, to-html |
 
-It creates the file if needed and changes nothing if the lines are already
-there. `npx skills add` leaves that file alone, so it won't do this for you.
-In earlier tests with GPT Astra 6.3 on six kinds of code change, `factory`
-loaded in 18 of 18 runs with the original three rules and 1 of 6 without
-them. Those tests predate the new catch-up and statechart guidance.
+Ordinary mode leaves the agent free to choose relevant skills. Use
+`$factory` in Codex or select `/factory` from a supported skill menu.
+If a host hides a named dependency, the authorized workflow reads its
+sibling file. Merely discussing a skill grants no permission.
 
-On a request to resume earlier work, `catch-up` checks what remains first.
-Local diagnosis and standalone tasks have their own rules, so “diagnose
-this and fix it locally” stays local. Other code changes start with
-`factory`. The steps live in each skill. If you install individual skills,
-keep only the relevant rules or name a skill directly, e.g. `$architect`.
+| What I say | Current task | Next change in this thread |
+| --- | --- | --- |
+| Enable Factory Mode | Confirm and wait | Factory opens a PR after proof |
+| Keep this fix local | Verify and stop locally | Prior default |
+| Ship this change | Review, watch checks, merge if authorized and safe | Prior default |
+| Ship every change in this thread | Set the default | Ship, unless I override it |
+| Don't merge this one | Stop before merge | Prior default |
+| Stop automatic shipping | Clear the standing grant | PR in Factory, ordinary otherwise |
+| Turn Factory off | Clear mode and grants | Ordinary |
+
+Questions leave the mode intact. Experiments stop at findings. Standalone
+Ship can use Factory for one build without enabling it for future work.
+Ship never skips design approvals or high-risk checks. A merge grant does
+not authorize production operations.
+
+These are conversation instructions. Handoffs must carry the user's scope.
+On compaction or a model switch, recover the latest choices from the same
+thread. If unavailable, stop before privileged work and reconfirm. A new
+or forked thread starts fresh. The site does not control the agent.
 
 ### Upgrading
 
-Replace old copies and update any references in your project's instructions.
-If you previously installed Factory alone, add the four skills listed under
-[Install](#install) when upgrading. If you installed the three-line routing block, replace it with the current
-[AGENTS.md](AGENTS.md) block to include `catch-up` and standalone `statechart`.
-The append command above skips a project that already routes to `factory`.
+Remove any former estack routing block that starts Factory on ordinary
+changes. Preserve project-specific rules. No general `AGENTS.md` setup
+is needed. If an automatic skill repeatedly misses despite a clear
+description, add only its targeted hint, as in [our Architect example](AGENTS.md).
+Refresh old copies and install Factory's four dependencies listed above.
 
 | Old name | Current name |
 | --- | --- |
@@ -125,7 +137,7 @@ The append command above skips a project that already routes to `factory`.
 
 ## Pick a skill
 
-Ask in English, Chinese, or a mix. Slash commands are optional. Describe
+Ask in English, Chinese, or a mix. Use the skill picker for explicit entries when needed. Describe
 what you want and where the agent should stop.
 
 Not sure where to start? Ask “How do I use estack?” or 「estack 要怎麼用？」.
@@ -134,20 +146,20 @@ recommends one and gives you a request to paste. It starts nothing itself.
 
 | Example | First skill |
 | --- | --- |
-| 幫我修好結帳重複扣款的問題。 | `factory` |
+| 開啟 Factory，幫我修好結帳重複扣款的問題。 | `factory` |
 | 幫我診斷重複扣款的原因，在本機修好就好。 | `diagnose-locally` |
 | 我不太懂這段程式，怎麼會扣兩次款？ | `explain` |
 | 我想找人審查這次改動，estack 裡該用哪一個？ | `estack-guide` |
 | 先比較兩種 API 設計，暫時不要實作。 | `architect` |
-| 請審查者試著讓這次改動出錯，只列出能重現的問題。 | `interrogate` |
-| 幫我設定 PR 模板，CI 要檢查有沒有填測試結果和風險。 | `setup-pr` |
-| 請 Claude 和 GPT 各自審查，分別給我評分。 | `council` |
-| 幫我顧一下這支 PR，CI 掛了就處理，先別合併。 | `babysit-pr` |
-| 我下線了，幫我一路處理到審查跟 CI 都過，合併留給我。 | `ship` with a stop before merge |
+| `$interrogate` 請審查者試著讓這次改動出錯，只列出能重現的問題。 | `interrogate` |
+| `$setup-pr` 幫我設定 PR 模板，CI 要檢查有沒有填測試結果和風險。 | `setup-pr` |
+| `$council` 請 Claude 和 GPT 各自審查，分別給我評分。 | `council` |
+| `$babysit-pr` 幫我顧一下這支 PR，CI 掛了就處理，先別合併。 | `babysit-pr` |
+| `$ship` 我下線了，幫我一路處理到審查跟 CI 都過，合併留給我。 | `ship` with a stop before merge |
 
 ### Make a change
 
-Describe the change in plain language. In its first message, the agent
+With Factory enabled, describe the change in plain language. In its first message, the agent
 names the playbook, explains why it fits, and says what it will do and how
 it will check the result. For the coupon bug above, that might look like this.
 
@@ -284,11 +296,10 @@ You can skip this section if you only use the skills.
   `agents/openai.yaml`. To add one, start from the closest existing skill and
   describe it in one short sentence. Scripts such as those in `to-html`
   resolve paths relative to the skill’s own folder.
-- The description decides when a skill starts:
-  - When the request fits: say what the skill does.
-  - Only when asked, in any words, for costly work: begin with “On request,”.
-  - Only by name: write “Use only when the user names `<name>`” and set
-    `policy.allow_implicit_invocation: false` in `agents/openai.yaml`.
+- For an explicit entry, pair `disable-model-invocation: true` in the skill
+  header with `policy.allow_implicit_invocation: false` in `agents/openai.yaml`.
+  Give the user an invocation and stopping point in Studio's `src/lib/modes.ts`.
+  Keep automatic skills discoverable by their descriptions.
 - Add test requests for each new skill to [`evals/requests.ts`](evals/requests.ts),
   then run `node --test evals/*.test.mjs`. The tests fail if a skill has none.
 - Edit each skill directly in its own `SKILL.md`. Change the conditions for

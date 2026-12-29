@@ -40,7 +40,7 @@ For each task, distinguish the state of the original branch from whether its goa
 | Continue · the goal is still needed | Identify the next unfinished step, including any change of approach the current code requires. |
 | Unknown · missing or conflicting evidence affects the decision | State the gap and the smallest check that would settle it. Stop before dependent changes. |
 
-Only in Resume, hand the confirmed remaining work to the matching workflow with the original constraints, decisions and evidence. Use `factory` for code changes and `diagnose-locally` for explicit local diagnosis. Honor existing approval gates and local-only limits. If the working copy is behind the verified target, account for that difference before editing. Never redo completed work or infer permission to merge, close a PR or discard edits. If several tasks fit and the choice changes what would be edited, ask which to resume.
+Only in Resume, hand the confirmed remaining work to the matching workflow with the original constraints, decisions and evidence. Restore Factory and delivery scope only from current-thread user instructions, including later cancellations. Never inherit a mode or Ship grant from another conversation. Without an active mode, choose relevant standalone skills as needed. Honor existing approval gates and local-only limits. If the working copy is behind the verified target, account for that difference before editing. Never redo completed work or infer permission to merge, close a PR or discard edits. If several tasks fit and the choice changes what would be edited, ask which to resume.
 
 ## 4. Report
 

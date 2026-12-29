@@ -10,11 +10,11 @@
     {
       "id": "A",
       "label": { "zh": "A · 修一個 bug", "en": "A · Fix a bug" },
-      "intro": { "zh": "你說「折扣碼套用兩次會扣兩次錢，幫我修」。Codex 依照專案 AGENTS.md 的指引，先讀取 factory。", "en": "You say \"applying a discount code twice charges twice, fix it\". Codex follows the project's AGENTS.md and starts with factory." },
+      "intro": { "zh": "你開啟 Factory 後要求修正重複扣款，Factory 選擇 Bug fix。", "en": "You enable Factory and ask it to fix a double charge. It selects Bug fix." },
       "rows": [
         {
           "lane": 0,
-          "text": { "zh": "「折扣碼套用兩次會扣兩次錢，幫我修」", "en": "\"Applying a discount code twice charges twice, fix it\"" }
+          "text": { "zh": "「用 Factory 修正折扣碼重複扣款」", "en": "\"Use Factory to fix the duplicate discount charge\"" }
         },
         {
           "lane": 2,
@@ -74,7 +74,7 @@
     {
       "id": "B",
       "label": { "zh": "B · 新功能（你在場）", "en": "B · New feature (you are here)" },
-      "intro": { "zh": "你要一個「儲存購物車」的功能。目標清楚，所以 factory 直接往下做；會改到儲存的資料，所以在資料形狀那一步停下來等你。", "en": "You ask for a \"save cart\" feature. The goal is clear, so factory goes ahead; it changes stored data, so it stops for you at the data shape." },
+      "intro": { "zh": "Factory 已開啟。你要一個「儲存購物車」的功能。目標清楚，所以 factory 直接往下做；會改到儲存的資料，所以在資料形狀那一步停下來等你。", "en": "With Factory on, you ask for a \"save cart\" feature. The goal is clear, so factory goes ahead; it changes stored data, so it stops for you at the data shape." },
       "rows": [
         {
           "lane": 0,
@@ -236,7 +236,7 @@
     {
       "id": "E",
       "label": { "zh": "E · 實驗", "en": "E · Experiment" },
-      "intro": { "zh": "你問「改用整數分計價會不會比較好？」。factory 不確定你要改還是要答案，選 Experiment。", "en": "You ask \"would pricing in integer cents be better?\". factory cannot tell whether you want a change or an answer, so it picks Experiment." },
+      "intro": { "zh": "Factory 已開啟。你問「改用整數分計價會不會比較好？」。factory 不確定你要改還是要答案，選 Experiment。", "en": "With Factory on, you ask \"would pricing in integer cents be better?\". factory cannot tell whether you want a change or an answer, so it picks Experiment." },
       "rows": [
         {
           "lane": 0,

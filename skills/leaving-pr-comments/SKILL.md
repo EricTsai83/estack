@@ -1,9 +1,12 @@
 ---
 name: leaving-pr-comments
+disable-model-invocation: true
 description: Check and attribute comments and replies before posting them on GitHub.
 ---
 
 # Leaving PR Comments
+
+Formatting text never authorizes sending it. Post only when the user explicitly authorizes the comment.
 
 Prefix every agent-authored comment left on the user's behalf with this GitHub
 note callout:

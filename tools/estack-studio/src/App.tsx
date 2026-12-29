@@ -1,5 +1,6 @@
+import { Modes } from "./components/Modes.tsx";
 import { topBar } from "./lib/selection.ts";
-import { BookOpen, FileDiff, GitFork, MessageSquare, Moon, Route, Sun } from "lucide-react";
+import { BookOpen, SlidersHorizontal, FileDiff, GitFork, MessageSquare, Moon, Route, Sun } from "lucide-react";
 import { Branch, Menu } from "./pages/Menu.tsx";
 import { AtlasSearch } from "./pages/Atlas.tsx";
 import { Logo } from "./pages/Artwork.tsx";
@@ -19,9 +20,10 @@ import { buildPrompt, draftNote, resolveNote } from "./lib/prompt.ts";
 import { currentDocKey, isStatic, useAnnotations, useSnapshot } from "./lib/store.ts";
 import type { Annotation, Handoff } from "./types.ts";
 
-type View = "read" | "outline" | "flow" | "changes";
+type View = "modes" | "read" | "outline" | "flow" | "changes";
 const VIEWS: { id: View; label: string }[] = [
   { id: "read", label: "Skills" },
+  { id: "modes", label: "Modes" },
   { id: "outline", label: "Call outline" },
   { id: "flow", label: "Scenarios" },
   { id: "changes", label: "Changes" },
@@ -45,7 +47,7 @@ function hashOf(s: { view: View; doc: string; line?: number }): string {
 }
 
 function parseHash(hash: string): { view: View; doc?: string; line?: number } | null {
-  const m = hash.match(/^#\/(read|outline|flow|changes)(?:\/([^/]+)(?:\/L(\d+))?)?\/?$/);
+  const m = hash.match(/^#\/(read|modes|outline|flow|changes)(?:\/([^/]+)(?:\/L(\d+))?)?\/?$/);
   if (!m) return null;
   try {
     return { view: m[1] as View, doc: m[2] ? currentDocKey(decodeURIComponent(m[2])) : undefined, line: m[3] ? Number(m[3]) : undefined };
@@ -571,7 +573,7 @@ export function App() {
           <nav className="views" aria-label="Views">
             {views.map((v) => (
               <button key={v.id} aria-pressed={view === v.id} onClick={() => setView(v.id)}>
-                {{ read: <BookOpen />, outline: <GitFork />, flow: <Route />, changes: <FileDiff /> }[v.id]}
+                {{ read: <BookOpen />, modes: <SlidersHorizontal />, outline: <GitFork />, flow: <Route />, changes: <FileDiff /> }[v.id]}
                 {v.label}
                 {v.id === "changes" && changedCount > 0 && <span className="count">{changedCount}</span>}
               </button>
@@ -607,6 +609,7 @@ export function App() {
               <DocSelect docKey={doc} onPick={(k) => openDoc(k)} />
               <Reader docKey={doc} focus={focus} onQuote={onQuote} onOpenNote={openNote} />
             </div>
+            <div hidden={view !== "modes"}><Modes /></div>
             <div hidden={view !== "outline"}>
               <Outline />
             </div>

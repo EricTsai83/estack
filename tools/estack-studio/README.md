@@ -30,6 +30,12 @@ the details. Playbooks inherit their calling context.
 
 ## Views
 
+- **Modes** (`#/modes`) simulates ordinary and Factory turns, task overrides
+  and thread-wide Ship grants without running any work. It lists the skills
+  by their activation policy. Each skill page has a copyable example and
+  its stopping point in Traditional Chinese. Edit those hints in
+  `src/lib/modes.ts`. Keep the skill header and Codex policy in sync.
+
 - **Skills** renders each skill as Markdown. Click a linked skill name to
   preview it in a separate pane. Follow another handoff there and use Back
   to return to the same passage. The close button and Escape return to the

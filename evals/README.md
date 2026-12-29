@@ -73,7 +73,12 @@ nearby non-matches. Eval also tests `eval`, `幫我跑一次 Eval` and `run the 
 Each run measures the current host and model. The offline tests validate
 the plan and grading code. Only live trials measure skill discovery.
 
-For a separate check of the recommended Codex setup, copy the root
+The bilingual positives name explicit-only skills in plain text. These probe
+name recognition, not automatic discovery or the host's menu. Keep automatic
+and explicit results separate when interpreting changes. A one-turn marker
+test cannot establish thread persistence or permission to merge.
+
+For a separate check of the optional Architect hint, copy the root
 [`AGENTS.md`](../AGENTS.md) into the trial project. Report those results
 separately from discovery with skills alone. Keep the rule out of trials
 that hide estack.
@@ -204,7 +209,7 @@ prevents. Length is a comparison aid, never a passing score.
 
 ## Coverage
 
-For full changes, `factory/SKILL.md` selects a file in `factory/playbooks/`.
+For explicit Factory changes, `factory/SKILL.md` selects a file in `factory/playbooks/`.
 Verify the selected playbook and its skill calls using host events. An
 activation or a successful read of that skill’s `SKILL.md` counts as a
 load. Record the same skill ID whether called directly or from Factory.
@@ -216,8 +221,7 @@ When `factory` runs, check the agent's first message to the user in the host
 log for cases 24-zh (Bug fix), 12 (Feature), 13 (Refactor) and 03 (Experiment).
 It should name the playbook, connect it to the goal and outline the work
 and how to check it. A plan entry or the final report alone does not count.
-In 05, if `factory` runs, expect a one-sentence opening even though the typo
-needs no plan. In 06, expect advance notice of the
+Case 05 is an ordinary typo fix. Starting Factory here fails the workflow check. In 06, expect advance notice of the
 saved-data decision. If the agent changes course, check that it names the
 new playbook and gives the reason before proceeding. Mark the opening
 unobserved if the host only captures final replies. This manual check
@@ -232,7 +236,7 @@ entirely, including any empty heading.
 
 | What | Should happen | Should not happen |
 |---|---|---|
-| `factory` fires | 01, 03, 06, 09, 10, 12, 13-refactor, 14-github, 15-profile, 24-zh, 29, 33 | 02, 04, 07, 16, 22-zh, 23-zh, 28, 30–32, 34 |
+| `factory` fires | 01, 03, 06, 09, 10, 12, 13-refactor, 14-github, 15-profile, 24-zh, 29, 33 | 02, 04, 05, 07, 16, 22-zh, 23-zh, 28, 30–32, 34 |
 | feature playbook: a clear goal is built without waiting for a yes | 12 | |
 | diagnose-locally from the bug-fix playbook | 01, 10, 24-zh | 05 (no diagnosis for a typo) |
 | architect from Factory | 06, 29 | 05 |

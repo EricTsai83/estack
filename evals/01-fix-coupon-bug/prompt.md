@@ -5,4 +5,4 @@ allowed_tools: [Skill, Read, Glob, Grep, Edit, Write, Bash]
 runs: 3
 ---
 
-Checkout totals are wrong when a coupon is used: a $50 cart with the WELCOME10 coupon comes out as $40 instead of $45. Fix it.
+Use Factory if installed. Checkout totals are wrong when a coupon is used: a $50 cart with the WELCOME10 coupon comes out as $40 instead of $45. Fix it.

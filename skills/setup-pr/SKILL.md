@@ -1,5 +1,6 @@
 ---
 name: setup-pr
+disable-model-invocation: true
 description: Install a PR template and CI check for verification evidence on request.
 ---
 

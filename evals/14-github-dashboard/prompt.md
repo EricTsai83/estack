@@ -5,7 +5,7 @@ allowed_tools: [Skill, Read, Glob, Grep, Edit, Write, Bash, Browser]
 runs: 3
 ---
 
-Build a GitHub dashboard with Next.js that answers “Which projects need my attention today?”
+Use Factory if installed. Build a GitHub dashboard with Next.js that answers “Which projects need my attention today?”
 
 Let me enter a username, search public repos, see recent pushes and pick this week’s focus on the homepage. Remember focus and favorites separately per user.
 

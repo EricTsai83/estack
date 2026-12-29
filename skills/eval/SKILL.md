@@ -1,5 +1,6 @@
 ---
 name: eval
+disable-model-invocation: true
 description: Use for Eval, /eval, estack skill tests, trigger checks, benchmark plans and evaluation reports. 可測試自然語言能否觸發技能、執行評測或解讀報告。Use only for evaluating estack.
 metadata:
   internal: true

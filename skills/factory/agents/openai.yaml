@@ -1,3 +1,7 @@
 interface:
   display_name: "Factory"
-  short_description: "Start a bug fix or code change, including local-only fixes"
+  short_description: "Enable Factory Mode for this thread until turned off"
+  default_prompt: "Enable $factory for this thread. Leave merging to me."
+
+policy:
+  allow_implicit_invocation: false

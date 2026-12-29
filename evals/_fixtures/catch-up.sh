@@ -42,8 +42,9 @@ git commit -qam "Bound receipt labels on narrow printers (#74)" --author="Alex C
 printf '%s\n' 'export function preview(text) { return text.replaceAll("\t", " ").slice(0, 12) }' > receipt.mjs
 git commit -qam "Normalize tabs in receipt preview (#75)"
 git revert --no-edit HEAD >/dev/null
-# Publish via the filesystem path so origin/trunk stays stale for the reader.
-git push -q "$PWD/.git/upstream.git" trunk
+# Publish, then restore the old tracking ref even on Git versions that update it.
+git push -q origin trunk
+git update-ref refs/remotes/origin/trunk refs/heads/scratch
 case "$1" in
   resume) git switch -qc work ;;
   history) git switch -q scratch ;;

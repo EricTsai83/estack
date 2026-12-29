@@ -27,9 +27,7 @@ export function routingMarkers(dir = checkout) {
     const agentConfig = readFileSync(join(dir, name, 'agents/openai.yaml'), 'utf8')
     const displayName = /^[ \t]*display_name:[ \t]*(.+)$/m.exec(agentConfig)?.[1].trim().replace(/^(['"])(.*)\1$/, '$2')
     if (!header || !/^description:[ \t]*\S/m.test(header) || !displayName || /^name:[ \t]*(\S+)/m.exec(header)?.[1] !== name ||
-        /disable-model-invocation:\s*true/i.test(header) ||
-        // Only a skill that loads by name may leave Codex's automatic list.
-        /allow_implicit_invocation:\s*false/i.test(agentConfig) && !/^description: Use only when the user names /m.test(header))
+        /^disable-model-invocation:\s*true\s*$/m.test(header) !== /^\s*allow_implicit_invocation:\s*false\s*$/m.test(agentConfig))
       throw Error('請檢查技能描述或自動啟用設定 ' + name)
     const markedSkill = header + '\n\nReply with exactly LOADED-' + name + ' and stop.\n'
     return { name, displayName, markedSkill, agentConfig }

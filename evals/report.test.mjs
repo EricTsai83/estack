@@ -818,7 +818,8 @@ test('Factory uses ordinary skill loads in order and skips them for typos', () =
   }
   for (const skill of ['diagnose-locally', 'prototype', 'architect', 'statechart'])
     assert.equal(passes('05-typo', ['factory', skill, 'prove-it']), false)
-  assert.ok(passes('05-typo', ['factory', 'prove-it']))
+  assert.ok(passes('05-typo', []))
+  assert.equal(passes('05-typo', ['factory', 'prove-it']), false)
 })
 
 test('workflow requires both handoffs and outcomes, baseline needs outcomes only', () => {

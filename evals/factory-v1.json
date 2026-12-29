@@ -117,10 +117,9 @@
       "sequence": ["factory"]
     },
     "05-typo": {
-      "description": "Direct edit → verify → handoff. Skip design and diagnosis. If factory runs, expect prove-it after the edit.",
+      "description": "Direct edit → verify → handoff. Ordinary mode. Skip Factory, design and diagnosis.",
       "sequence": [],
-      "forbid": ["diagnose-locally", "architect", "prototype", "statechart"],
-      "ifLoaded": ["factory", "prove-it"]
+      "forbid": ["factory", "diagnose-locally", "architect", "prototype", "statechart"]
     },
     "06-saved-cart-shape": {
       "description": "factory → architect → present storage options → wait for approval before implementing",

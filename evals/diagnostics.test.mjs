@@ -68,7 +68,7 @@ test('every skill has bilingual paraphrases, a name, a bare ID and a nearby nega
   assert.throws(() => routingCases('unknown'))
 })
 
-test('only a skill described as loading by name may turn off automatic use', t => {
+test('explicit activation must agree across the skill header and Codex policy', t => {
   const dir = mkdtempSync(join(tmpdir(), 'estack-policy-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   cpSync(join(import.meta.dirname, '../skills'), dir, { recursive: true })

@@ -33,16 +33,16 @@ Name a second skill only when one fact about their situation would change the pi
 
 **They ask how one skill works or how two differ.** Read those files. Answer with one concrete example and the point where the two part ways.
 
-Say once that plain requests work and slash commands are optional.
+Check the frontmatter. For a skill with `disable-model-invocation: true`, give its explicit invocation (e.g. $factory in Codex or /factory in a slash menu). For other skills, plain requests can work.
 
-**In Codex**, when the project's `AGENTS.md` never mentions `factory`, add that Codex often skips it without the [routing rules](https://github.com/EricTsai83/estack/blob/main/AGENTS.md) and offer to add them. Skip this in other tools.
+Factory is opt-in for the current thread until switched off. Ship covers one task unless expressly granted for the thread. Explain the dependency on conversation history. Recommend an optional AGENTS.md hint only for a specific automatic skill whose plain requests still miss after testing.
 
 ## 3. Keep close choices apart
 
 | Choice | What decides it |
 |---|---|
-| `factory` or `diagnose-locally` | An explicit local diagnosis starts directly. A bug fix starts in Factory, which also supports local-only delivery. |
-| `factory` or `prototype` / `architect` | Whether they want it built, or only want designs or types to compare |
+| `factory` or `diagnose-locally` | Use Factory for the thread workflow when requested. A standalone local diagnosis can run directly. |
+| `factory` or `prototype` / `architect` | A standalone comparison can run directly. Building something does not enable Factory. |
 | `review-loop`, `council` or `interrogate` | One reviewer until it is clean, several scores, or attempts to break it |
 | `file-pr`, `babysit-pr` or `ship` | Open the PR, watch an open one, or handle everything while they are away |
 | `explain` or `catch-up` | How the code works, or where earlier work stands and whether to resume |

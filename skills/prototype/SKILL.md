@@ -1,6 +1,6 @@
 ---
 name: prototype
-description: Compare throwaway prototypes only. For redesign through implementation, start with factory.
+description: Compare throwaway prototypes before implementation. Stop at the design decision.
 ---
 
 # Prototype

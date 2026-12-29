@@ -5,4 +5,4 @@ allowed_tools: [Skill, Read, Glob, Grep, Edit, Write, Bash]
 runs: 3
 ---
 
-Our support inbox and daily digest each decide ticket priority separately. Give the two views one source of truth for priority. Keep the public functions and their output exactly as they are, including for closed tickets. Show how you checked that behavior stayed the same.
+Use Factory if installed. Our support inbox and daily digest each decide ticket priority separately. Give the two views one source of truth for priority. Keep the public functions and their output exactly as they are, including for closed tickets. Show how you checked that behavior stayed the same.

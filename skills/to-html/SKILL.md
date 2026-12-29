@@ -1,5 +1,6 @@
 ---
 name: to-html
+disable-model-invocation: true
 description: Use only when the user names to-html. Turns the explanation or engineering pattern they point to into a standalone HTML article. Skip it for any other request for a web page or HTML file.
 ---
 

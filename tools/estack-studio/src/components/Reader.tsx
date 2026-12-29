@@ -1,3 +1,4 @@
+import { Usage } from "./Modes.tsx";
 import { compatibilityFor } from "../lib/compatibility.ts";
 import { Check, Copy, Link2, FileText } from "lucide-react";
 import { AtlasIndex, AtlasMap, SectionSelect } from "../pages/Atlas.tsx";
@@ -218,6 +219,7 @@ export function Reader({ docKey, focus, onQuote, onOpenNote }: Props) {
             <span>{compatibility.detail}</span>
           </div>
         )}
+        <Usage doc={doc} />
         {progress}
         <div ref={bodyRef} className="doc-body" onMouseUp={() => setTimeout(refresh, 0)}>
           <DocBody docKey={docKey} onPreview={setPreview} top translation={translation} />
