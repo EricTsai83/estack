@@ -30,7 +30,7 @@ still need my input.
 
 For example, suppose I ask the agent to fix this bug.
 
-> When I double-click Apply at checkout, the same coupon gets applied twice.
+> Enable Factory Mode. When I double-click Apply at checkout, the same coupon gets applied twice.
 > Fix it and show me how you verified the fix.
 
 1. [`factory`](skills/factory/SKILL.md) picks the bug-fix playbook. The agent
@@ -44,11 +44,11 @@ For example, suppose I ask the agent to fix this bug.
    [`explain`](skills/explain/SKILL.md) to walk me through the code and the
    history behind it.
 
-**By default, a verified fix, feature, or refactor opens a PR and leaves the
-merge to me.** I can say “keep it local” to skip the PR. If I ask the agent
-to try an idea, the experiment stays local and ends with a report. I can ask
-the agent to [ship](skills/ship/SKILL.md) a change when I want to authorize
-a merge in advance.
+**By default, `factory` opens a PR for a verified fix, feature, or refactor
+and leaves the merge to me.** I can say “keep it local” to skip the PR.
+If I ask the agent to try an idea, the experiment stays local and ends
+with a report. I can ask the agent to [ship](skills/ship/SKILL.md) a
+change when I want to authorize a merge in advance.
 
 ## Install
 
@@ -67,6 +67,10 @@ npx skills add EricTsai83/estack --skill explain --copy
 npx skills add EricTsai83/estack --skill '*' --copy
 ```
 
+If you install only part of the collection, install `factory` together with
+`architect`, `diagnose-locally`, `prototype` and `statechart`. Each can also
+run directly. For verification and delivery see [PR setup](#setup-for-specific-skills).
+
 **You only need the skills.** These commands leave out `evals/`, `tools/` and
 the `eval` skill, which I use to test and develop estack itself. If an older
 install gave you `eval`, run `npx skills remove eval`.
@@ -79,42 +83,61 @@ to restore the same selection elsewhere with `npx skills install`. Use
 `npx skills update` to pull in updates or `npx skills remove explain` to
 remove a skill.
 
-### Using Codex? Add the routing lines
+### Modes and permissions
 
-Do this right after installing. When Codex sees only the skill names, it often
-starts coding without `factory`, so nothing reproduces the bug first or stops
-for your approval. Append [three lines](AGENTS.md) to your project's root
-`AGENTS.md` and commit it to share the setup:
+Open [the interactive guide](https://skills.ericts.com/#/modes) to try mode
+switches and see what carries over. Its examples are simulations.
 
-```sh
-grep -qs 'experiments with factory' AGENTS.md || { echo; curl -fsSL https://raw.githubusercontent.com/EricTsai83/estack/main/AGENTS.md; } >> AGENTS.md
-```
+| How to start | Skills |
+| --- | --- |
+| Describe the task or name the skill | architect, catch-up, diagnose-locally, estack-guide, explain, prototype, prove-it, statechart |
+| Invoke explicitly, or use through an authorized workflow | factory, ship, council, interrogate, review-loop, eval (development), babysit-pr, file-pr, setup-pr, leaving-pr-comments, to-html |
 
-It creates the file if needed and changes nothing if the lines are already
-there. `npx skills add` leaves that file alone, so it won't do this for you.
-In my checks with GPT Astra 6.3 on six kinds of code change, `factory` loaded
-in 18 of 18 runs with the lines and 1 of 6 without them.
+Ordinary mode leaves the agent free to choose relevant skills. Use
+`$factory` in Codex or select `/factory` from a supported skill menu.
+If a host hides a named dependency, the authorized workflow reads its
+sibling file. Merely discussing a skill grants no permission.
 
-Local diagnosis and standalone tasks come first in the rules, so “diagnose
-this and fix it locally” stays local. Other code changes start with
-`factory`. The steps live in each skill. If you install individual skills,
-keep only the relevant rules or name a skill directly, e.g. `$architect`.
+| What I say | Current task | Next change in this thread |
+| --- | --- | --- |
+| Enable Factory Mode | Confirm and wait | Factory opens a PR after proof |
+| Keep this fix local | Verify and stop locally | Prior default |
+| Ship this change | Review, watch checks, merge if authorized and safe | Prior default |
+| Ship every change in this thread | Set the default | Ship, unless I override it |
+| Don't merge this one | Stop before merge | Prior default |
+| Stop automatic shipping | Clear the standing grant | PR in Factory, ordinary otherwise |
+| Turn Factory off | Clear mode and grants | Ordinary |
+
+Questions leave the mode intact. Experiments stop at findings. Standalone
+Ship can use Factory for one build without enabling it for future work.
+Ship never skips design approvals or high-risk checks. A merge grant does
+not authorize production operations.
+
+These are conversation instructions. Handoffs must carry the user's scope.
+On compaction or a model switch, recover the latest choices from the same
+thread. If unavailable, stop before privileged work and reconfirm. A new
+or forked thread starts fresh. The site does not control the agent.
 
 ### Upgrading
 
-Replace old copies and update any references in your project's instructions.
+Remove any former estack routing block that starts Factory on ordinary
+changes. Preserve project-specific rules. No general `AGENTS.md` setup
+is needed. If an automatic skill repeatedly misses despite a clear
+description, add only its targeted hint, as in [our Architect example](AGENTS.md).
+Refresh old copies and install Factory's four dependencies listed above.
 
 | Old name | Current name |
 | --- | --- |
 | `fix-bugs-or-build-features` | `factory` |
 | `factory-init`, `setup-pr-template-and-ci` | `setup-pr` |
+| `recap` | `catch-up` (replace explicit invocations, ordinary requests for a recap still work) |
 | `diagnose` | `diagnose-locally` |
 | `adversarial-review` | `interrogate` |
 | `shape-first`, `design-apis-and-types` | `architect` |
 
 ## Pick a skill
 
-Ask in English, Chinese, or a mix. Slash commands are optional. Describe
+Ask in English, Chinese, or a mix. Use the skill picker for explicit entries when needed. Describe
 what you want and where the agent should stop.
 
 Not sure where to start? Ask “How do I use estack?” or 「estack 要怎麼用？」.
@@ -123,22 +146,41 @@ recommends one and gives you a request to paste. It starts nothing itself.
 
 | Example | First skill |
 | --- | --- |
-| 幫我修好結帳重複扣款的問題。 | `factory` |
+| 開啟 Factory，幫我修好結帳重複扣款的問題。 | `factory` |
 | 幫我診斷重複扣款的原因，在本機修好就好。 | `diagnose-locally` |
 | 我不太懂這段程式，怎麼會扣兩次款？ | `explain` |
 | 我想找人審查這次改動，estack 裡該用哪一個？ | `estack-guide` |
 | 先比較兩種 API 設計，暫時不要實作。 | `architect` |
-| 請審查者試著讓這次改動出錯，只列出能重現的問題。 | `interrogate` |
-| 幫我設定 PR 模板，CI 要檢查有沒有填測試結果和風險。 | `setup-pr` |
-| 請 Claude 和 GPT 各自審查，分別給我評分。 | `council` |
-| 幫我顧一下這支 PR，CI 掛了就處理，先別合併。 | `babysit-pr` |
-| 我下線了，幫我一路處理到審查跟 CI 都過，合併留給我。 | `ship` with a stop before merge |
+| `$interrogate` 請審查者試著讓這次改動出錯，只列出能重現的問題。 | `interrogate` |
+| `$setup-pr` 幫我設定 PR 模板，CI 要檢查有沒有填測試結果和風險。 | `setup-pr` |
+| `$council` 請 Claude 和 GPT 各自審查，分別給我評分。 | `council` |
+| `$babysit-pr` 幫我顧一下這支 PR，CI 掛了就處理，先別合併。 | `babysit-pr` |
+| `$ship` 我下線了，幫我一路處理到審查跟 CI 都過，合併留給我。 | `ship` with a stop before merge |
 
 ### Make a change
 
-Describe the change in plain language. `factory` chooses a playbook and
-reads the relevant instructions in its [stations](skills/factory/stations/)
-folder as it goes.
+With Factory enabled, describe the change in plain language. In its first message, the agent
+names the playbook, explains why it fits, and says what it will do and how
+it will check the result. For the coupon bug above, that might look like this.
+
+> I’ll use **Bug fix** because a double-click applies the same discount twice.
+> I’ll reproduce it, fix the cause, then double-click Apply again to check
+> that the total reflects just one discount.
+
+`factory` opens the matching [playbook](skills/factory/playbooks/) for the
+whole task. If it switches, it tells you why. Each playbook calls the same
+skills you can use directly, only when needed.
+
+For example, “add saved carts” sends the [Feature playbook](skills/factory/playbooks/feature.md)
+to [Architect](skills/architect/SKILL.md) to compare
+two storage formats and wait for approval before building. “Just compare
+two cart formats” uses that same file and ends with a recommendation.
+
+The final report names an engineering principle only when it shaped a
+decision. Here’s how that could read for the coupon fix.
+
+> To make Apply **idempotent**, I changed the cart to store one discount
+> per coupon code. Clicking twice now gives the same total as clicking once.
 
 | Request | What the agent does first |
 | --- | --- |
@@ -165,6 +207,7 @@ leaves the merge to me.
 
 | Skill | What it does |
 | --- | --- |
+| [`prove-it`](skills/prove-it/SKILL.md) | Run checks and report gaps. On its own, it stops at the report without committing, pushing, or opening a PR. |
 | [`review-loop`](skills/review-loop/SKILL.md) | Have a model from another provider review the change and recheck fixes. |
 | [`council`](skills/council/SKILL.md) | Get independent reviews and scores from multiple providers. |
 | [`interrogate`](skills/interrogate/SKILL.md) | Have reviewers try to break the change in separate worktrees and report only failures they can demonstrate. |
@@ -179,15 +222,29 @@ leaves the merge to me.
 | --- | --- |
 | [`estack-guide`](skills/estack-guide/SKILL.md) | “I just installed estack. Which skill should I use to get this change reviewed?” |
 | [`explain`](skills/explain/SKILL.md) | “Why does checkout validate the coupon twice? Show me the code and the decision behind it.” |
-| [`recap`](skills/recap/SKILL.md) | “I’ve been away for a week. What changed, and what needs my input?” |
+| [`catch-up`](skills/catch-up/SKILL.md) | “I’ve been away for a week. What changed, and what needs my input?” |
 | [`to-html`](skills/to-html/SKILL.md) | “Use to-html on that explanation, and include when this pattern would be a bad fit.” It loads only when you name it. |
+
+Use `catch-up` for all four requests. A question gives the agent permission
+to look up current evidence. Only a request to continue starts work.
+
+| Request | What the agent checks |
+| --- | --- |
+| “Quick recap?” (Progress) | Recent work, relevant PRs, checks and pending decisions. |
+| “Do we still need that fix?” (Thread) | Earlier decisions, current default branch, other authors’ PRs and possible reverts. |
+| “What have we tried across chats?” (Recall) | Conversations and project records grouped by topic, checked against current code. |
+| “Finish what’s left locally.” (Resume) | The same evidence first, then only the remaining work within the original limits. |
+
+If a second PR already solved the problem, the agent shows how it did so
+and leaves the original branch and PR alone. When it cannot verify the
+remote state, it tells you what remains unknown.
 
 ## Setup for specific skills
 
 - **Pull requests** use an authenticated [GitHub CLI](https://cli.github.com).
-  For the full PR workflow, install `factory`, `prove-it`, `file-pr`,
-  `babysit-pr`, and `leaving-pr-comments` together. For `ship`, add
-  `review-loop` (or `council`) and `recap`.
+  For the full PR workflow, install Factory and its four skills above, plus
+  `prove-it`, `file-pr`, `babysit-pr`, and `leaving-pr-comments`. For `ship`, add
+  `review-loop` (or `council`) and `catch-up`.
 - **Statecharts** use Node 22.18+, Bun, or Deno. The first run needs network
   access to install [tla-ts](https://github.com/aidenybai/tla-ts).
 - **HTML articles** use Bun to run the scripts in `to-html`.
@@ -218,7 +275,7 @@ I test English and Traditional Chinese requests separately.
 
 - **`factory`, `prove-it`, and `ship`** are my implementations of ideas from
   all three projects. I used pstack’s approach of keeping playbooks in one
-  place and loading individual steps from files. The debugging steps draw on
+  place and calling individual skills as needed. The debugging steps draw on
   `diagnosing-bugs` from [Matt Pocock’s skills](https://github.com/mattpocock/skills).
 - **How I write these skills** draws mainly on Matt’s
   [`writing-for-agents`](https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL.md).
@@ -227,9 +284,9 @@ I test English and Traditional Chinese requests separately.
 - **`explain`** combines pstack’s `teach`, `how`, and `why`. I wanted one
   question to lead from the code that runs today to the decision that put it
   there.
-- **`recap`** combines pstack’s `ketchup` and `recall` with tstack’s
-  `catch-up` summary. The agent can recognize a request for a recap and
-  answer it without changing files.
+- **`catch-up`** draws on tstack’s `catch-up` and pstack’s `ketchup`,
+  `recall` and session pickup. It compares the original goal with current
+  work before recommending what to do next.
 
 ## Working on estack
 
@@ -239,18 +296,16 @@ You can skip this section if you only use the skills.
   `agents/openai.yaml`. To add one, start from the closest existing skill and
   describe it in one short sentence. Scripts such as those in `to-html`
   resolve paths relative to the skill’s own folder.
-- The description decides when a skill starts:
-  - When the request fits: say what the skill does.
-  - Only when asked, in any words, for costly work: begin with “On request,”.
-  - Only by name: write “Use only when the user names `<name>`” and set
-    `policy.allow_implicit_invocation: false` in `agents/openai.yaml`.
+- For an explicit entry, pair `disable-model-invocation: true` in the skill
+  header with `policy.allow_implicit_invocation: false` in `agents/openai.yaml`.
+  Give the user an invocation and stopping point in Studio's `src/lib/modes.ts`.
+  Keep automatic skills discoverable by their descriptions.
 - Add test requests for each new skill to [`evals/requests.ts`](evals/requests.ts),
   then run `node --test evals/*.test.mjs`. The tests fail if a skill has none.
-- Edit shared steps in [`skills/factory/stations/`](skills/factory/stations/).
-  Run `python3 scripts/sync-stations.py` to regenerate the four standalone
-  skills or add `--check` to detect stale copies.
-- Every pull request runs [CI](.github/workflows/ci.yml): the offline tests, both
-  sync checks and the Studio build. Live evals stay manual because they use
+- Edit each skill directly in its own `SKILL.md`. Change the conditions for
+  calling it in the relevant [playbook](skills/factory/playbooks/).
+- Every pull request runs [CI](.github/workflows/ci.yml): the offline tests, the
+  fixture sync check and the Studio build. Live evals stay manual because they use
   model quota.
 - Use [estack Studio](tools/estack-studio/README.md) to trace how skills
   call each other, annotate passages, and turn notes into an editing prompt.

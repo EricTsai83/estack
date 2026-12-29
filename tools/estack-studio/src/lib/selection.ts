@@ -1,6 +1,3 @@
-import type { Studio } from "../context.ts";
-import { remapToSource } from "./generated.ts";
-
 export interface Quote {
   doc: string;
   quote: string;
@@ -40,16 +37,8 @@ function selectedText(range: Range): string {
     .trim();
 }
 
-/** Why a quote cannot be commented as one piece, if it cannot: on a generated copy, generator text and station text go to different files. */
-function mixedReason(studio: Studio, q: Quote): string | null {
-  const d = studio.docs.get(q.doc);
-  const source = d?.generated ? studio.docs.get(`station:${d.title}`) : undefined;
-  if (!d || !source || remapToSource(d.text, source.text, q).kind !== "mixed") return null;
-  return "Selection mixes generator text and source text; select them separately";
-}
-
 /** The selection inside `root` as a quote, or why it cannot be one. */
-export function readSelection(root: HTMLElement, studio: Studio): Float | null {
+export function readSelection(root: HTMLElement): Float | null {
   const sel = window.getSelection();
   if (!sel || sel.isCollapsed || sel.rangeCount === 0) return null;
   const range = sel.getRangeAt(0);
@@ -78,7 +67,5 @@ export function readSelection(root: HTMLElement, studio: Studio): Float | null {
   const lines = [a, b].flatMap((el) => [Number(el.dataset.start), Number(el.dataset.end)]);
   const first = a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_PRECEDING ? b : a;
   const q = { doc: a.dataset.doc!, quote: text, line: Math.min(...lines), endLine: Math.max(...lines) };
-  const mixed = mixedReason(studio, q);
-  if (mixed) return { ...at, ok: false, reason: mixed };
   return { ...at, el: first, ok: true, q };
 }

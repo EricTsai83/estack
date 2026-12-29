@@ -27,7 +27,7 @@ const tones: Record<string, string> = {
   council: "rose",
   "file-pr": "sky",
   "babysit-pr": "gold",
-  recap: "mint",
+  "catch-up": "mint",
   ship: "orange",
   explain: "purple",
   "interrogate": "rose",
@@ -436,7 +436,6 @@ export function AtlasSearch() {
                 <span>
                   <strong>
                     {mark(doc.title)}
-                    {line && doc.generated && " · Generated"}
                     {line && " · L" + line}
                   </strong>
                   <small>{line ? mark(text) : text}</small>

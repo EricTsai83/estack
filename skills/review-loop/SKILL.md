@@ -1,5 +1,6 @@
 ---
 name: review-loop
+disable-model-invocation: true
 description: On request, have one model from another provider review a change and recheck fixes.
 ---
 

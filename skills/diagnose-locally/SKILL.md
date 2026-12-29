@@ -1,13 +1,11 @@
 ---
 name: diagnose-locally
-description: For an explicit diagnosis, reproduce the bug, find its cause and verify a local fix.
+description: Reproduce a bug, find its cause and verify a local fix. Respect diagnosis-only requests.
 ---
-
-<!-- Generated from skills/factory/stations/diagnose-locally.md by scripts/sync-stations.py. Edit the station, then run the script. -->
 
 # Diagnose Locally
 
-Run this step alone. Follow project rules and verify code changes with `prove-it` when available. Commit, push or open a PR only on request.
+When called by Factory, run steps 1–2 and return the failing command and cause before editing. Factory checks the design, applies step 3 and uses step 4 during verification. For a direct diagnosis, stop after step 2 if the user only wants the cause. Otherwise follow all four steps locally. Commit, push or open a PR only on request.
 
 Redact secrets in every command, output, and artifact you show: write `<REDACTED>` in their place.
 
@@ -41,7 +39,7 @@ Make the smallest change the evidence justifies. Revert anything a refuted hypot
 
 ## 4. Close the loop
 
-Rerun the failing command and confirm it passes. Invoke `prove-it` for the rest of the change; if it is not installed, run the project's checks for the touched area and report what ran.
+Under Factory, rerun the failing command and confirm it passes as part of Factory’s Prove step. For a direct fix, invoke `prove-it` once for verification, starting with this command. If unavailable, run the project’s checks for the touched area and report what ran.
 
 Keep a regression test when it captures a realistic regression at the lowest layer that shows it. A purely visual bug gets before-and-after screenshots instead of a new UI test. Extend an existing test before adding a new one.
 

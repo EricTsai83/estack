@@ -64,10 +64,10 @@ export function SkillPreview({ first, onClose, onQuote }: Props) {
   }, [frame]);
 
   useEffect(() => {
-    const update = () => setSelection(body.current ? readSelection(body.current, studio) : null);
+    const update = () => setSelection(body.current ? readSelection(body.current) : null);
     document.addEventListener("selectionchange", update);
     return () => document.removeEventListener("selectionchange", update);
-  }, [studio]);
+  }, []);
 
   const follow = (handoff: Handoff) => {
     const el = body.current!;
@@ -103,7 +103,7 @@ export function SkillPreview({ first, onClose, onQuote }: Props) {
           const current = document.activeElement?.closest<HTMLElement>(".unit");
           const sel = window.getSelection();
           if (sel?.isCollapsed && current && body.current.contains(current)) sel.selectAllChildren(current);
-          const now = readSelection(body.current, studio);
+          const now = readSelection(body.current);
           if (now?.ok) {
             e.preventDefault();
             close();
@@ -183,7 +183,7 @@ export function SkillPreview({ first, onClose, onQuote }: Props) {
             </button>
           ) : (
             <button className="btn primary" onClick={open}>
-              Open {doc?.kind === "station" ? "station" : "skill"}
+              Open {doc?.kind ?? "skill"}
               <ArrowUpRight size={15} />
             </button>
           )}

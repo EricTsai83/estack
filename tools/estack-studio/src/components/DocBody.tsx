@@ -2,7 +2,6 @@ import { Braces } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import type { useTranslation } from "./Translation.tsx";
 import { useStudio } from "../context.ts";
-import { sourceMap } from "../lib/generated.ts";
 import { kindLabel } from "../lib/handoffs.ts";
 import { inlineHtml, parseBlocks, plain, sectionRange, unitsOf } from "../lib/markdown.ts";
 import type { Handoff } from "../types.ts";
@@ -19,14 +18,6 @@ export function DocBody({ docKey, section, onPreview, top, translation }: Props)
   const studio = useStudio();
   const doc = studio.docs.get(docKey);
   const blocks = useMemo(() => (doc ? parseBlocks(doc.text) : []), [doc]);
-  // A generated copy shows the notes that live on its station source, at the passages they came from.
-  const source = doc?.generated ? studio.docs.get(`station:${doc.title}`) : undefined;
-  const fromSource = useMemo(() => {
-    if (!doc || !source) return null;
-    const back = new Map<number, number[]>();
-    for (const [g, o] of sourceMap(doc.text, source.text)) back.set(o.line, [...(back.get(o.line) ?? []), g]);
-    return back;
-  }, [doc, source]);
   const baseSet = useMemo(() => {
     if (!doc || doc.base == null || doc.base === doc.text) return null;
     return new Set(unitsOf(parseBlocks(doc.base)).map((u) => u.plain));
@@ -43,22 +34,6 @@ export function DocBody({ docKey, section, onPreview, top, translation }: Props)
     annotated.set(r.unit.start, (annotated.get(r.unit.start) ?? 0) + 1);
     spans.push([r.unit.start, r.unit.end]);
   }
-  /** Units of this copy that carry a station note: the note's own file and line, for opening it. */
-  const noteHome = new Map<number, { doc: string; start: number }>();
-  if (source && fromSource) {
-    const units = unitsOf(blocks);
-    for (const r of studio.annotations.get(source.key) ?? []) {
-      if (!r.unit) continue;
-      const lines: number[] = [];
-      for (let l = r.unit.start; l <= r.unit.end; l++) lines.push(...(fromSource.get(l) ?? []));
-      if (!lines.length) continue;
-      const first = units.find((u) => u.end >= Math.min(...lines));
-      if (!first) continue;
-      annotated.set(first.start, (annotated.get(first.start) ?? 0) + 1);
-      if (!noteHome.has(first.start)) noteHome.set(first.start, { doc: source.key, start: r.unit.start });
-      spans.push([Math.min(...lines), Math.max(...lines)]);
-    }
-  }
 
   const unitProps = (start: number, end: number, raw: string) => {
     const cls: string[] = ["unit"];
@@ -73,8 +48,6 @@ export function DocBody({ docKey, section, onPreview, top, translation }: Props)
       // Passages take focus from the keyboard (j / k), after a jump, and when a draft closes; never a Tab stop.
       tabIndex: -1,
       "data-notes": annotated.get(start) || undefined,
-      "data-note-doc": noteHome.get(start)?.doc,
-      "data-note-start": noteHome.get(start)?.start,
       "data-drafting": studio.drafting?.doc === docKey && studio.drafting.start === start ? "" : undefined,
     };
   };
@@ -112,7 +85,7 @@ export function DocBody({ docKey, section, onPreview, top, translation }: Props)
       const title = studio.docs.get(h.target)?.title ?? h.target;
       const index = tokens.findLastIndex(
         (token, i) =>
-          i % 2 === 1 && (h.kind === "station" ? token === title + ".md" || token.endsWith("/" + title + ".md") : token === title),
+          i % 2 === 1 && (h.kind === "playbook" ? token === title + ".md" || token.endsWith("/" + title + ".md") : token === title),
       );
       if (index < 0 || buttons.has(index)) fallback.push(h);
       else buttons.set(index, h);

@@ -29,6 +29,13 @@ function comparisonKey(data: Result, review: ReviewContext) {
   } else {
     if (!data.suite.datasetHash && cases.length !== selected.size) return null
     files.push('measure.ts')
+    // An init script may use a shared fixture outside its own case directory.
+    for (const name of selected) {
+      const init = join(root, name, 'init.sh')
+      if (!existsSync(init)) continue
+      for (const file of readFileSync(init, 'utf8').match(/_fixtures\/[a-z-]+\.sh/g) ?? [])
+        if (!files.includes(file)) files.push(file)
+    }
     if (selected.has(health)) files.push('health.ts')
     if (data.cases.some(c => c.expectedChain)) files.push('diagnostics.ts')
     if (selected.has(profile)) files.push('screens.ts')

@@ -1,3 +1,7 @@
 interface:
   display_name: "Factory"
-  short_description: "Route a code change from request to delivered PR"
+  short_description: "Enable Factory Mode for this thread until turned off"
+  default_prompt: "Enable $factory for this thread. Leave merging to me."
+
+policy:
+  allow_implicit_invocation: false

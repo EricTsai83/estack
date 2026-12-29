@@ -1,5 +1,6 @@
 ---
 name: interrogate
+disable-model-invocation: true
 description: On request, have adversarial reviewers try to break a change and prove each failure.
 ---
 

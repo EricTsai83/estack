@@ -17,7 +17,7 @@ export interface Studio {
   openDoc: (doc: string, line?: number) => void;
   /** Resolve a phrase in a document to its line, for links that name a passage instead of a line. */
   lineOf: (doc: string, quote: string) => number | undefined;
-  /** The passage the open draft is about (as shown: a generated copy keeps its own file and line). */
+  /** The passage the open draft is about. */
   drafting: { doc: string; start: number } | null;
 }
 

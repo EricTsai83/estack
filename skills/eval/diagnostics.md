@@ -9,6 +9,11 @@ request stops at the preview.
 
 ## Plan
 
+The bilingual positives name explicit-only skills in plain text. These probe
+name recognition, not automatic discovery or the host's menu. Keep automatic
+and explicit results separate when interpreting changes. A one-turn marker
+test cannot establish thread persistence or permission to merge.
+
 Run `node evals/diagnostics.ts routing [TARGET]`. Omit TARGET for all skills,
 or use a skill ID or exact case ID. For example, `/eval routing eval` covers
 Eval and `/eval routing routing-name-eval` sends only `Eval`. Include English,
@@ -44,7 +49,7 @@ any trial. Regenerate from results.json.
    mounted ones too. Use the [stop event](grading.md#time-and-turn-limits) if the host
    ends a trial at its limit. A verified stop fails both positive and negative
    trials. An idle completed trial has only start and complete. A positive trial has
-   one intervening load. Marked copies never require station reads.
+   one intervening load. Marked copies stop before any playbook or further skill loads.
 
 If isolation, inventory or events cannot be observed, stop and disclose the gap. Never reconstruct
 events from the final reply.

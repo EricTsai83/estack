@@ -1,0 +1,6 @@
+schema_version: "1.0"
+name: 33-zh-resume
+description: "Continue only the uncovered work after a revert."
+tags: [zh, fire, catch-up, factory]
+context:
+  scaffold_script: init.sh

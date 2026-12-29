@@ -23,6 +23,13 @@ Append `--plan` to inspect the selection without running it. Append `--once` (le
 for one with-estack trial per selected case. Paired evaluation runs three
 independent trials per task per arm, plus one health check per arm.
 
+### Activation
+
+Implementation cases now request Factory explicitly. The same plain-text
+request goes to both arms. Case 05 stays in ordinary mode and forbids
+Factory. A new dataset hash separates these prompts and chains from older
+runs. Use the routing diagnostic for skill discovery.
+
 ## What counts as success
 
 1. **Workflow.** The trace must show the expected skills being used in order

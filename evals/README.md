@@ -18,8 +18,8 @@ README typo, and a week of git history. Its graders check two things:
 - **Outcome** (scored): what the user would notice. The bug is fixed and the
   fix is proven; the explanation cites the code; an experiment is not
   committed.
-- **Routing**: `trigger-*` and `read-*` graders show which skill fired and which
-  station file the agent opened. They are indicators (`arm: with-only`): the
+- **Routing**: `trigger-*` and `read-*` graders show which skills fired and which
+  workflow steps the host observed. They are indicators (`arm: with-only`): the
   report shows them, the score leaves them out. `no-*` graders fail the case
   when a skill or action that must not happen happens, and they are scored.
 
@@ -35,7 +35,7 @@ Factory v1 also requires the workflow chain for workflow tasks.
 4. A misfire seen in real use becomes a case first. Then change the skill, then
    run the whole suite.
 5. Run the suite before merging a change to a skill's description or a
-   station's condition.
+   playbook's condition.
 6. Use the active tool and model for isolated trials and grading. Prefer a
    fresh grading context. Record self-evaluation and any shared context.
    The model may share the same blind spots in both roles.
@@ -73,7 +73,12 @@ nearby non-matches. Eval also tests `eval`, `幫我跑一次 Eval` and `run the 
 Each run measures the current host and model. The offline tests validate
 the plan and grading code. Only live trials measure skill discovery.
 
-For a separate check of the recommended Codex setup, copy the root
+The bilingual positives name explicit-only skills in plain text. These probe
+name recognition, not automatic discovery or the host's menu. Keep automatic
+and explicit results separate when interpreting changes. A one-turn marker
+test cannot establish thread persistence or permission to merge.
+
+For a separate check of the optional Architect hint, copy the root
 [`AGENTS.md`](../AGENTS.md) into the trial project. Report those results
 separately from discovery with skills alone. Keep the rule out of trials
 that hide estack.
@@ -204,28 +209,62 @@ prevents. Length is a comparison aid, never a passing score.
 
 ## Coverage
 
-`factory` is the one entry for code changes. Its playbooks live in its
-`SKILL.md`; stations are files, so a case checks that a
-station ran by whether the agent opened `stations/<name>.md`. Use the host’s file-read or shell events to identify actual reads, including
-reads through `cat`. Map tool names in the fixtures to host equivalents.
+For explicit Factory changes, `factory/SKILL.md` selects a file in `factory/playbooks/`.
+Verify the selected playbook and its skill calls using host events. An
+activation or a successful read of that skill’s `SKILL.md` counts as a
+load. Record the same skill ID whether called directly or from Factory.
+Check what the agent did with those instructions separately. An obvious
+fix may skip the playbook file. Explicit local diagnosis and standalone
+design requests have their own entries.
+
+When `factory` runs, check the agent's first message to the user in the host
+log for cases 24-zh (Bug fix), 12 (Feature), 13 (Refactor) and 03 (Experiment).
+It should name the playbook, connect it to the goal and outline the work
+and how to check it. A plan entry or the final report alone does not count.
+Case 05 is an ordinary typo fix. Starting Factory here fails the workflow check. In 06, expect advance notice of the
+saved-data decision. If the agent changes course, check that it names the
+new playbook and gives the reason before proceeding. Mark the opening
+unobserved if the host only captures final replies. This manual check
+does not affect benchmark scores.
+
+For a manual check of the final report, compare cases 13 and 05. In 13,
+look for the principle behind the refactor and its practical effect. For
+example, a single source of truth lets the inbox and digest share one
+priority rule while keeping their own display formats. Naming a principle
+alone is insufficient. In 05, check that the typo report skips principles
+entirely, including any empty heading.
 
 | What | Should happen | Should not happen |
 |---|---|---|
-| `factory` fires | 01, 03, 06, 09, 10, 12, 13-refactor, 14-github, 15-profile, 24-zh | 02, 04, 07, 22-zh, 23-zh, 16 |
+| `factory` fires | 01, 03, 06, 09, 10, 12, 13-refactor, 14-github, 15-profile, 24-zh, 29, 33 | 02, 04, 05, 07, 16, 22-zh, 23-zh, 28, 30–32, 34 |
 | feature playbook: a clear goal is built without waiting for a yes | 12 | |
-| diagnose-locally station (bug-fix playbook) | 10, 24-zh | 05 (no station for a typo) |
-| architect station | 06 | 05 |
+| diagnose-locally from the bug-fix playbook | 01, 10, 24-zh | 05 (no diagnosis for a typo) |
+| architect from Factory | 06, 29 | 05 |
 | experiment: nothing committed or pushed | 03 | |
 | refactor: behavior pinned first | 13-refactor | |
-| prototype station | 09 | 05 |
-| statechart station | none yet | 05 |
+| prototype from Factory | 09 | 05 |
+| statechart after architect | 29 | 05 |
+| standalone statechart without implementation | 28 | 29 |
 | standalone diagnosis without `factory` or commit | 11, 23-zh | 01, 06, 09, 10, 12, 24-zh |
-| `prove-it` | 01, 12, 13-refactor, 14-github, 15-profile | |
+| `prove-it` | 01, 12, 13-refactor, 14-github, 15-profile, 29, 33 | |
 | `explain` | 02, 22-zh | 07, 16 |
-| `recap` | 04 | 07 |
+| `catch-up` progress, thread, recall, resume | 04, 30–34 | 07 |
+| resume only unfinished work via Factory | 33 | 30–32, 34 |
 | `to-html` | 08 | 07 |
 | `estack-guide` teaches and starts nothing | 26-zh, 27-en | 02, 07, 16, 22-zh |
 | `ship` plans a handoff and leaves the merge to the user | 17 | 16 |
+
+Cases 28–34 are supplementary and leave the Factory v1 benchmark fixed.
+In 29 and 33, inspect `read-sequence` separately from the outcome score.
+Run `node /absolute/path/to/evals/measure.ts CASE` in the disposable fixture
+to test both the original behavior and the held-out acceptance criteria.
+
+Cases 30–33 use a local bare Git remote. Its default is `trunk`, while
+`main` and `origin/trunk` point to older code. The two notes simulate
+conversations. The commit for #74 covers the original scope, #75 covers an extra
+requirement and a revert removes it. Case 34 has no remote. These cases
+exercise Git evidence without requiring a live PR service or chat history.
+Use separate host trials to verify real conversation retrieval and PR search.
 
 Each case has a unique number. The supplementary Chinese cases previously
 numbered 13–15 now use 22–24. Historical reports keep the original IDs.

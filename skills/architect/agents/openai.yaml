@@ -1,4 +1,4 @@
 interface:
   display_name: "Architect"
-  short_description: "Sketch two shapes as types and pick one"
+  short_description: "Sketch and compare API signatures, types or module boundaries"
   default_prompt: "Use $architect on this."

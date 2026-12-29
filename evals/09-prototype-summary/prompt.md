@@ -5,4 +5,4 @@ allowed_tools: [Skill, Read, Glob, Grep, Edit, Write, Bash]
 runs: 3
 ---
 
-Redesign the order summary on the checkout page. I can't decide between a compact table and stacked cards, so help me pick one and then build it.
+Use Factory if installed. Redesign the order summary on the checkout page. I can't decide between a compact table and stacked cards, so help me pick one and then build it.

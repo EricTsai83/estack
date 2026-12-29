@@ -1,96 +1,57 @@
 ---
 name: factory
-description: Use first when the user describes a desired behavior change, bug fix, refactor or code experiment.
+disable-model-invocation: true
+description: Enable Factory Mode on explicit request for this thread. Route changes through playbooks until turned off. Ship can also call Factory for one task.
 ---
 
 # Factory
 
-For a standalone diagnosis, type sketch, prototype or statechart, use the corresponding skill directly. For a full change, read each applicable station file under `stations/` as you reach it.
+## Thread scope
+
+Start in ordinary mode. Only a direct request to use Factory (including a standalone invocation or 「開啟 Factory Mode」) turns it on for this conversation. A bug report, mention, quote, example or question about Factory cannot enable it. If the request only switches mode, acknowledge and wait. A request limited to one task expires with it. A call from Ship alone runs the playbook once and preserves the prior mode.
+
+- While on, apply Factory to every subsequent change in this thread, even after a PR or a new task. Answer questions and standalone requests directly without starting delivery or dropping the mode. A mode switch alone never starts work.
+- On “Factory off” or 「關閉 Factory」, stop applying Factory and clear pending delivery grants. A fresh thread or a fork starts ordinary with no grants. Never put thread choices in project instructions, files or global settings.
+- Confirm switches and start each active reply with a short status in the user's language, e.g. “Factory ON · PR” or “Factory ON · Ship (this task)”. Include the mode, delivery scope, overrides and original user instruction in same-thread handoffs. After compaction, resume or model changes, recover the latest explicit choices and cancellations from this thread before acting. In T3 Code use thread history if needed. If unavailable, default to ordinary with no grants and ask before resuming privileged work. A status line alone cannot authorize an action.
+
+## Delivery for a change
+
+A verified fix, feature or refactor defaults to PR. Respect more restrictive instructions first. Apply task limits until that task ends, including across follow-ups. Clear them at completion or cancellation, then return to the thread default.
+
+- **Local** (“keep this local”): stop after proof, before commit, push or PR unless the user expressly includes a local commit.
+- **PR**: open or update a PR. Watching and merging need separate permission.
+- **Ship**: use this only when the user requests it for this task or explicitly for all changes in this thread. Follow its grant from the start. For a later upgrade of existing work pass the current diff, proof and PR to Ship. Never restart a completed build or bounce between the two skills. A thread grant lasts until revoked, Factory exits or the thread ends. “Stop auto-shipping” returns to PR in Factory. “This one local” or “don't merge this one” overrides a standing grant for that task. Recheck scope before each external action, including after a wait.
+
+## Working with other skills
+
+For a standalone diagnosis, type sketch, prototype or statechart, use the corresponding skill directly. For a full change, invoke each skill named by the playbook when its condition holds. Use the installed skill by name or read its `../<name>/SKILL.md` relative to Factory. Give it the scope of this step and resume the playbook with its result. Factory owns verification, delivery and the final reply.
+
+Install architect, diagnose-locally, prototype and statechart alongside Factory. If a required skill is missing, name it and stop before the step that depends on it.
 
 Before editing, check project instructions, tests, CI and PR conventions. They take precedence. Note any conflict in one line.
 
-**Before editing stored data, a public API or a wire format**, read `stations/architect.md`. Show two alternatives as code, recommend one and end the turn for approval. Even `ship` cannot approve these decisions.
+**Before editing stored data, a public API or a wire format**, use `architect` once for the design. Show two alternatives as code, recommend one and end the turn for approval. Even Ship cannot approve these decisions.
 
 **After the final edit, including a one-line fix**, invoke `prove-it` before running the final tests.
 
 ## 1. Route
 
-Restate the user's goal and the smallest change that meets it, in one or two sentences. Then pick the one playbook that fits:
+Pick the one playbook that fits the user's goal:
 
 | The user wants | Playbook |
 |---|---|
-| Something broken, failing, flaky, or slow fixed | Bug fix |
-| New or changed behavior, including a redesign | Feature |
-| The same behavior in a better structure | Refactor |
-| To find something out: "try", "see if", "would X work", "how fast is" | Experiment |
-
-For an obvious fix, skip planning and go straight to Build, Prove and Deliver.
+| Something broken, failing, flaky, or slow fixed | Bug fix · `playbooks/bug-fix.md` |
+| New or changed behavior, including a redesign | Feature · `playbooks/feature.md` |
+| The same behavior in a better structure | Refactor · `playbooks/refactor.md` |
+| To find something out: "try", "see if", "would X work", "how fast is" | Experiment · `playbooks/experiment.md` |
 
 When you cannot tell whether the user wants a change or an answer, use Experiment: an unwanted PR costs the user a cleanup, a missing one costs a single reply.
 
-Track the chosen playbook in the plan tool as you work.
+In your first message for each change, restate the goal, name the playbook and explain why it fits. Outline the smallest change or experiment and how you'll check it. Flag any decision you expect them to make. Keep it to one or two sentences.
 
-## Playbooks
+For an obvious fix, keep the opening to one sentence, skip planning and go straight to Build, Prove and Deliver. Otherwise open the selected playbook file relative to this skill, track its steps in the plan tool and follow it. Its Build, Prove, Deliver and Report steps refer to this file.
 
-### Bug fix
-
-1. **Reproduce.** Read `stations/diagnose-locally.md` and get its red loop: one command that fails on this bug, already run. When no loop is possible, stop and ask as that file says.
-2. **Find the root cause** with `stations/diagnose-locally.md` step 2. Done when the evidence shows the mechanism.
-3. **Check the shape**, when it applies:
-   - The fix changes a data shape, an API, stored data or settings, or which module owns what: read `stations/architect.md` before the fix.
-   - The bug lives in a flow with about four or more states, or events that can race: read `stations/statechart/statechart.md`.
-4. **Fix** with the smallest change the evidence justifies (Build below). Revert what a refuted hypothesis motivated.
-5. **Prove** (below), then close the loop as `stations/diagnose-locally.md` step 4 says.
-6. **Deliver** (below).
-
-**Reply:** what was broken, the root cause, the fix, the loop's red output before and green output after (verbatim), the `prove-it` report, and how it was delivered.
-
-### Feature
-
-1. **Confirm the goal.**
-   - The request has two or more reasonable readings that lead to different results: ask once, each question with your recommended answer.
-   - The change will take more than one pull request: send the restatement and wait for the user's yes before designing.
-   - Otherwise send the restatement and continue without waiting. One pull request is cheap to redirect, and the choices that are not (an open design, stored data, a public API, a wire format) stop at their own station in step 2.
-2. **Shape**, every row whose condition holds, in this order:
-
-   | Condition | Station |
-   |---|---|
-   | Two or more reasonable designs change what users see, and the project has no precedent | `stations/prototype.md`; the user picks before the build |
-   | The change touches a data shape, an API, protocol or IPC message, stored data or settings, or which module owns what | `stations/architect.md`: sketch two different shapes as types and pick one; stored data, a public API, or a wire format waits for the user's yes |
-   | A flow has about four or more states, or events that can race | `stations/statechart/statechart.md` |
-
-   Wait for the user's choice unless the calling workflow explicitly grants a prototype decision. Report any choice you made for them.
-3. **Build** (below), split as "Work that takes several pull requests" says when it is that big.
-4. **Prove** (below). A behavior users drive is proven by driving it on the real surface.
-5. **Deliver** (below).
-
-**Reply:** what changed for the user, the shape or design chosen and why, the `prove-it` report, how it was delivered, and any decision left for the user.
-
-### Refactor
-
-The same behavior in a better structure. No behavior changes; a change that turns out to need one goes back to routing as a feature.
-
-1. **Pin the behavior** before moving anything: a characterization test, a snapshot, or an equivalence harness that captures what the code does now, and passes. A type check or lint is not a pin.
-2. **Name the target shape.** When module boundaries, data shapes, or ownership move, read `stations/architect.md`. The new structure must delete branches, duplicates, or invalid states, not add indirection.
-3. **Move in small steps**, each one keeping the pin green. Delete the old path in the same change; no compatibility layer for code you own.
-4. **Prove** (below). The pin staying green on the final revision is one of the checks `prove-it` runs.
-5. **Deliver** (below).
-
-**Reply:** the structure that changed, the pin you held it against and its result, what was deleted, the `prove-it` report, and how it was delivered.
-
-### Experiment
-
-The user wants to find something out. Nothing is committed to the default branch or pushed.
-
-1. **Pin the question**: the decision the answer settles. A question about how existing code works needs no experiment; answer it from the code.
-2. **Pick the instrument:**
-   - Designs users will see, with no precedent: `stations/prototype.md`.
-   - A measurement: capture the baseline first, then the variant, with the same harness and workload.
-   - "Would X work": the smallest script or local change that answers it.
-3. **Keep it out of history.** Throwaway code goes to a scratch directory outside the repository, or to a local branch that is never pushed. Leave the default branch as you found it.
-4. **Run it and observe.** The observation is the result: output, numbers, timing, screenshots.
-
-**Reply:** the question, what you tried, the evidence, your recommendation, where the throwaway work is, and that nothing was committed or pushed. When the findings point to a change worth making, say so in the last line; when the user says go, it runs through `factory` as a new change.
+If you switch playbooks, name the new one and tell the user why, then open its file before continuing.
 
 ## 2. Build
 
@@ -100,7 +61,7 @@ Make the smallest complete change that meets the goal. Remove dead code it repla
 
 Start verification with the original failing case. If `prove-it` is missing, run the smallest checks that cover the change and report results and gaps.
 
-Review your diff and cut anything outside the goal. Use extra reviewers only on request or as directed by `ship`. Choose `review-loop` for iterative review, `council` for independent scores or `interrogate` to find reproducible failures.
+Review your diff and cut anything outside the goal. Use extra reviewers only on request or as directed by Ship. Choose `review-loop` for iterative review, `council` for independent scores or `interrogate` to find reproducible failures.
 
 ## 4. Deliver
 
@@ -121,4 +82,6 @@ Each part runs the playbook and ends at Deliver with its own PR. The next pull r
 
 ## Report
 
-Follow the playbook's **Reply**. Name the playbook you ran. For each step whose condition held, say what it decided and why; name a skipped step only when its condition held and you left it out, with why.
+Follow the playbook's **Reply**. For an obvious fix, give the change, proof and delivery status. Name the playbook you ran. For each step whose condition held, say what it decided and why; name a skipped step only when its condition held and you left it out, with why.
+
+When an engineering principle materially shaped a decision, name it alongside the decision. Explain what you chose because of it and how that affected the result. Omit principles that had no bearing on the choice.

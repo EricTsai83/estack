@@ -3,11 +3,9 @@ name: statechart
 description: Draw a statechart and check transitions and races with a TLA+ model.
 ---
 
-<!-- Generated from skills/factory/stations/statechart/statechart.md by scripts/sync-stations.py. Edit the station, then run the script. -->
-
 # Statechart
 
-Run this step alone. Follow project rules and verify code changes with `prove-it` when available. Commit, push or open a PR only on request.
+When called by Factory, return the chart, findings and limitations to the playbook. For a direct request, report them to the user and stop. Do not change product code, commit, push or open a PR for a modeling request.
 
 The chart shows how a TLA+ system moves between states, in the words of the operator who must decide whether the behavior is right.
 

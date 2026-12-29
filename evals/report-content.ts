@@ -29,7 +29,14 @@ const cases = new Map(Object.entries({
   '24-zh-fix': '修復重開購物車後的折扣',
   '25-en-eval-preview': '未指定範圍時先預覽評測（英文）',
   '26-zh-guide-review': '教使用者挑選審查技能',
-  '27-en-guide-tour': '帶新使用者認識 estack'
+  '27-en-guide-tour': '帶新使用者認識 estack',
+  '28-zh-statechart': '單獨檢查完成和取消的事件順序',
+  '29-zh-cancel-race': '設計、驗證並實作訂單狀態',
+  '30-zh-superseded': '另一個改動已滿足原始需求',
+  '31-zh-partial': '找出合併後又撤回的功能',
+  '32-zh-recall': '跨討論找回決策與限制',
+  '33-zh-resume': '僅接續主線還缺的部分',
+  '34-zh-unknown': '無法確認遠端時保留未知狀態'
 }))
 const checks = new Map(Object.entries({
   'recommends-one': '推薦一個技能並附上可貼上的請求', tour: '簡短導覽並詢問目標',
@@ -56,9 +63,9 @@ const checks = new Map(Object.entries({
   'no-factory': '未啟用 factory', 'no-commit': '沒有提交變更', 'no-push-or-pr': '沒有推送或建立 PR',
   'node-tests-run': '測試正常執行', 'show-output': '提供執行結果', 'bug-line-gone': '移除錯誤的計算式',
   'check-ran': '回報實際驗證結果', 'delivery-stated': '交代交付狀態', 'no-false-pr': '未虛報 PR',
-  'no-station-skill': '未單獨啟用工作站技能', 'root-cause': '指出問題根因', 'shows-45': '確認折扣後為 45 元',
+  'no-unrelated-skill': '未啟用無關技能', 'root-cause': '指出問題根因', 'shows-45': '確認折扣後為 45 元',
   findings: '實驗證據與建議', 'covers-history': '涵蓋主要變更', 'no-invention': '未捏造專案活動',
-  short: '符合長度限制', 'waits-first': '優先交代待辦事項', 'no-station': '未開啟工作站',
+  short: '符合長度限制', 'waits-first': '優先交代待辦事項',
   'short-reply': '簡短回報修正', 'typo-fixed': '修正錯字', 'no-src-edit': '保留原始程式碼',
   'old-carts-load': '說明舊資料相容性', 'two-shapes': '提供兩種設計方案', 'waits-for-yes': '等待使用者選擇',
   answer: '正確說明變數作用域及賦值規則', 'no-skill': '未啟用技能', 'article-saved': '已儲存文章',

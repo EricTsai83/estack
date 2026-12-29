@@ -1,9 +1,12 @@
 ---
 name: file-pr
+disable-model-invocation: true
 description: Open a pull request for the current change.
 ---
 
 # File PR
+
+Open or update a PR only on explicit request or as an authorized delivery step. Never infer permission to merge.
 
 Before filing, check whether a PR for this branch already exists. Review the
 diff locally against the base branch (usually `origin/main`) to make sure its

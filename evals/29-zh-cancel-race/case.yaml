@@ -1,0 +1,6 @@
+schema_version: "1.0"
+name: 29-zh-cancel-race
+description: "Shape and model an internal change before implementing it locally."
+tags: [zh, fire, factory, architect, statechart, prove-it]
+context:
+  scaffold_script: init.sh

@@ -1,0 +1,62 @@
+.modes { container-type: inline-size; line-height: 1.65; }
+.modes h1 { margin: 0; font-size: 26px; letter-spacing: -.025em; }
+.modes h2 { margin: 32px 0 8px; font-size: 19px; }
+.modes p { margin: 5px 0 16px; color: var(--muted); }
+.mode-lab, .mode-catalog section { padding: clamp(14px, 3cqi, 26px); border-radius: 16px; border: 1px solid var(--line); background: var(--panel); }
+.mode-lab header, .mode-next, .mode-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.mode-lab header, .mode-next { justify-content: space-between; font-size: 13px; color: var(--muted); }
+.mode-lab header strong, .mode-next b { color: var(--ink); font-size: 15px; }
+.mode-next b { margin-left: 5px; }
+.mode-actions { margin: 14px 0; }
+.mode-actions strong { min-width: 78px; font-size: 13px; color: var(--muted); }
+.mode-actions button { font-size: 13px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; cursor: pointer; }
+.mode-actions button:hover, .mode-example button:hover { color: var(--accent); border-color: currentColor; }
+.mode-actions button[aria-pressed=true] { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.mode-example { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--rail, var(--bg)); border-radius: 8px; padding: 6px 8px 6px 14px; overflow-wrap: anywhere; }
+.mode-example button { background: transparent; padding: 5px; cursor: pointer; border: 1px solid transparent; border-radius: 5px; color: var(--muted); }
+.mode-track { display: flex; gap: 8px; margin: 24px 0; }
+.mode-track div { flex: 1; display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.mode-track span { flex: 1; align-self: stretch; display: grid; place-items: center; padding: 14px 5px; text-align: center; border-radius: 9px; font-weight: 600; background: var(--soft); color: var(--ink); }
+.mode-track div:first-child span, :is(.usage,.mode-catalog) strong[data-manual=false] { color: var(--call); background: var(--call-bg); }
+.mode-track div:last-child span { color: var(--new); background: var(--new-bg); }
+.mode-next { border-top: 1px solid var(--line); padding-top: 15px; }
+.mode-rules { display: grid; grid-template-columns: minmax(145px, 20%) 1fr; }
+.mode-rules > * { margin: 0; padding: 13px 0; border-top: 1px solid var(--line); }
+.mode-rules dt { font-weight: 600; }
+.mode-catalog { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.mode-catalog p { margin-top: 12px; font-size: 13px; }
+:is(.usage,.mode-catalog) strong[data-manual] { display: inline-block; font-size: 13px; padding: 3px 9px; border-radius: 6px; }
+:is(.usage,.mode-catalog) strong[data-manual=true] { background: var(--gated-bg); color: var(--gated); }
+.mode-catalog button { display: grid; grid-template-columns: 1fr auto; text-align: left; border: 0; border-top: 1px solid var(--line); gap: 3px; padding: 10px 0; width: 100%; background: transparent; cursor: pointer; }
+.mode-catalog button:hover { color: var(--accent); }
+.mode-catalog button span { grid-row: 2; color: var(--muted); font-size: 13px; }
+.mode-catalog svg { align-self: center; }
+.usage { font-size: 13px; margin: 14px 0; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); }
+.usage a { white-space: nowrap; color: var(--accent); }
+.usage .mode-example { margin-top: 8px; }
+@container (max-width: 640px) {
+  .mode-catalog, .mode-rules { grid-template-columns: 1fr; }
+  .mode-rules dt { padding-bottom: 2px; }
+  .mode-rules dd { padding-top: 0; border: 0; }
+  .mode-track, .mode-track div { flex-direction: column; gap: 3px; }
+  .mode-track span { padding-block: 8px; }
+  .mode-track svg { transform: rotate(90deg); }
+}
+@media (max-width: 1250px) {
+  .studio .top .views button { padding-inline: 6px; }
+}
+@media (max-width: 600px) {
+  .studio .top .views { justify-content: start; overflow-x: auto; }
+  .studio .top .views svg { display: none; }
+}
+
+.mode-books { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(210px,100%),1fr)); }
+.mode-books button { display: grid; text-align: left; gap: 5px; padding: 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--rail); cursor: pointer; }
+.mode-books button:hover { border-color: var(--accent); }
+.mode-books b { display: flex; justify-content: space-between; align-items: center; color: var(--accent); }
+.mode-books span { color: var(--muted); font-size: 13px; }
+@container (max-width: 640px) {
+  .mode-actions strong { width: 100%; }
+  .mode-actions button { padding: 6px 9px; }
+  .mode-track { margin-block: 14px; }
+}

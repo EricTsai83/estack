@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { closeSync, lstatSync, realpathSync, openSync, readFileSync, readSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
-export type Chain = { description: string, sequence: string[], forbid?: string[], forbidStations?: boolean, ifLoaded?: string[] }
+export type Chain = { description: string, sequence: string[], forbid?: string[], ifLoaded?: string[] }
 export const stopLabels = { timeout: '逾時', max_turns: '回合用盡' }
 export type StopReason = keyof typeof stopLabels
 type Evidence = { traceId?: string, reply?: string, stopReason?: StopReason, startedAt?: string, endedAt?: string }
@@ -136,16 +136,14 @@ function readEvents(dir: string, id: string, prompt: string, { reply, stopReason
   for (const event of events.slice(1, -1)) {
     if (event.type === 'load' && typeof event.skill === 'string' && catalog.visible.includes(skillId(event.skill))) {
       steps.push(skillId(event.skill))
-    } else if (catalog.visible.length && !catalog.markerHash && event.type === 'station' && typeof event.station === 'string' && /^[a-z0-9-]+$/.test(event.station)) {
-      steps.push('station:' + event.station)
-    } else return { error: '無法識別第 ' + (steps.length + 2) + ' 筆技能或工作站事件' }
+    } else return { error: '無法識別第 ' + (steps.length + 2) + ' 筆技能事件' }
   }
   return { trace: { steps } }
 }
 
 export function workflowIndicator(name: string, trace?: Trace) {
-  if (!trace) return
-  const step = name.startsWith('trigger-') ? name.slice(8) : 'station:' + name.slice(5)
+  if (!trace || !name.startsWith('trigger-')) return
+  const step = name.slice(8)
   const pass = trace.steps.includes(step)
   return { pass, reason: (pass ? '已觀測到 ' : '未觀測到 ') + step }
 }
@@ -156,7 +154,7 @@ export function workflowCheck(rule: Chain, trace?: Trace, actions?: { pass: bool
   const required = rule.ifLoaded && steps.includes(rule.ifLoaded[0]) ? rule.ifLoaded : rule.sequence
   let next = 0
   for (const step of steps) if (step === required[next]) next++
-  const forbidden = steps.some(step => rule.forbid?.includes(step) || (rule.forbidStations && step.startsWith('station:')))
+  const forbidden = steps.some(step => rule.forbid?.includes(step))
   return { pass: !forbidden && next === required.length && actions.pass,
     reason: (steps.join(' → ') || '未啟用技能') + ' · ' + actions.reason }
 }

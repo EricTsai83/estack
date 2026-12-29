@@ -1,9 +1,12 @@
 ---
 name: babysit-pr
+disable-model-invocation: true
 description: Watch a PR through CI and review, fixing failures and addressing feedback.
 ---
 
 # Babysit PR
+
+Start only on a monitoring request or an authorized Ship handoff. Recheck delivery limits after every wait and before merging.
 
 Many repos have AI review bots. They're helpful, even if they are not always
 right.

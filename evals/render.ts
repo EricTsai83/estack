@@ -81,7 +81,7 @@ function caseHtml(c: Case, row: Summary['rows'][number], i: number) {
     const reason = single ? runs[0].trial.graders.find(g => g.name === name)?.explanation : null
     const skill = name.replace(/^(trigger-|read-)/, '')
     return `<div class="route"><div><code>${esc(skill)}</code><span>${esc(route.slice(split + 1))}</span></div>
-      <p>${esc(reason || (name.startsWith('trigger-') ? '技能啟用次數' : '工作站讀取次數'))}</p></div>`
+      <p>${esc(reason || (name.startsWith('trigger-') ? '技能啟用次數' : '流程觀測次數'))}</p></div>`
   }).join('')
   return `<div class="case-body"><section class="panel trials">${trials || '<p class="alert">未取得執行紀錄</p>'}</section>
     <aside><section class="panel prompt"><h3>${icon('prompt')}測試問題</h3><p>${esc(c.promptMarkdown)}</p></section>

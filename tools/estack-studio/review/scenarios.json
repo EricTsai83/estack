@@ -3,46 +3,46 @@
     { "zh": "你", "en": "You" },
     { "zh": "入口 skill", "en": "Entry skill" },
     "factory",
-    "station",
+    "shared skill",
     { "zh": "出口 skill", "en": "Exit skill" }
   ],
   "scenarios": [
     {
       "id": "A",
       "label": { "zh": "A · 修一個 bug", "en": "A · Fix a bug" },
-      "intro": { "zh": "你說「折扣碼套用兩次會扣兩次錢，幫我修」。Codex 依照專案 AGENTS.md 的指引，先讀取 factory。", "en": "You say \"applying a discount code twice charges twice, fix it\". Codex follows the project's AGENTS.md and starts with factory." },
+      "intro": { "zh": "你開啟 Factory 後要求修正重複扣款，Factory 選擇 Bug fix。", "en": "You enable Factory and ask it to fix a double charge. It selects Bug fix." },
       "rows": [
         {
           "lane": 0,
-          "text": { "zh": "「折扣碼套用兩次會扣兩次錢，幫我修」", "en": "\"Applying a discount code twice charges twice, fix it\"" }
+          "text": { "zh": "「用 Factory 修正折扣碼重複扣款」", "en": "\"Use Factory to fix the duplicate discount charge\"" }
         },
         {
           "lane": 2,
           "who": "factory",
-          "text": { "zh": "判斷是 Bug fix playbook", "en": "Picks the Bug fix playbook" },
+          "text": { "zh": "說明為什麼選 Bug fix，以及如何驗證修正", "en": "Explains why Bug fix fits and how to verify the fix" },
           "doc": "factory",
-          "quote": "Restate the user's goal and the smallest change that meets it"
+          "quote": "restate the goal, name the playbook and explain why it fits"
         },
         {
           "lane": 3,
           "who": "diagnose-locally",
           "text": { "zh": "先做出會紅的重現迴圈，找到根因再修", "en": "Builds a failing (red) repro loop first, finds the root cause, then fixes" },
-          "doc": "station:diagnose-locally",
+          "doc": "diagnose-locally",
           "quote": "Get a red loop"
         },
         {
           "lane": 2,
           "who": "factory",
           "text": { "zh": "修好，迴圈轉綠", "en": "Fixed; the loop turns green" },
-          "doc": "factory",
-          "quote": "then close the loop"
+          "doc": "playbook:bug-fix",
+          "quote": "Close the loop as step 4"
         },
         {
           "lane": 4,
           "who": "prove-it",
           "text": { "zh": "在最終版本上證明行為正確，只回報、不交付", "en": "Proves the behavior on the final version; reports only, does not deliver" },
           "doc": "prove-it",
-          "quote": "You report; you never deliver."
+          "quote": "Never start a delivery workflow"
         },
         {
           "lane": 2,
@@ -74,7 +74,7 @@
     {
       "id": "B",
       "label": { "zh": "B · 新功能（你在場）", "en": "B · New feature (you are here)" },
-      "intro": { "zh": "你要一個「儲存購物車」的功能。目標清楚，所以 factory 直接往下做；會改到儲存的資料，所以在資料形狀那一步停下來等你。", "en": "You ask for a \"save cart\" feature. The goal is clear, so factory goes ahead; it changes stored data, so it stops for you at the data shape." },
+      "intro": { "zh": "Factory 已開啟。你要一個「儲存購物車」的功能。目標清楚，所以 factory 直接往下做；會改到儲存的資料，所以在資料形狀那一步停下來等你。", "en": "With Factory on, you ask for a \"save cart\" feature. The goal is clear, so factory goes ahead; it changes stored data, so it stops for you at the data shape." },
       "rows": [
         {
           "lane": 0,
@@ -84,14 +84,14 @@
           "lane": 2,
           "who": "factory",
           "text": { "zh": "Feature playbook：複述目標，不等回覆就繼續", "en": "Feature playbook: restates the goal and continues without waiting" },
-          "doc": "factory",
-          "quote": "Otherwise send the restatement and continue without waiting."
+          "doc": "playbook:feature",
+          "quote": "Otherwise continue without waiting."
         },
         {
           "lane": 3,
           "who": "architect",
           "text": { "zh": "畫出兩種資料形狀，挑一個", "en": "Sketches two data shapes to choose from" },
-          "doc": "station:architect",
+          "doc": "architect",
           "quote": "Sketch two shapes"
         },
         {
@@ -145,14 +145,14 @@
           "lane": 2,
           "who": "factory",
           "text": { "zh": "Feature playbook；本來要等你的決定，照 ship 的授權自己做", "en": "Feature playbook; makes the decisions that would wait for you, as ship authorized" },
-          "doc": "factory",
-          "quote": "Wait for the user's choice"
+          "doc": "playbook:feature",
+          "quote": "For prototypes, wait for the user's choice"
         },
         {
           "lane": 3,
           "who": "prototype",
           "text": { "zh": "做出幾個版本，agent 挑推薦的那個", "en": "Builds a few versions; the agent picks the recommended one" },
-          "doc": "station:prototype",
+          "doc": "prototype",
           "quote": "Present alternatives, tradeoffs, and a recommendation."
         },
         {
@@ -167,7 +167,7 @@
           "who": "prove-it",
           "text": { "zh": "回報交回 ship", "en": "Reports back to ship" },
           "doc": "prove-it",
-          "quote": "ship at its next step"
+          "quote": "Return the report to the skill that called you"
         },
         {
           "lane": 1,
@@ -236,7 +236,7 @@
     {
       "id": "E",
       "label": { "zh": "E · 實驗", "en": "E · Experiment" },
-      "intro": { "zh": "你問「改用整數分計價會不會比較好？」。factory 不確定你要改還是要答案，選 Experiment。", "en": "You ask \"would pricing in integer cents be better?\". factory cannot tell whether you want a change or an answer, so it picks Experiment." },
+      "intro": { "zh": "Factory 已開啟。你問「改用整數分計價會不會比較好？」。factory 不確定你要改還是要答案，選 Experiment。", "en": "With Factory on, you ask \"would pricing in integer cents be better?\". factory cannot tell whether you want a change or an answer, so it picks Experiment." },
       "rows": [
         {
           "lane": 0,
@@ -246,14 +246,14 @@
           "lane": 2,
           "who": "factory",
           "text": { "zh": "Experiment playbook：丟棄式嘗試，不 commit", "en": "Experiment playbook: a throwaway try, no commit" },
-          "doc": "factory",
+          "doc": "playbook:experiment",
           "quote": "Pin the question"
         },
         {
           "lane": 2,
           "who": "factory",
           "text": { "zh": "回報證據和建議；值得改就問你要不要走 Feature", "en": "Reports evidence and a recommendation; if worth it, asks whether to go Feature" },
-          "doc": "factory",
+          "doc": "playbook:experiment",
           "quote": "When the findings point to a change worth making"
         },
         {
@@ -281,9 +281,9 @@
         {
           "lane": 4,
           "who": "prove-it",
-          "text": { "zh": "說完成前先證明；你選了 factory 以外的路，所以不交付", "en": "Proves before saying done; you chose a path outside factory, so it does not deliver" },
+          "text": { "zh": "驗證修正，將結果交回本機診斷流程", "en": "Verifies the fix and returns the report to the local diagnosis" },
           "doc": "prove-it",
-          "quote": "Skip this when the user chose to work outside"
+          "quote": "Return the report to the skill that called you"
         },
         {
           "lane": 0,

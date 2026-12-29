@@ -2,3 +2,6 @@ interface:
   display_name: "Council"
   short_description: "Score a change with models from several providers"
   default_prompt: "Use $council to review this change."
+
+policy:
+  allow_implicit_invocation: false

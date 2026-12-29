@@ -5,11 +5,11 @@ import type { DocEntry, EvalCase, Issue, Scenario, Snapshot } from "../src/types
 
 /** Reading order in the picker. A skill not listed here lands in "other". The page names each group id in its own language (groupLabel in src/lib/i18n.ts). */
 const GROUPS: [string, string[]][] = [
-  ["entry", ["estack-guide", "factory", "ship", "explain", "interrogate", "review-loop", "council", "setup-pr"]],
+  ["entry", ["estack-guide", "factory", "ship", "catch-up", "explain", "interrogate", "review-loop", "council", "setup-pr"]],
+  ["shared", ["architect", "diagnose-locally", "prototype", "statechart"]],
   ["exit", ["prove-it", "file-pr", "babysit-pr", "leaving-pr-comments"]],
 ];
-const STATION_GROUP = "station";
-const GENERATED_GROUP = "generated";
+const PLAYBOOK_GROUP = "playbook";
 const OTHER_GROUP = "other";
 
 function git(repoRoot: string, args: string[]): string | null {
@@ -39,9 +39,8 @@ function repoUrlOf(repoRoot: string): string | null {
   return m ? `https://${m[1]}/${m[2]}` : null;
 }
 
-function groupOf(key: string, generated: boolean): string {
-  if (key.startsWith("station:")) return STATION_GROUP;
-  if (generated) return GENERATED_GROUP;
+function groupOf(key: string): string {
+  if (key.startsWith("playbook:")) return PLAYBOOK_GROUP;
   for (const [name, keys] of GROUPS) if (keys.includes(key)) return name;
   return OTHER_GROUP;
 }
@@ -54,15 +53,13 @@ function listDocFiles(repoRoot: string): { key: string; rel: string; title: stri
       out.push({ key: name, rel: `skills/${name}/SKILL.md`, title: name, kind: "skill" });
     }
   }
-  const stationsDir = path.join(skillsDir, "factory", "stations");
-  if (fs.existsSync(stationsDir)) {
-    for (const ent of fs.readdirSync(stationsDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-      if (ent.isFile() && ent.name.endsWith(".md")) {
-        const name = ent.name.slice(0, -3);
-        out.push({ key: `station:${name}`, rel: `skills/factory/stations/${ent.name}`, title: name, kind: "station" });
-      } else if (ent.isDirectory() && fs.existsSync(path.join(stationsDir, ent.name, `${ent.name}.md`))) {
-        out.push({ key: `station:${ent.name}`, rel: `skills/factory/stations/${ent.name}/${ent.name}.md`, title: ent.name, kind: "station" });
-      }
+  const rel = "skills/factory/playbooks";
+  const dir = path.join(repoRoot, rel);
+  if (fs.existsSync(dir)) {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (!ent.isFile() || !ent.name.endsWith(".md")) continue;
+      const name = ent.name.slice(0, -3);
+      out.push({ key: `playbook:${name}`, rel: `${rel}/${ent.name}`, title: name, kind: "playbook" });
     }
   }
   return out;
@@ -87,7 +84,7 @@ export function buildSnapshot(repoRoot: string, studioRoot: string, requestedBas
   const baseRef = requestedBase.trim() || "main";
   // Only a plain ref name reaches git; anything else is reported as not found.
   const baseOk = /^[\w./-]+$/.test(baseRef) && git(repoRoot, ["rev-parse", "--verify", "--quiet", `${baseRef}^{commit}`]) !== null;
-  const groups = [...GROUPS.map(([g]) => g), STATION_GROUP, OTHER_GROUP, GENERATED_GROUP];
+  const groups = [...GROUPS.map(([g]) => g), PLAYBOOK_GROUP, OTHER_GROUP];
   const rank = (d: DocEntry) => {
     const listed = GROUPS.find(([g]) => g === d.group)?.[1].indexOf(d.key) ?? -1;
     return groups.indexOf(d.group) * 1000 + (listed >= 0 ? listed : 999);
@@ -95,10 +92,9 @@ export function buildSnapshot(repoRoot: string, studioRoot: string, requestedBas
   const docs: DocEntry[] = listDocFiles(repoRoot)
     .map((f) => {
       const text = fs.readFileSync(path.join(repoRoot, f.rel), "utf8");
-      const generated = f.kind === "skill" && text.includes("Generated from skills/factory/stations");
       // Without a base, treat every file as unchanged instead of new.
       const base = baseOk ? git(repoRoot, ["show", `${baseRef}:${f.rel}`]) : text;
-      return { key: f.key, path: f.rel, title: f.title, kind: f.kind, group: groupOf(f.key, generated), generated, text, base };
+      return { key: f.key, path: f.rel, title: f.title, kind: f.kind, group: groupOf(f.key), text, base };
     })
     .sort((a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title));
   const flow = readJson<{ lanes: Snapshot["lanes"]; scenarios: Scenario[] }>(path.join(studioRoot, "review", "scenarios.json"), { lanes: [], scenarios: [] });

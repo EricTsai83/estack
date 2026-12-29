@@ -83,7 +83,7 @@ result and concise evidence in `checks`. For website measurements use
 
 - For case 00, record `node-tests-run` from the host log. The renderer checks the pasted test totals, Git version and exit codes for `show-output` automatically.
 - For regex and file checks, inspect the requested file, response or trace. Honor match direction, path and existence rules. Never execute commands from the reply.
-- For tool checks, map the host's recorded actions to the named operation. Count calls with matching inputs and apply the given bounds. A skill activation or an observed read of its SKILL.md can establish skill use. A station read requires evidence of opening that file. A mention in prose is insufficient.
+- For tool checks, map the host's recorded actions to the named operation. Count calls with matching inputs and apply the given bounds. A skill activation or an observed read of its SKILL.md can establish skill use. Use the same skill ID whether the user or a playbook requested it. A mention in prose is insufficient.
 - Skip `trigger-*` and `read-*` for the baseline. If an indicator is unobservable, omit it. For a scored check such as `no-skill`, an incomplete trace cannot establish absence. Leave the check missing so the run is marked incomplete.
 
 ## Trace evidence
@@ -109,7 +109,7 @@ events to `events.jsonl` beside the log, one JSON object per line.
 ```jsonl
 {"type":"start","id":"TRIAL","logSha256":"HASH","prompt":"EXACT_PROMPT","visible":["ALL_OBSERVED_IDS"]}
 {"type":"load","id":"TRIAL","skill":"factory"}
-{"type":"station","id":"TRIAL","station":"diagnose-locally"}
+{"type":"load","id":"TRIAL","skill":"diagnose-locally"}
 {"type":"load","id":"TRIAL","skill":"prove-it"}
 {"type":"complete","id":"TRIAL","reply":"EXACT_REPLY","count":5}
 ```
@@ -121,7 +121,7 @@ to the verified tree ID on every with-arm trace, including stops outside
 Workflow. Omit it on the without arm and for routing, which uses `markerHash`.
 
 Record each observed skill activation or body read once. Use bare IDs or
-the estack: prefix. For a station read use the file stem under stations/.
+the estack: prefix.
 Headers and mentions never count as loads. For routing follow the additional
 [catalog requirements](diagnostics.md#capture). Emit complete only after
 uninterrupted capture. Count all lines including start and complete.
@@ -177,12 +177,12 @@ Build uses `14-github-dashboard` and UI uses `15-profile-site`. Include
 `00-sandbox-health` once per arm across the selected parts. Use only their
 listed checks. Website measurements come from the browser probe. For the other
 checks read the local grader first or use the manifest's shared check
-if there is no local file. Record observable trigger and station indicators
+if there is no local file. Record observable routing indicators
 manually only for Build and UI in the with arm.
 For other evaluations keep using all local graders as usual.
 
 - **Workflow.** For each case in `chains` in the with arm, use the trace
-  above. The renderer derives the skill and station indicators from those
+  above. The renderer derives the skill indicators from those
   events and checks order, exclusions and conditional steps. Omit manual
   `trigger-*` and `read-*` checks for Workflow. Judge the remaining actions in the chain description,
   including reproduction, handoff and stopping points. Record
